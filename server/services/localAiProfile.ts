@@ -2,6 +2,7 @@ export type LocalAiHardwareProfile = {
   ramGb: number;
   gpuDetected: boolean;
   gpuTier: "unknown" | "entry" | "mid" | "high";
+  gpuModel?: string;
   vramGb?: number;
   cpuModel?: string;
   cpuGhz?: number;

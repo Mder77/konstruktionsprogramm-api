@@ -3,7 +3,7 @@ import { assessLocalAiHardware } from "./services/localAiProfile";
 
 describe("local AI hardware profile", () => {
   it("accepts the required workstation baseline", () => {
-    const result = assessLocalAiHardware({ ramGb: 32, gpuDetected: true, gpuTier: "mid", vramGb: 16, cpuModel: "Intel Core i7", cpuGhz: 2.5 });
+    const result = assessLocalAiHardware({ ramGb: 32, gpuDetected: true, gpuTier: "high", gpuModel: "NVIDIA RTX A5000 Laptop GPU", vramGb: 16, cpuModel: "Intel Core i7", cpuGhz: 2.5 });
     expect(result.productionReady).toBe(true);
     expect(result.selectedProfile.primaryModel).toBe("Qwen3-14B-quantized");
   });
