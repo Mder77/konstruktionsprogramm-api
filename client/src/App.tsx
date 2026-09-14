@@ -2,6 +2,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import SkeletonPlanner from "@/pages/SkeletonPlanner";
+import LocalAiStatus from "@/pages/LocalAiStatus";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -12,6 +13,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/skeleton-planer" component={SkeletonPlanner} />
+      <Route path="/lokale-ki" component={LocalAiStatus} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
