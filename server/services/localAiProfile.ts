@@ -3,6 +3,8 @@ export type LocalAiHardwareProfile = {
   gpuDetected: boolean;
   gpuTier: "unknown" | "entry" | "mid" | "high";
   vramGb?: number;
+  cpuModel?: string;
+  cpuGhz?: number;
   ssdFreeGb?: number;
 };
 
@@ -23,6 +25,9 @@ export function assessLocalAiHardware(profile: LocalAiHardwareProfile) {
   if (!profile.gpuDetected) warnings.push("Keine geeignete GPU erkannt.");
   if (profile.gpuDetected && profile.gpuTier !== "mid" && profile.gpuTier !== "high") {
     warnings.push("Mindestens eine mittelklassefähige GPU wird vorausgesetzt.");
+  }
+  if (profile.vramGb !== undefined && profile.vramGb < 12) {
+    warnings.push("Für das lokale 14B-Modell werden vorzugsweise mindestens 12 GB VRAM benötigt.");
   }
 
   return {

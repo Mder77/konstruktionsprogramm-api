@@ -8,11 +8,13 @@ Das Konstruktionsprogramm wird nicht für beliebige Büro-PCs ausgelegt. Für de
 |---|---|
 | Arbeitsspeicher | 32 GB RAM |
 | Grafikkarte | mindestens mittelklassefähig, für lokale KI mit eigenem VRAM geeignet |
+| Grafikspeicher | aktuell 16 GB VRAM gemeldet |
+| Prozessor | Intel Core i7, 2,5 GHz gemeldet |
 | CAD-Arbeitsplatz | Inventor und lokale CAD-Agenten müssen parallel nutzbar sein |
 | Speicher | schnelle SSD für CAD-, Modell- und Cache-Dateien |
 | Betrieb | lokale Windows-Workstation für Inventor, iLogic und später 3ds Max |
 
-Die konkrete GPU wird später anhand des vorhandenen PCs erfasst. Ohne ausreichende GPU beziehungsweise ohne ausreichend leistungsfähige Hardware wird kein produktiver lokaler KI-Betrieb vorausgesetzt.
+Die konkrete GPU wird später anhand des exakten Modells erfasst. 16 GB VRAM erfüllen die vorläufige lokale KI-Anforderung für ein quantisiertes 14B-Modell; ohne ausreichend leistungsfähige GPU beziehungsweise ohne ausreichend leistungsfähige Hardware wird kein produktiver lokaler KI-Betrieb vorausgesetzt.
 
 ## Vorläufiges lokales KI-Profil
 

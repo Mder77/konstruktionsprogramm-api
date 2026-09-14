@@ -3,7 +3,7 @@ import { assessLocalAiHardware } from "./services/localAiProfile";
 
 describe("local AI hardware profile", () => {
   it("accepts the required workstation baseline", () => {
-    const result = assessLocalAiHardware({ ramGb: 32, gpuDetected: true, gpuTier: "mid" });
+    const result = assessLocalAiHardware({ ramGb: 32, gpuDetected: true, gpuTier: "mid", vramGb: 16, cpuModel: "Intel Core i7", cpuGhz: 2.5 });
     expect(result.productionReady).toBe(true);
     expect(result.selectedProfile.primaryModel).toBe("Qwen3-14B-quantized");
   });
@@ -12,5 +12,11 @@ describe("local AI hardware profile", () => {
     const result = assessLocalAiHardware({ ramGb: 16, gpuDetected: false, gpuTier: "unknown" });
     expect(result.productionReady).toBe(false);
     expect(result.warnings).toHaveLength(2);
+  });
+
+  it("rejects a GPU with too little VRAM for the selected local model", () => {
+    const result = assessLocalAiHardware({ ramGb: 32, gpuDetected: true, gpuTier: "mid", vramGb: 8 });
+    expect(result.productionReady).toBe(false);
+    expect(result.warnings[0]).toContain("12 GB VRAM");
   });
 });
