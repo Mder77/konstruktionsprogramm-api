@@ -7,6 +7,7 @@ export const skeletonArchitectureRouter = router({
     .input(
       z.object({
         mainAssemblyName: z.string().min(1).max(255),
+        constructionDescription: z.string().max(10000).optional(),
         modules: z.array(
           z.object({
             name: z.string().min(1).max(255),
@@ -14,9 +15,16 @@ export const skeletonArchitectureRouter = router({
             quantity: z.number().int().positive().optional(),
             repeatable: z.boolean().optional(),
             description: z.string().max(2000).optional(),
+            hasInterfaces: z.boolean().optional(),
+            hasCustomGeometry: z.boolean().optional(),
+            hasMultipleComponents: z.boolean().optional(),
           }),
-        ),
+        ).min(1),
       }),
     )
-    .mutation(({ input }) => planSkeletonArchitecture(input.mainAssemblyName, input.modules)),
+    .mutation(({ input }) => planSkeletonArchitecture(
+      input.mainAssemblyName,
+      input.modules,
+      input.constructionDescription,
+    )),
 });
