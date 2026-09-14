@@ -4,6 +4,7 @@ import NotFound from "@/pages/NotFound";
 import SkeletonPlanner from "@/pages/SkeletonPlanner";
 import LocalAiStatus from "@/pages/LocalAiStatus";
 import LocalAiSetup from "@/pages/LocalAiSetup";
+import LocalAiConnect from "@/pages/LocalAiConnect";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -16,6 +17,7 @@ function Router() {
       <Route path="/skeleton-planer" component={SkeletonPlanner} />
       <Route path="/lokale-ki" component={LocalAiStatus} />
       <Route path="/lokale-ki/einrichten" component={LocalAiSetup} />
+      <Route path="/lokale-ki/verbinden" component={LocalAiConnect} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

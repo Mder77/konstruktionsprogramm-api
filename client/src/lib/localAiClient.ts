@@ -1,0 +1,52 @@
+export type LocalAiSettings = {
+  ollamaUrl: string;
+  whisperUrl: string;
+  model: string;
+};
+
+export const DEFAULT_LOCAL_AI_SETTINGS: LocalAiSettings = {
+  ollamaUrl: "http://127.0.0.1:11434",
+  whisperUrl: "http://127.0.0.1:8178",
+  model: "qwen3:14b",
+};
+
+export type ConnectionResult = { ok: boolean; message: string; detail?: string };
+
+export async function testOllama(settings: LocalAiSettings): Promise<ConnectionResult> {
+  try {
+    const response = await fetch(`${settings.ollamaUrl.replace(/\/$/, "")}/api/tags`);
+    if (!response.ok) return { ok: false, message: `Ollama antwortet mit HTTP ${response.status}.` };
+    const payload = await response.json() as { models?: Array<{ name?: string }> };
+    const available = payload.models?.some(model => model.name === settings.model || model.name?.startsWith(`${settings.model}:`));
+    return available ? { ok: true, message: "Ollama erreichbar; Qwen-Modell gefunden." } : { ok: false, message: "Ollama erreichbar, aber das konfigurierte Modell wurde nicht gefunden.", detail: `Bitte lokal ausführen: ollama pull ${settings.model}` };
+  } catch { return { ok: false, message: "Ollama nicht erreichbar.", detail: "Ollama muss lokal laufen und CORS für diese Anwendung erlauben." }; }
+}
+
+export async function generateConstructionPlan(settings: LocalAiSettings, prompt: string): Promise<{ raw: string; parsed: Record<string, unknown> }> {
+  const response = await fetch(`${settings.ollamaUrl.replace(/\/$/, "")}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model: settings.model, stream: false, format: "json", options: { temperature: 0.15, num_ctx: 32768 }, messages: [{ role: "system", content: "Antworte ausschließlich mit validem JSON. Plane zuerst Skeletons. Verwende skeletonPolicy required_for_large_assemblies." }, { role: "user", content: prompt }] }),
+  });
+  if (!response.ok) throw new Error(`Ollama-Aufruf fehlgeschlagen (HTTP ${response.status}).`);
+  const payload = await response.json() as { message?: { content?: string } };
+  const raw = payload.message?.content || "";
+  let parsed: Record<string, unknown>;
+  try { parsed = JSON.parse(raw) as Record<string, unknown>; } catch { throw new Error("Qwen hat keine gültige JSON-Antwort geliefert."); }
+  return { raw, parsed };
+}
+
+export async function transcribeLocalWhisper(settings: LocalAiSettings, audio: Blob): Promise<string> {
+  const form = new FormData();
+  form.append("file", audio, "konstruktionsauftrag.webm");
+  form.append("language", "de");
+  const response = await fetch(`${settings.whisperUrl.replace(/\/$/, "")}/transcribe`, { method: "POST", body: form });
+  if (!response.ok) throw new Error(`Whisper-Aufruf fehlgeschlagen (HTTP ${response.status}).`);
+  const payload = await response.json() as { text?: string };
+  if (!payload.text) throw new Error("Whisper hat keinen Text zurückgegeben.");
+  return payload.text;
+}
+
+export function constructionPrompt(description: string) {
+  return `Erstelle einen Skeleton-Architekturplan für folgende Beschreibung: ${description}. Gib JSON mit mainAssembly, modules (name, kind, quantity, effort, skeletonUse), firstQuestions und skeletonPolicy zurück.`;
+}
