@@ -1,0 +1,16 @@
+import { describe, expect, it } from "vitest";
+import { assessLocalAiHardware } from "./services/localAiProfile";
+
+describe("local AI hardware profile", () => {
+  it("accepts the required workstation baseline", () => {
+    const result = assessLocalAiHardware({ ramGb: 32, gpuDetected: true, gpuTier: "mid" });
+    expect(result.productionReady).toBe(true);
+    expect(result.selectedProfile.primaryModel).toBe("Qwen3-14B-quantized");
+  });
+
+  it("rejects insufficient RAM or GPU", () => {
+    const result = assessLocalAiHardware({ ramGb: 16, gpuDetected: false, gpuTier: "unknown" });
+    expect(result.productionReady).toBe(false);
+    expect(result.warnings).toHaveLength(2);
+  });
+});
