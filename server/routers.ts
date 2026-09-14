@@ -4,6 +4,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
 import { copyJournalRouter } from "./routers/copyJournal";
 import { projectsRouter } from "./routers/projects";
+import { skeletonArchitectureRouter } from "./routers/skeletonArchitecture";
 import { visualizationExportRouter } from "./routers/visualizationExport";
 
 export const appRouter = router({
@@ -11,8 +12,14 @@ export const appRouter = router({
   health: publicProcedure.query(() => ({
     ok: true,
     service: "konstruktionsprogramm-api",
-    version: "0.2.0",
-    capabilities: ["projects", "parameters", "copy_journal", "inventor_to_3dsmax_export"],
+    version: "0.3.0",
+    capabilities: [
+      "projects",
+      "parameters",
+      "copy_journal",
+      "skeleton_architecture",
+      "inventor_to_3dsmax_export",
+    ],
   })),
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
@@ -24,6 +31,7 @@ export const appRouter = router({
   }),
   projects: projectsRouter,
   copyJournal: copyJournalRouter,
+  skeletonArchitecture: skeletonArchitectureRouter,
   visualizationExport: visualizationExportRouter,
 });
 
