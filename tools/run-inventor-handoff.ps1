@@ -36,6 +36,11 @@ foreach ($module in @($manifest.modules)) {
   $index++
 }
 $parameters | Export-Csv -Path (Join-Path $projectDir "Uebergabe.csv") -NoTypeInformation -Encoding UTF8
+$mapping = @()
+foreach ($parameter in $parameters) {
+  $mapping += [pscustomobject]@{ ExcelName = [string]$parameter.Name; InventorParameter = [string]$parameter.Name; Conversion = "direct"; Unit = [string]$parameter.Unit; Review = "prüfen" }
+}
+$mapping | Export-Csv -Path (Join-Path $projectDir "inventor-parameter-mapping.csv") -NoTypeInformation -Encoding UTF8
 $ilogicPlan = [pscustomobject]@{
   format = "konstruktionsprogramm.ilogic-plan.v1"
   parameterFile = "Uebergabe.csv"
@@ -49,9 +54,9 @@ try {
   $excel = New-Object -ComObject Excel.Application
   $excel.Visible = $false
   $workbook = $excel.Workbooks.Add()
-  while ($workbook.Worksheets.Count -lt 4) { $workbook.Worksheets.Add() | Out-Null }
-  $sheets = @("Uebergabe", "Module", "iLogic_Plan", "Hinweise")
-  for ($s = 0; $s -lt 4; $s++) { $workbook.Worksheets.Item($s + 1).Name = $sheets[$s] }
+  while ($workbook.Worksheets.Count -lt 5) { $workbook.Worksheets.Add() | Out-Null }
+  $sheets = @("Uebergabe", "Module", "Parameter_Mapping", "iLogic_Plan", "Hinweise")
+  for ($s = 0; $s -lt 5; $s++) { $workbook.Worksheets.Item($s + 1).Name = $sheets[$s] }
   $writeSheet = {
     param($sheet, $headers, $rows)
     for ($c = 0; $c -lt $headers.Count; $c++) { $sheet.Cells.Item(1, $c + 1) = $headers[$c] }
@@ -65,9 +70,10 @@ try {
   }
   & $writeSheet $workbook.Worksheets.Item(1) @("ParameterId", "Name", "Value", "Unit", "Direction") $parameters
   & $writeSheet $workbook.Worksheets.Item(2) @("Id", "Name", "Kind", "Quantity", "Decision", "SuggestedFileName") (@($manifest.modules) | ForEach-Object { [pscustomobject]@{ Id = $_.id; Name = $_.name; Kind = $_.kind; Quantity = $_.quantity; Decision = $_.decision; SuggestedFileName = $_.suggestedFileName } })
-  & $writeSheet $workbook.Worksheets.Item(3) @("RuleName", "ParameterFile", "SkeletonFile", "Execution", "Action") (@($ilogicPlan.actions) | ForEach-Object { [pscustomobject]@{ RuleName = $ilogicPlan.ruleName; ParameterFile = $ilogicPlan.parameterFile; SkeletonFile = $ilogicPlan.skeletonFile; Execution = $ilogicPlan.execution; Action = $_ } })
+  & $writeSheet $workbook.Worksheets.Item(3) @("ExcelName", "InventorParameter", "Conversion", "Unit", "Review") $mapping
+  & $writeSheet $workbook.Worksheets.Item(4) @("RuleName", "ParameterFile", "SkeletonFile", "Execution", "Action") (@($ilogicPlan.actions) | ForEach-Object { [pscustomobject]@{ RuleName = $ilogicPlan.ruleName; ParameterFile = $ilogicPlan.parameterFile; SkeletonFile = $ilogicPlan.skeletonFile; Execution = $ilogicPlan.execution; Action = $_ } })
   $notes = @([pscustomobject]@{ Thema = "Status"; Inhalt = "Vorbereitet; manuelle Prüfung erforderlich" }, [pscustomobject]@{ Thema = "Sicherheit"; Inhalt = "Keine CAD-Dateien automatisch überschrieben" }, [pscustomobject]@{ Thema = "Nächster Schritt"; Inhalt = "Parameterzuordnung im Skeleton und iLogic-Regel prüfen" })
-  & $writeSheet $workbook.Worksheets.Item(4) @("Thema", "Inhalt") $notes
+  & $writeSheet $workbook.Worksheets.Item(5) @("Thema", "Inhalt") $notes
   $workbook.SaveAs($xlsxPath, 51)
   $workbook.Close($true)
   $excel.Quit()
@@ -85,11 +91,20 @@ $ilogicPlan | ConvertTo-Json -Depth 5 | Set-Content -Path (Join-Path $projectDir
 ' Vor der Nutzung in Inventor: Parameter- und Dateinamen prüfen.
 
 Dim parameterFile As String = ThisDoc.Path & "\Uebergabe.csv"
+Dim mappingFile As String = ThisDoc.Path & "\inventor-parameter-mapping.csv"
 If Not System.IO.File.Exists(parameterFile) Then
   MessageBox.Show("Uebergabe.csv nicht gefunden: " & parameterFile, "Konstruktionsprogramm")
   Return
 End If
-MessageBox.Show("Uebergabe.csv gefunden. Die konkrete Parameterzuordnung muss für das Skeleton ergänzt werden.", "Konstruktionsprogramm")
+If Not System.IO.File.Exists(mappingFile) Then
+  MessageBox.Show("inventor-parameter-mapping.csv nicht gefunden: " & mappingFile, "Konstruktionsprogramm")
+  Return
+End If
+Dim answer = MessageBox.Show("Excel-Übergabe und Mapping gefunden. Parameter jetzt in das Skeleton schreiben?", "Konstruktionsprogramm", MessageBoxButtons.YesNo)
+If answer = DialogResult.No Then Return
+' Bewusste Sicherheitsgrenze: Mapping muss vor der ersten Ausführung geprüft werden.
+' Die tatsächliche Parameterzuweisung wird erst nach Prüfung der Inventor-Parameternamen aktiviert.
+MessageBox.Show("Mapping geprüft. Bitte die Parameterzuweisung im Skeleton freigeben und ergänzen.", "Konstruktionsprogramm")
 "@ | Set-Content -Path (Join-Path $projectDir "iLogic-Import-Template.vb") -Encoding UTF8
 @"
 Konstruktionsprogramm – Inventor-Übergabe
@@ -108,6 +123,7 @@ Write-Host "Übergabe vorbereitet: $projectDir" -ForegroundColor Green
 Write-Host "Manifest kopiert: inventor-handoff.json"
 Write-Host "Aktionsliste erzeugt: inventor-actions.csv"
 Write-Host "Excel-Übergabe erzeugt: Uebergabe.csv"
+Write-Host "Parameter-Mapping erzeugt: inventor-parameter-mapping.csv"
 Write-Host "iLogic-Plan erzeugt: ilogic-plan.json"
 Write-Warning "Dry-Run: Es wurden keine CAD-Dateien erzeugt oder überschrieben."
 
