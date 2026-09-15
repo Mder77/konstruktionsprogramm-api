@@ -1,13 +1,14 @@
-[CmdletBinding()]
+[CmdletBinding(SupportsShouldProcess)]
 param(
   [string]$RequiredOllamaVersion = "",
   [switch]$InstallModel,
   [string]$Model = "qwen3:14b",
-  [switch]$WhatIf
+  [switch]$SkipRestart
 )
 
 $ErrorActionPreference = "Stop"
-$installerUrl = "https://ollama.com/download/windows"
+$installerScriptUrl = "https://ollama.com/install.ps1"
+$downloadPage = "https://ollama.com/download/windows"
 
 function Get-OllamaVersion {
   try {
@@ -25,36 +26,40 @@ function Compare-Version([string]$Current, [string]$Required) {
   try { return ([version]$Current).CompareTo([version]$Required) } catch { return -1 }
 }
 
-function Invoke-OllamaInstaller {
-  if ($WhatIf) { Write-Host "WHATIF: Offizielle Ollama-Windows-Installation würde geöffnet."; return }
-  Write-Host "Ollama fehlt. Öffne die offizielle Windows-Downloadseite: $installerUrl"
-  Start-Process $installerUrl
-  Write-Host "Installieren Sie Ollama und starten Sie dieses Skript danach erneut."
+function Invoke-OfficialOllamaInstall {
+  param([string]$Reason)
+  Write-Host $Reason -ForegroundColor Cyan
+  Write-Host "Verwende das offizielle Ollama-Installationsskript: $installerScriptUrl"
+  if ($PSCmdlet.ShouldProcess("Ollama für Windows", "Offizielles Installations-/Aktualisierungsskript ausführen")) {
+    $script = Invoke-RestMethod -Uri $installerScriptUrl -UseBasicParsing
+    & ([scriptblock]::Create($script))
+    if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "Ollama-Installationsskript meldete Exitcode $LASTEXITCODE." }
+  }
 }
 
-function Update-Ollama {
-  if ($WhatIf) { Write-Host "WHATIF: Ollama-Aktualisierung würde über die offizielle Downloadseite geöffnet."; return }
-  Write-Host "Ollama ist installiert, aber die geforderte Version ist neuer. Öffne die offizielle Aktualisierungsseite."
-  Start-Process $installerUrl
+$before = Get-OllamaVersion
+if (-not $before.Installed) {
+  Write-Output ([pscustomobject]@{ Status = "missing"; Action = "install"; Message = "Ollama fehlt; Installation wird gestartet." } | ConvertTo-Json -Compress)
+  Invoke-OfficialOllamaInstall "Ollama wurde nicht gefunden. Starte Installation."
+} elseif ((Compare-Version $before.Version $RequiredOllamaVersion) -lt 0) {
+  Write-Output ([pscustomobject]@{ Status = "update_required"; Action = "update"; Version = $before.Version; RequiredVersion = $RequiredOllamaVersion } | ConvertTo-Json -Compress)
+  Invoke-OfficialOllamaInstall "Ollama $($before.Version) ist älter als die erforderliche Version $RequiredOllamaVersion. Starte Aktualisierung."
+} else {
+  Write-Output ([pscustomobject]@{ Status = "installed"; Action = "none"; Version = $before.Version; Path = $before.Path; Message = "Ollama ist bereits installiert und aktuell genug. Keine Installation erforderlich." } | ConvertTo-Json -Compress)
 }
 
-$state = Get-OllamaVersion
-if (-not $state.Installed) {
-  Write-Output ([pscustomobject]@{ Status = "missing"; Message = "Ollama ist nicht installiert." } | ConvertTo-Json -Compress)
-  Invoke-OllamaInstaller
-  exit 10
+if (-not $SkipRestart) {
+  $after = Get-OllamaVersion
+  if (-not $after.Installed) {
+    Write-Warning "Ollama ist nach dem Installationslauf noch nicht im PATH sichtbar. Öffnen Sie PowerShell neu und starten Sie das Skript erneut."
+  } else {
+    Write-Host "Ollama-Version: $($after.Version)" -ForegroundColor Green
+    if ($InstallModel) {
+      Write-Host "Prüfe Modell $Model ..." -ForegroundColor Cyan
+      & ollama pull $Model
+      if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "Modell konnte nicht geladen werden." }
+    }
+  }
 }
 
-$comparison = Compare-Version $state.Version $RequiredOllamaVersion
-if ($comparison -lt 0) {
-  Write-Output ([pscustomobject]@{ Status = "update_required"; Version = $state.Version; RequiredVersion = $RequiredOllamaVersion; Path = $state.Path } | ConvertTo-Json -Compress)
-  Update-Ollama
-  exit 11
-}
-
-Write-Output ([pscustomobject]@{ Status = "installed"; Version = $state.Version; Path = $state.Path; Message = "Ollama ist installiert und aktuell genug." } | ConvertTo-Json -Compress)
-if ($InstallModel) {
-  if ($WhatIf) { Write-Host "WHATIF: Modell $Model würde geladen." }
-  else { Write-Host "Prüfe Modell $Model ..."; & ollama pull $Model }
-}
-exit 0
+Write-Host "Fertig. Hilfe und Downloads: $downloadPage" -ForegroundColor Green
