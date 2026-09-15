@@ -23,21 +23,22 @@ if ($pending.Count -gt 0) {
   Write-Warning "Noch nicht alle Mapping-Zeilen tragen Review=freigegeben. Es wird keine aktive Regel erzeugt."
   exit 2
 }
-$lines = @("' Konstruktionsprogramm – FREIGEGEBENE iLogic-Zuweisung", "' Erzeugt durch validate-inventor-mapping.ps1; vor Ausführung Inventor-Skeleton sichern.", "Dim approval = MessageBox.Show(\"$($rows.Count) freigegebene Parameter sollen geändert werden. Dokument vorher sichern. Fortfahren?\", \"Konstruktionsprogramm – Freigabe\", MessageBoxButtons.YesNo)", "If approval = DialogResult.No Then Return", "Dim changed As Integer = 0", "")
+$q = [char]34
+$lines = @("' Konstruktionsprogramm – FREIGEGEBENE iLogic-Zuweisung", "' Erzeugt durch validate-inventor-mapping.ps1; vor Ausführung Inventor-Skeleton sichern.", "Dim approval = MessageBox.Show(${q}$($rows.Count) freigegebene Parameter sollen geändert werden. Dokument vorher sichern. Fortfahren?${q}, ${q}Konstruktionsprogramm – Freigabe${q}, MessageBoxButtons.YesNo)", "If approval = DialogResult.No Then Return", "Dim backupPath As String = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(ThisDoc.Document.FullFileName), System.IO.Path.GetFileNameWithoutExtension(ThisDoc.Document.FullFileName) & ${q}.bak-${q} & DateTime.Now.ToString(${q}yyyyMMdd-HHmmss${q}) & System.IO.Path.GetExtension(ThisDoc.Document.FullFileName))", "Try", "  System.IO.File.Copy(ThisDoc.Document.FullFileName, backupPath, True)", "Catch ex As Exception", "  MessageBox.Show(${q}Sicherung konnte nicht erzeugt werden: ${q} & ex.Message, ${q}Konstruktionsprogramm – Abbruch${q})", "  Return", "End Try", "Dim changed As Integer = 0", "")
 foreach ($row in $rows) {
   $source = @($parameters | Where-Object { $_.Name -eq $row.ExcelName }) | Select-Object -First 1
   if (-not $source) { throw "Kein Excel-Parameter für Mapping gefunden: $($row.ExcelName)" }
   $name = ([string]$row.InventorParameter).Replace('"', '""')
   $value = ([string]$source.Value).Replace('"', '""')
   $lines += "Try"
-  $lines += "  Parameter.Param(\"$name\").Expression = \"$value\""
+  $lines += "  Parameter.Param(${q}$name${q}).Expression = ${q}$value${q}"
   $lines += "  changed += 1"
   $lines += "Catch ex As Exception"
-  $lines += "  MessageBox.Show(\"Parameter $name konnte nicht geändert werden: \" & ex.Message, \"Konstruktionsprogramm – Fehler\")"
+  $lines += "  MessageBox.Show(${q}Parameter $name konnte nicht geändert werden: ${q} & ex.Message, ${q}Konstruktionsprogramm – Fehler${q})"
   $lines += "End Try"
 }
 $lines += "ThisDoc.Document.Update2(True)"
-$lines += "MessageBox.Show(\"Geänderte Parameter: \" & changed & \" von $($rows.Count)\" & vbCrLf & \"Dokument wurde nicht gespeichert.\", \"Konstruktionsprogramm – Ergebnis\")"
+$lines += "MessageBox.Show(${q}Geänderte Parameter: ${q} & changed & ${q} von $($rows.Count)${q} & vbCrLf & ${q}Dokument wurde nicht gespeichert. Sicherung: ${q} & backupPath, ${q}Konstruktionsprogramm – Ergebnis${q})"
 $lines += ""
 $lines += "' Hinweis: Diese Datei wird nicht automatisch ausgeführt."
 $lines | Set-Content -LiteralPath $OutputPath -Encoding UTF8
