@@ -42,7 +42,13 @@ Dabei wird nur `inventor-generation-report.json` erzeugt. Für die erste echte E
 create-inventor-project.cmd "C:\Pfad\zum\Projektordner" -Execute
 ```
 
-Der Erzeuger erstellt dann das Haupt-Skeleton, die Baugruppe und Skeleton-Dateien für Module mit `create_skeleton`. Vorhandene CAD-Dateien werden nicht überschrieben; vorhandene Dateien führen zum Abbruch. Vorherige CAD-Dateien werden zusätzlich in einen Zeitstempel-Backupordner kopiert. Die Manifestwerte werden als Millimeter geführt und für Inventors interne Zentimeter-Einheiten umgerechnet. Fehlende Quellen für Fertigteile werden nur als `pending_source_file` protokolliert und nicht automatisch eingefügt.
+Optional können danach CAD-Profil und Vorlagen übergeben werden:
+
+```cmd
+create-inventor-project.cmd "C:\Pfad\zum\Projektordner" -Execute "C:\Pfad\cad-profile.json" "C:\Vorlagen\Skeleton.ipt" "C:\Vorlagen\Baugruppe.iam"
+```
+
+Der Erzeuger erstellt dann das Haupt-Skeleton, die Baugruppe und Skeleton-Dateien für Module mit `create_skeleton`. Wenn Vorlagen angegeben sind, werden diese als Ausgangsdokumente verwendet. Das CAD-Profil blockiert die Ausführung, wenn Inventor-COM nicht bestätigt ist. Vorhandene CAD-Dateien werden nicht überschrieben; vorhandene Dateien führen zum Abbruch. Vorherige CAD-Dateien werden zusätzlich in einen Zeitstempel-Backupordner kopiert. Die Manifestwerte werden als Millimeter geführt und für Inventors interne Zentimeter-Einheiten umgerechnet. XYZ-Translation und geplante X/Y/Z-Drehungen werden in die Vorkommensmatrix übertragen. Fehlende Quellen für Fertigteile werden nur als `pending_source_file` protokolliert und nicht automatisch eingefügt. Verwendete Profil- und Vorlagenpfade stehen im `inventor-generation-report.json`.
 
 Die räumliche Prüfung erfolgt vor dem ersten Schreibtest: `iLogic-Spatial-Placement-Template.vb` zeigt die erste Platzierungszeile und damit Parent-Skeleton, UCS, XYZ, Rotation und Abhängigkeiten. Erst wenn diese Daten im vorgesehenen Modellaufbau stimmen, darf die spätere Inventor-API-Anbindung die Komponenten tatsächlich platzieren.
 
