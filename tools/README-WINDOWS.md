@@ -5,36 +5,35 @@ Dieses Paket prüft zuerst, ob Ollama bereits installiert ist. Es führt nur dan
 ## Ausführung
 
 1. Entpacken Sie das Paket in einen lokalen Ordner.
-2. Starten Sie `start-local-ai.cmd` per Doppelklick. Die Startdatei installiert Ollama, falls es fehlt, und startet bei vorhandener Installation den offiziellen Aktualisierungslauf.
-3. Öffnen Sie alternativ PowerShell im Ordner.
-3. Alternativ kann die Prüfung ohne Modellinstallation ausgeführt werden:
+2. Starten Sie `start-local-ai.cmd` per Doppelklick.
+3. Das schwarze Fenster bleibt jetzt geöffnet und zeigt am Ende die erkannte Ollama-Version sowie `ollama list` an.
+4. Zusätzlich wird im gleichen Ordner die Datei `local-ai-install.log` geschrieben.
+5. Schließen Sie das Fenster erst, nachdem Sie die Ausgabe gelesen oder die Logdatei geprüft haben.
+
+Wenn Ollama bereits installiert war, wird der offizielle Aktualisierungslauf mit `-UpdateIfInstalled` gestartet. Eine Neuinstallationsfrage wird nicht gestellt.
+
+## Manuelle Prüfung
+
+Falls das Fenster schon geschlossen wurde, öffnen Sie ein neues PowerShell-Fenster und führen Sie aus:
+
+```powershell
+ollama --version
+ollama list
+```
+
+Wenn `ollama --version` eine Versionsnummer ausgibt, ist Ollama erreichbar. Wenn `ollama list` `qwen3:14b` auflistet, ist auch das Modell vorhanden. Falls das Modell fehlt:
+
+```powershell
+ollama pull qwen3:14b
+```
+
+## Direkte PowerShell-Ausführung
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
-.\install-local-ai.ps1
-```
-
-Für die empfohlene Installation mit Qwen3-14B:
-
-```powershell
-.\install-local-ai.ps1 -InstallModel -Model qwen3:14b
-```
-
-Für die normale Ausführung mit automatischer Aktualisierung einer vorhandenen Installation:
-
-```powershell
 .\install-local-ai.ps1 -UpdateIfInstalled -InstallModel -Model qwen3:14b
 ```
 
 Das Skript ruft für die Installation bzw. Aktualisierung das offizielle Ollama-Skript unter `https://ollama.com/install.ps1` ab. Prüfen Sie bei Firmenrechnern vorher die IT-Richtlinien und erlauben Sie gegebenenfalls die Ausführung durch Ihre IT-Abteilung.
-
-## Zustände
-
-| Zustand | Verhalten |
-|---|---|
-| Ollama fehlt | Offizielles Installationsskript wird ausgeführt; danach wird die Version erneut geprüft. |
-| Ollama vorhanden und aktuell | Keine Installation und keine Aktualisierung. Optional wird nur das Modell geprüft bzw. geladen. |
-| Ollama vorhanden, aber veraltet | Offizielles Aktualisierungsskript wird ausgeführt. |
-| PATH nach Installation noch nicht aktualisiert | PowerShell neu öffnen und Skript erneut starten. |
 
 Das Paket installiert keinen Whisper-Dienst. Dieser wird als eigener lokaler Dienst eingerichtet und später über die konfigurierte Whisper-Adresse verbunden.
