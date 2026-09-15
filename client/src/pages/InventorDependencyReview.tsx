@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { AlertTriangle, ArrowLeft, Check, Link2, Rotate3D, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, FileCheck2, Link2, Rotate3D, ShieldCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
 import { plannerModulesFromQwen } from "@/lib/qwenPlan";
@@ -12,7 +12,8 @@ export default function InventorDependencyReview() {
   const data = useMemo(() => {
     try {
       const raw = localStorage.getItem("constructionPlannerQwenResult");
-      const modules = plannerModulesFromQwen(raw ? JSON.parse(raw) : null);
+      const storedModules = localStorage.getItem("constructionPlannerModules");
+      const modules = storedModules ? JSON.parse(storedModules) : plannerModulesFromQwen(raw ? JSON.parse(raw) : null);
       const projectName = localStorage.getItem("constructionProjectName") || "Neue Industrieanlage";
       return { projectName, modules: planSpatialModules(modules, `${projectName}_Skeleton.ipt`) };
     } catch {
@@ -22,6 +23,14 @@ export default function InventorDependencyReview() {
 
   const reviewedCount = Object.values(approved).filter(Boolean).length;
   const allReviewed = data.modules.length > 0 && reviewedCount === data.modules.length;
+  const completeReview = () => {
+    if (!allReviewed) return;
+    const approval = { format: "konstruktionsprogramm.inventor-dependency-approval.v1", projectName: data.projectName, approvedAt: new Date().toISOString(), constraintStatus: "NOT_ACTIVATED", modules: data.modules.map((module) => ({ name: module.name, parentSkeleton: module.placement.parentSkeleton, coordinateSystem: module.placement.coordinateSystem, x: module.placement.x, y: module.placement.y, z: module.placement.z, rotationX: module.placement.rotationX, rotationY: module.placement.rotationY, rotationZ: module.placement.rotationZ, dependencies: module.placement.dependencies, reviewStatus: "APPROVED" })) };
+    localStorage.setItem("inventorDependencyApproval", JSON.stringify(approval));
+    const blob = new Blob([JSON.stringify(approval, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a"); anchor.href = url; anchor.download = `${data.projectName.replace(/\s+/g, "_")}_dependency-approval.json`; anchor.click(); URL.revokeObjectURL(url);
+  };
 
   return (
     <main className="min-h-screen bg-[#f4f7f8] px-6 py-8 text-slate-900">
@@ -35,7 +44,7 @@ export default function InventorDependencyReview() {
           </div>
           <div className="flex gap-2">
             <Badge variant="outline" className="h-9 gap-2 px-3"><ShieldCheck className="h-4 w-4 text-emerald-600" /> Zwangsbedingungen deaktiviert</Badge>
-            <Button disabled={!allReviewed} className="gap-2"><Check className="h-4 w-4" /> Review abschließen</Button>
+            <Button disabled={!allReviewed} onClick={completeReview} className="gap-2"><FileCheck2 className="h-4 w-4" /> Freigabe exportieren</Button>
           </div>
         </div>
 
