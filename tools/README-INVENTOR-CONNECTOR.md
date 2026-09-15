@@ -15,6 +15,7 @@ Der Connector liest die vom Skeleton-Planer heruntergeladene Datei `*_inventor-h
    - `iLogic-Parameter-Assignments.vb` – kommentierte Zuweisungsvorlage
    - `iLogic-Diagnose.vb` – sichtbare Testregel ohne CAD-Änderung
    - `iLogic-Parameter-Readback.vb` – liest den ersten Mapping-Parameter ohne Änderung
+   - `iLogic-Single-Parameter-Test.vb` – ändert nach Bestätigung genau einen Parameter
    - `<Projektname>-Produktdaten.xlsx` – Arbeitsmappe mit `Uebergabe`, `Module`, `Parameter_Mapping`, `iLogic_Plan` und `Hinweise`
    - `ilogic-plan.json` – geplanter iLogic-Ablauf
    - `iLogic-Import-Template.vb` – bewusst nicht automatisch ausgeführte Vorlage
@@ -24,6 +25,8 @@ Der Connector liest die vom Skeleton-Planer heruntergeladene Datei `*_inventor-h
 Zum Testen zuerst in Inventor eine neue iLogic-Regel anlegen, den Inhalt von `iLogic-Diagnose.vb` einfügen und **Ausführen** wählen. Das erste Meldungsfenster muss sofort erscheinen. Ist das Dokument bereits gespeichert, entsteht zusätzlich im Dokumentordner `konstruktionsprogramm-ilogic.log`; bei einem ungespeicherten Dokument wird dafür `%TEMP%` verwendet. Wenn kein Meldungsfenster erscheint, wurde die Regel nicht ausgeführt oder der Inhalt nicht vollständig übernommen.
 
 Anschließend kann `iLogic-Parameter-Readback.vb` als zweite neue Regel eingefügt werden. Sie zeigt Excel-Name, Excel-Wert und den aktuell gelesenen Inventor-Parameter. Sie schreibt keinen Wert und ist damit der sichere nächste Test vor der ersten Änderung.
+
+Wenn der Readback erfolgreich ist, kann `iLogic-Single-Parameter-Test.vb` eingefügt werden. Die Regel zeigt alten und neuen Ausdruck, fragt mit `Ja/Nein` nach und setzt nur den ersten Parameter in der laufenden Sitzung. Sie speichert das Dokument nicht automatisch. Bei falschem Parameter, ungültigem Ausdruck oder Abbruch bleibt die Konstruktion unverändert.
 
 Vor einer echten Regelprüfung starten Sie `detect-cad-profile.cmd`. Das Skript erkennt Inventor- und Excel-Version sowie die verfügbare COM-Schnittstelle und speichert `cad-profile.json` im Projektordner. Die Ausführung bleibt bis zur manuellen Prüfung dieses Profils blockiert.
 
