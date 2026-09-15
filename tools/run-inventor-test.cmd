@@ -35,6 +35,10 @@ if errorlevel 2 echo HINWEIS: Noch nicht alle Parameter sind freigegeben. Das is
 if errorlevel 1 if not errorlevel 2 echo FEHLER: Mapping konnte nicht geprueft werden.
 
 echo.
+echo [2b/4] Inventor-Erzeugung als Dry-Run pruefen
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0create-inventor-project.ps1" -ProjectDir "%PROJECT%"
+
+echo.
 echo [3/4] Inventor-Testreihenfolge
 echo 1. Inventor-Skeleton oeffnen und sichern.
 echo 2. iLogic-Diagnose.vb einfuegen und ausfuehren.

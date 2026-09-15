@@ -28,6 +28,22 @@ Der Connector liest die vom Skeleton-Planer heruntergeladene Datei `*_inventor-h
 
 Für den späteren gemeinsamen Test statt einzelner Versionen `run-inventor-test.cmd "C:\Pfad\zum\Projektordner"` starten. Der Launcher prüft alle benötigten Dateien, erzeugt das CAD-Profil, prüft den Freigabestatus und schreibt `TESTLAUF-STATUS.txt`. Die eigentlichen iLogic-Regeln werden weiterhin manuell in der angegebenen Reihenfolge ausgeführt.
 
+## Erste echte Inventor-Erzeugung
+
+Der neue `create-inventor-project.cmd` arbeitet standardmäßig als Dry-Run:
+
+```cmd
+create-inventor-project.cmd "C:\Pfad\zum\Projektordner"
+```
+
+Dabei wird nur `inventor-generation-report.json` erzeugt. Für die erste echte Erzeugung muss der Schalter ausdrücklich gesetzt werden:
+
+```cmd
+create-inventor-project.cmd "C:\Pfad\zum\Projektordner" -Execute
+```
+
+Der Erzeuger erstellt dann das Haupt-Skeleton, die Baugruppe und Skeleton-Dateien für Module mit `create_skeleton`. Vorhandene CAD-Dateien werden nicht überschrieben; vorhandene Dateien führen zum Abbruch. Vorherige CAD-Dateien werden zusätzlich in einen Zeitstempel-Backupordner kopiert. Die Manifestwerte werden als Millimeter geführt und für Inventors interne Zentimeter-Einheiten umgerechnet. Fehlende Quellen für Fertigteile werden nur als `pending_source_file` protokolliert und nicht automatisch eingefügt.
+
 Die räumliche Prüfung erfolgt vor dem ersten Schreibtest: `iLogic-Spatial-Placement-Template.vb` zeigt die erste Platzierungszeile und damit Parent-Skeleton, UCS, XYZ, Rotation und Abhängigkeiten. Erst wenn diese Daten im vorgesehenen Modellaufbau stimmen, darf die spätere Inventor-API-Anbindung die Komponenten tatsächlich platzieren.
 
 Zum Testen zuerst in Inventor eine neue iLogic-Regel anlegen, den Inhalt von `iLogic-Diagnose.vb` einfügen und **Ausführen** wählen. Das erste Meldungsfenster muss sofort erscheinen. Ist das Dokument bereits gespeichert, entsteht zusätzlich im Dokumentordner `konstruktionsprogramm-ilogic.log`; bei einem ungespeicherten Dokument wird dafür `%TEMP%` verwendet. Wenn kein Meldungsfenster erscheint, wurde die Regel nicht ausgeführt oder der Inhalt nicht vollständig übernommen.
