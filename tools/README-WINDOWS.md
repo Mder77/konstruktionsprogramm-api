@@ -37,3 +37,9 @@ Set-ExecutionPolicy -Scope Process Bypass
 Das Skript ruft für die Installation bzw. Aktualisierung das offizielle Ollama-Skript unter `https://ollama.com/install.ps1` ab. Prüfen Sie bei Firmenrechnern vorher die IT-Richtlinien und erlauben Sie gegebenenfalls die Ausführung durch Ihre IT-Abteilung.
 
 Das Paket installiert keinen Whisper-Dienst. Dieser wird als eigener lokaler Dienst eingerichtet und später über die konfigurierte Whisper-Adresse verbunden.
+
+## Browser mit Ollama verbinden
+
+Wenn `ollama list` funktioniert, die Weboberfläche aber keine Verbindung herstellen kann, starten Sie zusätzlich `configure-ollama-browser-access.cmd`. Das Skript setzt `OLLAMA_ORIGINS` für die Weboberfläche, startet Ollama neu und lässt das Fenster zur Kontrolle geöffnet. Danach klicken Sie im Browser erneut auf **Verbindung prüfen**.
+
+Das Skript erlaubt die konkrete Manus-Webadresse sowie lokale Entwicklungsadressen. Es weist ausdrücklich darauf hin, dass Ollama normalerweise keine eigene Benutzeranmeldung besitzt.

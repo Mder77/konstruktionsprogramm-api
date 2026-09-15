@@ -19,7 +19,7 @@ export async function testOllama(settings: LocalAiSettings): Promise<ConnectionR
     const payload = await response.json() as { models?: Array<{ name?: string }> };
     const available = payload.models?.some(model => model.name === settings.model || model.name?.startsWith(`${settings.model}:`));
     return available ? { ok: true, message: "Ollama erreichbar; Qwen-Modell gefunden." } : { ok: false, message: "Ollama erreichbar, aber das konfigurierte Modell wurde nicht gefunden.", detail: `Bitte lokal ausführen: ollama pull ${settings.model}` };
-  } catch { return { ok: false, message: "Ollama nicht erreichbar.", detail: "Ollama muss lokal laufen und CORS für diese Anwendung erlauben." }; }
+  } catch { return { ok: false, message: "Ollama nicht erreichbar oder Browserzugriff blockiert.", detail: "Prüfen Sie zuerst in CMD: ollama list. Wenn Ollama läuft, führen Sie configure-ollama-browser-access.cmd aus und testen Sie erneut." }; }
 }
 
 export async function generateConstructionPlan(settings: LocalAiSettings, prompt: string): Promise<{ raw: string; parsed: Record<string, unknown> }> {
