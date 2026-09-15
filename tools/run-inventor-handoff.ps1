@@ -26,6 +26,37 @@ foreach ($module in @($manifest.modules)) {
   $i++
 }
 $actions | Export-Csv -Path (Join-Path $projectDir "inventor-actions.csv") -NoTypeInformation -Encoding UTF8
+$parameters = @([pscustomobject]@{ ParameterId = "PROJECT.NAME"; Name = "Projektname"; Value = $projectName; Unit = "text"; Direction = "Excel -> Inventor" })
+$index = 1
+foreach ($module in @($manifest.modules)) {
+  $slug = ([string]$module.name -replace '[^a-zA-Z0-9ÄÖÜäöüß]', '_').ToUpper()
+  $parameters += [pscustomobject]@{ ParameterId = "MODULE.$index.NAME"; Name = "MODULE_${slug}_NAME"; Value = [string]$module.name; Unit = "text"; Direction = "Excel -> Inventor" }
+  $parameters += [pscustomobject]@{ ParameterId = "MODULE.$index.QUANTITY"; Name = "MODULE_${slug}_QTY"; Value = [int]$module.quantity; Unit = "Stk"; Direction = "Excel -> Inventor" }
+  $parameters += [pscustomobject]@{ ParameterId = "MODULE.$index.DECISION"; Name = "MODULE_${slug}_MODE"; Value = [string]$module.decision; Unit = "text"; Direction = "Excel -> Inventor" }
+  $index++
+}
+$parameters | Export-Csv -Path (Join-Path $projectDir "Uebergabe.csv") -NoTypeInformation -Encoding UTF8
+$ilogicPlan = [pscustomobject]@{
+  format = "konstruktionsprogramm.ilogic-plan.v1"
+  parameterFile = "Uebergabe.csv"
+  skeletonFile = [string]$manifest.mainSkeleton
+  ruleName = "Konstruktionsprogramm_Excel_Uebergabe"
+  execution = "manual_review_required"
+  actions = @("Parameter aus Uebergabe.csv lesen", "Skeleton-Parameter aktualisieren", "Modulentscheidungen protokollieren", "Rebuild nach manueller Freigabe")
+}
+$ilogicPlan | ConvertTo-Json -Depth 5 | Set-Content -Path (Join-Path $projectDir "ilogic-plan.json") -Encoding UTF8
+@"
+' Konstruktionsprogramm – iLogic-Vorlage
+' Diese Vorlage ist ein Plan und wird nicht automatisch ausgeführt.
+' Vor der Nutzung in Inventor: Parameter- und Dateinamen prüfen.
+
+Dim parameterFile As String = ThisDoc.Path & "\Uebergabe.csv"
+If Not System.IO.File.Exists(parameterFile) Then
+  MessageBox.Show("Uebergabe.csv nicht gefunden: " & parameterFile, "Konstruktionsprogramm")
+  Return
+End If
+MessageBox.Show("Uebergabe.csv gefunden. Die konkrete Parameterzuordnung muss für das Skeleton ergänzt werden.", "Konstruktionsprogramm")
+"@ | Set-Content -Path (Join-Path $projectDir "iLogic-Import-Template.vb") -Encoding UTF8
 @"
 Konstruktionsprogramm – Inventor-Übergabe
 
@@ -42,6 +73,8 @@ Nächster Schritt: Inventor-Connector mit konkreter Inventor-Version und Vorlage
 Write-Host "Übergabe vorbereitet: $projectDir" -ForegroundColor Green
 Write-Host "Manifest kopiert: inventor-handoff.json"
 Write-Host "Aktionsliste erzeugt: inventor-actions.csv"
+Write-Host "Excel-Übergabe erzeugt: Uebergabe.csv"
+Write-Host "iLogic-Plan erzeugt: ilogic-plan.json"
 Write-Warning "Dry-Run: Es wurden keine CAD-Dateien erzeugt oder überschrieben."
 
 if ($OpenInventor) {
