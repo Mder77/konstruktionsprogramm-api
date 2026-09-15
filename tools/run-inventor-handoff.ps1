@@ -44,6 +44,40 @@ $ilogicPlan = [pscustomobject]@{
   execution = "manual_review_required"
   actions = @("Parameter aus Uebergabe.csv lesen", "Skeleton-Parameter aktualisieren", "Modulentscheidungen protokollieren", "Rebuild nach manueller Freigabe")
 }
+$xlsxPath = Join-Path $projectDir "$safeName-Produktdaten.xlsx"
+try {
+  $excel = New-Object -ComObject Excel.Application
+  $excel.Visible = $false
+  $workbook = $excel.Workbooks.Add()
+  while ($workbook.Worksheets.Count -lt 4) { $workbook.Worksheets.Add() | Out-Null }
+  $sheets = @("Uebergabe", "Module", "iLogic_Plan", "Hinweise")
+  for ($s = 0; $s -lt 4; $s++) { $workbook.Worksheets.Item($s + 1).Name = $sheets[$s] }
+  $writeSheet = {
+    param($sheet, $headers, $rows)
+    for ($c = 0; $c -lt $headers.Count; $c++) { $sheet.Cells.Item(1, $c + 1) = $headers[$c] }
+    $r = 2
+    foreach ($row in $rows) {
+      for ($c = 0; $c -lt $headers.Count; $c++) { $sheet.Cells.Item($r, $c + 1) = [string]$row.($headers[$c]) }
+      $r++
+    }
+    $sheet.Rows.Item(1).Font.Bold = $true
+    $sheet.UsedRange.Columns.AutoFit() | Out-Null
+  }
+  & $writeSheet $workbook.Worksheets.Item(1) @("ParameterId", "Name", "Value", "Unit", "Direction") $parameters
+  & $writeSheet $workbook.Worksheets.Item(2) @("Id", "Name", "Kind", "Quantity", "Decision", "SuggestedFileName") (@($manifest.modules) | ForEach-Object { [pscustomobject]@{ Id = $_.id; Name = $_.name; Kind = $_.kind; Quantity = $_.quantity; Decision = $_.decision; SuggestedFileName = $_.suggestedFileName } })
+  & $writeSheet $workbook.Worksheets.Item(3) @("RuleName", "ParameterFile", "SkeletonFile", "Execution", "Action") (@($ilogicPlan.actions) | ForEach-Object { [pscustomobject]@{ RuleName = $ilogicPlan.ruleName; ParameterFile = $ilogicPlan.parameterFile; SkeletonFile = $ilogicPlan.skeletonFile; Execution = $ilogicPlan.execution; Action = $_ } })
+  $notes = @([pscustomobject]@{ Thema = "Status"; Inhalt = "Vorbereitet; manuelle Prüfung erforderlich" }, [pscustomobject]@{ Thema = "Sicherheit"; Inhalt = "Keine CAD-Dateien automatisch überschrieben" }, [pscustomobject]@{ Thema = "Nächster Schritt"; Inhalt = "Parameterzuordnung im Skeleton und iLogic-Regel prüfen" })
+  & $writeSheet $workbook.Worksheets.Item(4) @("Thema", "Inhalt") $notes
+  $workbook.SaveAs($xlsxPath, 51)
+  $workbook.Close($true)
+  $excel.Quit()
+  [System.Runtime.InteropServices.Marshal]::ReleaseComObject($workbook) | Out-Null
+  [System.Runtime.InteropServices.Marshal]::ReleaseComObject($excel) | Out-Null
+  Write-Host "Excel-Arbeitsmappe erzeugt: $xlsxPath"
+} catch {
+  Write-Warning "Excel-Arbeitsmappe konnte nicht erzeugt werden. Uebergabe.csv bleibt verfügbar: $($_.Exception.Message)"
+  if ($excel) { try { $excel.Quit() } catch {} }
+}
 $ilogicPlan | ConvertTo-Json -Depth 5 | Set-Content -Path (Join-Path $projectDir "ilogic-plan.json") -Encoding UTF8
 @"
 ' Konstruktionsprogramm – iLogic-Vorlage

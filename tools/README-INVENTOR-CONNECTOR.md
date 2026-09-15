@@ -11,6 +11,7 @@ Der Connector liest die vom Skeleton-Planer heruntergeladene Datei `*_inventor-h
    - `inventor-handoff.json`
    - `inventor-actions.csv`
    - `Uebergabe.csv` – Excel-kompatible Schlüsselparameter
+   - `<Projektname>-Produktdaten.xlsx` – Arbeitsmappe mit `Uebergabe`, `Module`, `iLogic_Plan` und `Hinweise`
    - `ilogic-plan.json` – geplanter iLogic-Ablauf
    - `iLogic-Import-Template.vb` – bewusst nicht automatisch ausgeführte Vorlage
    - `README.txt`
@@ -26,4 +27,4 @@ Alternativ in PowerShell:
 
 Der Connector führt keine unbestätigten Kopier- oder Löschvorgänge aus. Vor der nächsten Stufe müssen Inventor-Version, Speicherort der Vorlagen, Dateinummernlogik, bestehende Dateien und die gewünschte Freigabeaktion festgelegt werden.
 
-`Uebergabe.csv` kann direkt in Excel geöffnet und als Grundlage für ein späteres `Uebergabe`-Sheet verwendet werden. Die iLogic-Vorlage prüft zunächst nur, ob die Datei vorhanden ist; sie verändert noch keine Inventor-Parameter. Die konkrete Zuordnung muss an die Namen im jeweiligen Skeleton angepasst und anschließend manuell freigegeben werden.
+Wenn Microsoft Excel installiert ist, erzeugt der Connector zusätzlich automatisch eine mehrblättrige Arbeitsmappe. Falls Excel nicht installiert oder die COM-Erzeugung nicht möglich ist, bleibt `Uebergabe.csv` als Fallback verfügbar. Die iLogic-Vorlage prüft zunächst nur, ob die Datei vorhanden ist; sie verändert noch keine Inventor-Parameter. Die konkrete Zuordnung muss an die Namen im jeweiligen Skeleton angepasst und anschließend manuell freigegeben werden.
