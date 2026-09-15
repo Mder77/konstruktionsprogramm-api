@@ -19,6 +19,8 @@ Der Connector liest die vom Skeleton-Planer heruntergeladene Datei `*_inventor-h
    - `README.txt`
 5. Wenn Autodesk Inventor installiert ist, wird Inventor geöffnet. Die konkrete Dateierzeugung bleibt bis zur Festlegung von Inventor-Version, Vorlagenpfaden und Nummernregeln deaktiviert.
 
+Vor einer echten Regelprüfung starten Sie `detect-cad-profile.cmd`. Das Skript erkennt Inventor- und Excel-Version sowie die verfügbare COM-Schnittstelle und speichert `cad-profile.json` im Projektordner. Die Ausführung bleibt bis zur manuellen Prüfung dieses Profils blockiert.
+
 Alternativ in PowerShell:
 
 ```powershell
