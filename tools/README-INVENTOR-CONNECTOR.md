@@ -19,8 +19,11 @@ Der Connector liest die vom Skeleton-Planer heruntergeladene Datei `*_inventor-h
    - `<Projektname>-Produktdaten.xlsx` – Arbeitsmappe mit `Uebergabe`, `Module`, `Parameter_Mapping`, `iLogic_Plan` und `Hinweise`
    - `ilogic-plan.json` – geplanter iLogic-Ablauf
    - `iLogic-Import-Template.vb` – bewusst nicht automatisch ausgeführte Vorlage
+   - `run-inventor-test.cmd` – gebündelter Prüf- und Testlauf
    - `README.txt`
 5. Wenn Autodesk Inventor installiert ist, wird Inventor geöffnet. Die konkrete Dateierzeugung bleibt bis zur Festlegung von Inventor-Version, Vorlagenpfaden und Nummernregeln deaktiviert.
+
+Für den späteren gemeinsamen Test statt einzelner Versionen `run-inventor-test.cmd "C:\Pfad\zum\Projektordner"` starten. Der Launcher prüft alle benötigten Dateien, erzeugt das CAD-Profil, prüft den Freigabestatus und schreibt `TESTLAUF-STATUS.txt`. Die eigentlichen iLogic-Regeln werden weiterhin manuell in der angegebenen Reihenfolge ausgeführt.
 
 Zum Testen zuerst in Inventor eine neue iLogic-Regel anlegen, den Inhalt von `iLogic-Diagnose.vb` einfügen und **Ausführen** wählen. Das erste Meldungsfenster muss sofort erscheinen. Ist das Dokument bereits gespeichert, entsteht zusätzlich im Dokumentordner `konstruktionsprogramm-ilogic.log`; bei einem ungespeicherten Dokument wird dafür `%TEMP%` verwendet. Wenn kein Meldungsfenster erscheint, wurde die Regel nicht ausgeführt oder der Inhalt nicht vollständig übernommen.
 
