@@ -1,4 +1,5 @@
-import { PlannerModule } from "./skeletonPlanner";
+import { planSpatialModules, type SpatialPlannerModule } from "./spatialSkeleton";
+import type { PlannerModule } from "./skeletonPlanner";
 
 export type InventorHandoffManifest = {
   format: "konstruktionsprogramm.inventor-handoff.v1";
@@ -7,25 +8,29 @@ export type InventorHandoffManifest = {
   createdAt: string;
   status: "prepared";
   mainSkeleton: string;
-  modules: Array<PlannerModule & { suggestedFileName: string; inventorAction: "create_skeleton" | "insert_finished_part" }>;
+  mainCoordinateSystem: "WCS";
+  modules: Array<SpatialPlannerModule & { suggestedFileName: string; inventorAction: "create_skeleton" | "insert_finished_part" }>;
   nextStep: string;
 };
 
 export function buildInventorHandoff(projectName: string, description: string, modules: PlannerModule[], now = new Date()): InventorHandoffManifest {
   const safeProject = projectName.trim() || "Neue_Industrieanlage";
+  const mainSkeleton = `${safeProject}_Skeleton.ipt`;
+  const spatialModules = planSpatialModules(modules, mainSkeleton);
   return {
     format: "konstruktionsprogramm.inventor-handoff.v1",
     projectName: safeProject,
     description,
     createdAt: now.toISOString(),
     status: "prepared",
-    mainSkeleton: `${safeProject}_Skeleton.ipt`,
-    modules: modules.map(module => ({
+    mainSkeleton,
+    mainCoordinateSystem: "WCS",
+    modules: spatialModules.map(module => ({
       ...module,
-      suggestedFileName: `${safeProject}_${module.name.replace(/\\s+/g, "_")}.ipt`,
+      suggestedFileName: `${safeProject}_${module.name.replace(/\s+/g, "_")}.ipt`,
       inventorAction: module.decision === "finished_part" ? "insert_finished_part" : "create_skeleton",
     })),
-    nextStep: "Lokaler Inventor-Connector muss dieses Manifest ausführen und die erzeugten Dateien in Inventor öffnen.",
+    nextStep: "Lokaler Inventor-Connector muss zuerst WCS/UCS-Platzierungen und Abhängigkeiten prüfen; danach werden Dateien in der vorgesehenen räumlichen Lage erzeugt.",
   };
 }
 
