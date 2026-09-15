@@ -14,6 +14,7 @@ Der Connector liest die vom Skeleton-Planer heruntergeladene Datei `*_inventor-h
    - `inventor-parameter-mapping.csv` – Excel-Name zu vorgeschlagenem Inventor-Parameter
    - `iLogic-Parameter-Assignments.vb` – kommentierte Zuweisungsvorlage
    - `iLogic-Diagnose.vb` – sichtbare Testregel ohne CAD-Änderung
+   - `iLogic-Parameter-Readback.vb` – liest den ersten Mapping-Parameter ohne Änderung
    - `<Projektname>-Produktdaten.xlsx` – Arbeitsmappe mit `Uebergabe`, `Module`, `Parameter_Mapping`, `iLogic_Plan` und `Hinweise`
    - `ilogic-plan.json` – geplanter iLogic-Ablauf
    - `iLogic-Import-Template.vb` – bewusst nicht automatisch ausgeführte Vorlage
@@ -21,6 +22,8 @@ Der Connector liest die vom Skeleton-Planer heruntergeladene Datei `*_inventor-h
 5. Wenn Autodesk Inventor installiert ist, wird Inventor geöffnet. Die konkrete Dateierzeugung bleibt bis zur Festlegung von Inventor-Version, Vorlagenpfaden und Nummernregeln deaktiviert.
 
 Zum Testen zuerst in Inventor eine neue iLogic-Regel anlegen, den Inhalt von `iLogic-Diagnose.vb` einfügen und **Ausführen** wählen. Das erste Meldungsfenster muss sofort erscheinen. Ist das Dokument bereits gespeichert, entsteht zusätzlich im Dokumentordner `konstruktionsprogramm-ilogic.log`; bei einem ungespeicherten Dokument wird dafür `%TEMP%` verwendet. Wenn kein Meldungsfenster erscheint, wurde die Regel nicht ausgeführt oder der Inhalt nicht vollständig übernommen.
+
+Anschließend kann `iLogic-Parameter-Readback.vb` als zweite neue Regel eingefügt werden. Sie zeigt Excel-Name, Excel-Wert und den aktuell gelesenen Inventor-Parameter. Sie schreibt keinen Wert und ist damit der sichere nächste Test vor der ersten Änderung.
 
 Vor einer echten Regelprüfung starten Sie `detect-cad-profile.cmd`. Das Skript erkennt Inventor- und Excel-Version sowie die verfügbare COM-Schnittstelle und speichert `cad-profile.json` im Projektordner. Die Ausführung bleibt bis zur manuellen Prüfung dieses Profils blockiert.
 
