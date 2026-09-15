@@ -29,4 +29,5 @@ echo.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0create-inventor-project.ps1" -ProjectDir "%PROJECT%" %EXECUTE% %PROFILE% %PARTTEMPLATE% %ASMTEMPLATE%
 echo.
 echo Bericht: %PROJECT%\inventor-generation-report.json
+echo UCS-Vorlage: %PROJECT%\iLogic-UCS-Dependency-Template.vb
 pause

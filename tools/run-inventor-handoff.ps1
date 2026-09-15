@@ -179,6 +179,7 @@ MessageBox.Show(report, "Konstruktionsprogramm – Parameterprüfung")
 '@ | Set-Content -Path (Join-Path $projectDir "iLogic-Parameter-Readback.vb") -Encoding UTF8
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "ilogic-single-parameter-test.vb") -Destination (Join-Path $projectDir "iLogic-Single-Parameter-Test.vb") -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "iLogic-Spatial-Placement-Template.vb") -Destination (Join-Path $projectDir "iLogic-Spatial-Placement-Template.vb") -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot "iLogic-UCS-Dependency-Template.vb") -Destination (Join-Path $projectDir "iLogic-UCS-Dependency-Template.vb") -Force
 @"
 Konstruktionsprogramm – Inventor-Übergabe
 
@@ -203,6 +204,7 @@ Write-Host "Sichtbare iLogic-Diagnose erzeugt: iLogic-Diagnose.vb"
 Write-Host "Parameter-Leseprüfung erzeugt: iLogic-Parameter-Readback.vb"
 Write-Host "Einzelparameter-Test kopiert: iLogic-Single-Parameter-Test.vb"
 Write-Host "Räumliche iLogic-Prüfvorlage kopiert: iLogic-Spatial-Placement-Template.vb"
+Write-Host "UCS- und Abhängigkeitsvorlage kopiert: iLogic-UCS-Dependency-Template.vb"
 Write-Host "iLogic-Plan erzeugt: ilogic-plan.json"
 Write-Warning "Dry-Run: Es wurden keine CAD-Dateien erzeugt oder überschrieben."
 
