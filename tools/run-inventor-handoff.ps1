@@ -113,6 +113,14 @@ If answer = DialogResult.No Then Return
 MessageBox.Show("Mapping geprüft. Bitte die Parameterzuweisung im Skeleton freigeben und ergänzen.", "Konstruktionsprogramm")
 "@ | Set-Content -Path (Join-Path $projectDir "iLogic-Import-Template.vb") -Encoding UTF8
 @"
+' Konstruktionsprogramm – sichtbare iLogic-Diagnose
+' Diese Regel erzeugt keine CAD-Änderung.
+Dim logFile As String = ThisDoc.Path & "\konstruktionsprogramm-ilogic.log"
+Dim message As String = "iLogic-Regel wurde ausgeführt." & vbCrLf & "Dokument: " & ThisDoc.Document.DisplayName & vbCrLf & "Zeit: " & DateTime.Now.ToString("s")
+System.IO.File.AppendAllText(logFile, message & vbCrLf)
+MessageBox.Show(message & vbCrLf & "Log: " & logFile, "Konstruktionsprogramm – Diagnose")
+"@ | Set-Content -Path (Join-Path $projectDir "iLogic-Diagnose.vb") -Encoding UTF8
+@"
 Konstruktionsprogramm – Inventor-Übergabe
 
 Projekt: $projectName
@@ -131,6 +139,7 @@ Write-Host "Aktionsliste erzeugt: inventor-actions.csv"
 Write-Host "Excel-Übergabe erzeugt: Uebergabe.csv"
 Write-Host "Parameter-Mapping erzeugt: inventor-parameter-mapping.csv"
 Write-Host "iLogic-Zuweisungsvorlage erzeugt: iLogic-Parameter-Assignments.vb"
+Write-Host "Sichtbare iLogic-Diagnose erzeugt: iLogic-Diagnose.vb"
 Write-Host "iLogic-Plan erzeugt: ilogic-plan.json"
 Write-Warning "Dry-Run: Es wurden keine CAD-Dateien erzeugt oder überschrieben."
 

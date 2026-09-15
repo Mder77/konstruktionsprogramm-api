@@ -13,11 +13,14 @@ Der Connector liest die vom Skeleton-Planer heruntergeladene Datei `*_inventor-h
    - `Uebergabe.csv` – Excel-kompatible Schlüsselparameter
    - `inventor-parameter-mapping.csv` – Excel-Name zu vorgeschlagenem Inventor-Parameter
    - `iLogic-Parameter-Assignments.vb` – kommentierte Zuweisungsvorlage
+   - `iLogic-Diagnose.vb` – sichtbare Testregel ohne CAD-Änderung
    - `<Projektname>-Produktdaten.xlsx` – Arbeitsmappe mit `Uebergabe`, `Module`, `Parameter_Mapping`, `iLogic_Plan` und `Hinweise`
    - `ilogic-plan.json` – geplanter iLogic-Ablauf
    - `iLogic-Import-Template.vb` – bewusst nicht automatisch ausgeführte Vorlage
    - `README.txt`
 5. Wenn Autodesk Inventor installiert ist, wird Inventor geöffnet. Die konkrete Dateierzeugung bleibt bis zur Festlegung von Inventor-Version, Vorlagenpfaden und Nummernregeln deaktiviert.
+
+Zum Testen zuerst in Inventor eine neue iLogic-Regel anlegen, den Inhalt von `iLogic-Diagnose.vb` einfügen und **Ausführen** wählen. Es muss ein Meldungsfenster erscheinen und im Dokumentordner `konstruktionsprogramm-ilogic.log` entstehen. Wenn beides nicht passiert, wurde die Regel nicht ausgeführt oder der Inhalt nicht vollständig übernommen.
 
 Vor einer echten Regelprüfung starten Sie `detect-cad-profile.cmd`. Das Skript erkennt Inventor- und Excel-Version sowie die verfügbare COM-Schnittstelle und speichert `cad-profile.json` im Projektordner. Die Ausführung bleibt bis zur manuellen Prüfung dieses Profils blockiert.
 
