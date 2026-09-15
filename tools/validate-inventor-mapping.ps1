@@ -23,14 +23,21 @@ if ($pending.Count -gt 0) {
   Write-Warning "Noch nicht alle Mapping-Zeilen tragen Review=freigegeben. Es wird keine aktive Regel erzeugt."
   exit 2
 }
-$lines = @("' Konstruktionsprogramm – FREIGEGEBENE iLogic-Zuweisung", "' Erzeugt durch validate-inventor-mapping.ps1; vor Ausführung Inventor-Skeleton sichern.", "")
+$lines = @("' Konstruktionsprogramm – FREIGEGEBENE iLogic-Zuweisung", "' Erzeugt durch validate-inventor-mapping.ps1; vor Ausführung Inventor-Skeleton sichern.", "Dim approval = MessageBox.Show(\"$($rows.Count) freigegebene Parameter sollen geändert werden. Dokument vorher sichern. Fortfahren?\", \"Konstruktionsprogramm – Freigabe\", MessageBoxButtons.YesNo)", "If approval = DialogResult.No Then Return", "Dim changed As Integer = 0", "")
 foreach ($row in $rows) {
   $source = @($parameters | Where-Object { $_.Name -eq $row.ExcelName }) | Select-Object -First 1
   if (-not $source) { throw "Kein Excel-Parameter für Mapping gefunden: $($row.ExcelName)" }
   $name = ([string]$row.InventorParameter).Replace('"', '""')
   $value = ([string]$source.Value).Replace('"', '""')
-  $lines += "Parameter.Param(\"$name\").Expression = \"$value\""
+  $lines += "Try"
+  $lines += "  Parameter.Param(\"$name\").Expression = \"$value\""
+  $lines += "  changed += 1"
+  $lines += "Catch ex As Exception"
+  $lines += "  MessageBox.Show(\"Parameter $name konnte nicht geändert werden: \" & ex.Message, \"Konstruktionsprogramm – Fehler\")"
+  $lines += "End Try"
 }
+$lines += "ThisDoc.Document.Update2(True)"
+$lines += "MessageBox.Show(\"Geänderte Parameter: \" & changed & \" von $($rows.Count)\" & vbCrLf & \"Dokument wurde nicht gespeichert.\", \"Konstruktionsprogramm – Ergebnis\")"
 $lines += ""
 $lines += "' Hinweis: Diese Datei wird nicht automatisch ausgeführt."
 $lines | Set-Content -LiteralPath $OutputPath -Encoding UTF8
