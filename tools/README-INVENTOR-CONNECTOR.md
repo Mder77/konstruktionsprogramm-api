@@ -21,6 +21,7 @@ Der Connector liest die vom Skeleton-Planer heruntergeladene Datei `*_inventor-h
    - `iLogic-Spatial-Placement-Template.vb` – liest den räumlichen Plan ohne Änderung
    - `iLogic-UCS-Dependency-Template.vb` – legt benannte UCS an den geplanten XYZ-Positionen und Drehungen an
    - `iLogic-Dependency-Review-Template.vb` – erzeugt eine Parent-/Child-Review-Datei ohne Zwangsbedingungen
+   - `iLogic-Approved-Dependencies-Template.vb` – verarbeitet ausschließlich ausdrücklich freigegebene Module
    - `<Projektname>-Produktdaten.xlsx` – Arbeitsmappe mit `Uebergabe`, `Module`, `Parameter_Mapping`, `iLogic_Plan` und `Hinweise`
    - `ilogic-plan.json` – geplanter iLogic-Ablauf
    - `iLogic-Import-Template.vb` – bewusst nicht automatisch ausgeführte Vorlage
@@ -67,6 +68,14 @@ Alternativ in PowerShell:
 ```powershell
 .\run-inventor-handoff.ps1 -ManifestPath "C:\Pfad\Industrieanlage_inventor-handoff.json" -OpenInventor
 ```
+
+Wenn die Review im Web-Arbeitsbereich abgeschlossen wurde, kann die exportierte Freigabe beim lokalen Handoff mitgegeben werden:
+
+```powershell
+.\run-inventor-handoff.ps1 -ManifestPath "C:\Pfad\Industrieanlage_inventor-handoff.json" -ApprovalPath "C:\Pfad\Industrieanlage_dependency-approval.json"
+```
+
+Der Connector kopiert die Freigabe in den Projektordner. `validate-dependency-approval.ps1` prüft Format, Projektname, `APPROVED`-Status und `constraintStatus=NOT_ACTIVATED`. Erst danach entsteht `inventor-approved-dependencies.csv` mit `PENDING_EXECUTION`. Die iLogic-Regel `iLogic-Approved-Dependencies-Template.vb` verarbeitet ausschließlich diese geprüfte Datei, fragt vor der Ausführung nach und schreibt ein Protokoll. Sie speichert das Dokument nicht automatisch.
 
 ## Sicherheitsgrenze
 

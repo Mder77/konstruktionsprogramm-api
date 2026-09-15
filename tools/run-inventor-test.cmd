@@ -24,7 +24,7 @@ if errorlevel 1 echo WARNUNG: CAD-Profil konnte nicht vollstaendig erzeugt werde
 
 echo.
 echo [1/4] Dateien pruefen
-for %%F in (inventor-handoff.json inventor-spatial-placements.csv inventor-spatial-plan.json Uebergabe.csv inventor-parameter-mapping.csv iLogic-Diagnose.vb iLogic-Spatial-Placement-Template.vb iLogic-UCS-Dependency-Template.vb iLogic-Dependency-Review-Template.vb iLogic-Parameter-Readback.vb iLogic-Single-Parameter-Test.vb) do (
+for %%F in (inventor-handoff.json inventor-spatial-placements.csv inventor-spatial-plan.json Uebergabe.csv inventor-parameter-mapping.csv iLogic-Diagnose.vb iLogic-Spatial-Placement-Template.vb iLogic-UCS-Dependency-Template.vb iLogic-Dependency-Review-Template.vb iLogic-Approved-Dependencies-Template.vb iLogic-Parameter-Readback.vb iLogic-Single-Parameter-Test.vb) do (
   if exist "%PROJECT%\%%F" (echo OK  %%F) else (echo FEHLT  %%F)
 )
 
@@ -39,6 +39,14 @@ echo [2b/4] Inventor-Erzeugung als Dry-Run pruefen
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0create-inventor-project.ps1" -ProjectDir "%PROJECT%"
 
 echo.
+echo [2c/4] Gepruefte Abhaengigkeitsfreigabe validieren
+if exist "%PROJECT%\inventor-dependency-approval.json" (
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0validate-dependency-approval.ps1" -ApprovalPath "%PROJECT%\inventor-dependency-approval.json" -OutputPath "%PROJECT%\inventor-approved-dependencies.csv"
+) else (
+  echo HINWEIS: Keine Dependency-Freigabe vorhanden. Erst in der Review exportieren.
+)
+
+echo.
 echo [3/4] Inventor-Testreihenfolge
 echo 1. Inventor-Skeleton oeffnen und sichern.
 echo 2. iLogic-Diagnose.vb einfuegen und ausfuehren.
@@ -48,6 +56,7 @@ echo 5. iLogic-Dependency-Review-Template.vb ausfuehren und Review-Datei pruefen
 echo 6. iLogic-Parameter-Readback.vb einfuegen und ausfuehren.
 echo 7. Erst bei erfolgreichem Readback den Einzelparameter-Test ausfuehren.
 echo 8. Mehrparameterregel erst nach vollstaendiger Review-Freigabe erzeugen.
+echo 9. iLogic-Approved-Dependencies-Template.vb erst nach erfolgreicher Freigabe manuell ausfuehren.
 
 echo.
 echo [4/4] Ergebnis

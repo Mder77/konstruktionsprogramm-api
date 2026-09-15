@@ -3,7 +3,8 @@ param(
   [Parameter(Mandatory = $true)]
   [string]$ManifestPath,
   [string]$OutputRoot = "$env:USERPROFILE\Documents\Konstruktionsprogramm-Projekte",
-  [switch]$OpenInventor
+  [switch]$OpenInventor,
+  [string]$ApprovalPath
 )
 
 $ErrorActionPreference = "Stop"
@@ -17,6 +18,11 @@ if ([string]::IsNullOrWhiteSpace($safeName)) { $safeName = "Neue_Industrieanlage
 $projectDir = Join-Path $OutputRoot $safeName
 New-Item -ItemType Directory -Force -Path $projectDir | Out-Null
 Copy-Item -LiteralPath $ManifestPath -Destination (Join-Path $projectDir "inventor-handoff.json") -Force
+if (-not [string]::IsNullOrWhiteSpace($ApprovalPath)) {
+  if (-not (Test-Path -LiteralPath $ApprovalPath)) { throw "Freigabedatei nicht gefunden: $ApprovalPath" }
+  Copy-Item -LiteralPath $ApprovalPath -Destination (Join-Path $projectDir "inventor-dependency-approval.json") -Force
+  Write-Host "Dependency-Freigabe kopiert: inventor-dependency-approval.json"
+}
 
 $actions = @()
 $actions += [pscustomobject]@{ Reihenfolge = 1; Aktion = "create_skeleton"; Datei = [string]$manifest.mainSkeleton; Status = "vorbereitet" }
@@ -181,6 +187,7 @@ Copy-Item -LiteralPath (Join-Path $PSScriptRoot "ilogic-single-parameter-test.vb
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "iLogic-Spatial-Placement-Template.vb") -Destination (Join-Path $projectDir "iLogic-Spatial-Placement-Template.vb") -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "iLogic-UCS-Dependency-Template.vb") -Destination (Join-Path $projectDir "iLogic-UCS-Dependency-Template.vb") -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "iLogic-Dependency-Review-Template.vb") -Destination (Join-Path $projectDir "iLogic-Dependency-Review-Template.vb") -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot "iLogic-Approved-Dependencies-Template.vb") -Destination (Join-Path $projectDir "iLogic-Approved-Dependencies-Template.vb") -Force
 @"
 Konstruktionsprogramm – Inventor-Übergabe
 
@@ -207,6 +214,7 @@ Write-Host "Einzelparameter-Test kopiert: iLogic-Single-Parameter-Test.vb"
 Write-Host "Räumliche iLogic-Prüfvorlage kopiert: iLogic-Spatial-Placement-Template.vb"
 Write-Host "UCS- und Abhängigkeitsvorlage kopiert: iLogic-UCS-Dependency-Template.vb"
 Write-Host "Parent-Child-Prüfvorlage kopiert: iLogic-Dependency-Review-Template.vb"
+Write-Host "Freigegebene Abhängigkeiten-Vorlage kopiert: iLogic-Approved-Dependencies-Template.vb"
 Write-Host "iLogic-Plan erzeugt: ilogic-plan.json"
 Write-Warning "Dry-Run: Es wurden keine CAD-Dateien erzeugt oder überschrieben."
 
