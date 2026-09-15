@@ -19,7 +19,8 @@ Der Connector liest die vom Skeleton-Planer heruntergeladene Datei `*_inventor-h
    - `iLogic-Parameter-Readback.vb` – liest den ersten Mapping-Parameter ohne Änderung
    - `iLogic-Single-Parameter-Test.vb` – ändert nach Bestätigung genau einen Parameter
    - `iLogic-Spatial-Placement-Template.vb` – liest den räumlichen Plan ohne Änderung
-   - `iLogic-UCS-Dependency-Template.vb` – legt benannte UCS an den geplanten XYZ-Positionen an
+   - `iLogic-UCS-Dependency-Template.vb` – legt benannte UCS an den geplanten XYZ-Positionen und Drehungen an
+   - `iLogic-Dependency-Review-Template.vb` – erzeugt eine Parent-/Child-Review-Datei ohne Zwangsbedingungen
    - `<Projektname>-Produktdaten.xlsx` – Arbeitsmappe mit `Uebergabe`, `Module`, `Parameter_Mapping`, `iLogic_Plan` und `Hinweise`
    - `ilogic-plan.json` – geplanter iLogic-Ablauf
    - `iLogic-Import-Template.vb` – bewusst nicht automatisch ausgeführte Vorlage
@@ -51,7 +52,7 @@ create-inventor-project.cmd "C:\Pfad\zum\Projektordner" -Execute "C:\Pfad\cad-pr
 
 Der Erzeuger erstellt dann das Haupt-Skeleton, die Baugruppe und Skeleton-Dateien für Module mit `create_skeleton`. Wenn Vorlagen angegeben sind, werden diese als Ausgangsdokumente verwendet. Das CAD-Profil blockiert die Ausführung, wenn Inventor-COM nicht bestätigt ist. Vorhandene CAD-Dateien werden nicht überschrieben; vorhandene Dateien führen zum Abbruch. Vorherige CAD-Dateien werden zusätzlich in einen Zeitstempel-Backupordner kopiert. Die Manifestwerte werden als Millimeter geführt und für Inventors interne Zentimeter-Einheiten umgerechnet. XYZ-Translation und geplante X/Y/Z-Drehungen werden in die Vorkommensmatrix übertragen. Fehlende Quellen für Fertigteile werden nur als `pending_source_file` protokolliert und nicht automatisch eingefügt. Verwendete Profil- und Vorlagenpfade stehen im `inventor-generation-report.json`.
 
-Die räumliche Prüfung erfolgt vor dem ersten Schreibtest: `iLogic-Spatial-Placement-Template.vb` zeigt die erste Platzierungszeile und damit Parent-Skeleton, UCS, XYZ, Rotation und Abhängigkeiten. Danach legt `iLogic-UCS-Dependency-Template.vb` benannte Benutzerkoordinatensysteme am Haupt-Skeleton an. Die Abhängigkeiten werden zunächst als Plan protokolliert; automatische Zwangsbedingungen bleiben bis zur separaten Freigabe deaktiviert. Erst wenn diese Daten im vorgesehenen Modellaufbau stimmen, darf die spätere Inventor-API-Anbindung die Komponenten tatsächlich platzieren.
+Die räumliche Prüfung erfolgt vor dem ersten Schreibtest: `iLogic-Spatial-Placement-Template.vb` zeigt die erste Platzierungszeile und damit Parent-Skeleton, UCS, XYZ, Rotation und Abhängigkeiten. Danach legt `iLogic-UCS-Dependency-Template.vb` benannte Benutzerkoordinatensysteme am Haupt-Skeleton an und berücksichtigt X/Y/Z-Drehungen. `iLogic-Dependency-Review-Template.vb` erzeugt anschließend `inventor-dependency-review.csv` mit Child, Parent, UCS und Abhängigkeiten. Automatische Zwangsbedingungen bleiben bis zur separaten Freigabe deaktiviert. Erst wenn diese Daten im vorgesehenen Modellaufbau stimmen, darf die spätere Inventor-API-Anbindung die Komponenten tatsächlich platzieren.
 
 Zum Testen zuerst in Inventor eine neue iLogic-Regel anlegen, den Inhalt von `iLogic-Diagnose.vb` einfügen und **Ausführen** wählen. Das erste Meldungsfenster muss sofort erscheinen. Ist das Dokument bereits gespeichert, entsteht zusätzlich im Dokumentordner `konstruktionsprogramm-ilogic.log`; bei einem ungespeicherten Dokument wird dafür `%TEMP%` verwendet. Wenn kein Meldungsfenster erscheint, wurde die Regel nicht ausgeführt oder der Inhalt nicht vollständig übernommen.
 

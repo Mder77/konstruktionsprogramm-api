@@ -24,7 +24,7 @@ if errorlevel 1 echo WARNUNG: CAD-Profil konnte nicht vollstaendig erzeugt werde
 
 echo.
 echo [1/4] Dateien pruefen
-for %%F in (inventor-handoff.json inventor-spatial-placements.csv inventor-spatial-plan.json Uebergabe.csv inventor-parameter-mapping.csv iLogic-Diagnose.vb iLogic-Spatial-Placement-Template.vb iLogic-UCS-Dependency-Template.vb iLogic-Parameter-Readback.vb iLogic-Single-Parameter-Test.vb) do (
+for %%F in (inventor-handoff.json inventor-spatial-placements.csv inventor-spatial-plan.json Uebergabe.csv inventor-parameter-mapping.csv iLogic-Diagnose.vb iLogic-Spatial-Placement-Template.vb iLogic-UCS-Dependency-Template.vb iLogic-Dependency-Review-Template.vb iLogic-Parameter-Readback.vb iLogic-Single-Parameter-Test.vb) do (
   if exist "%PROJECT%\%%F" (echo OK  %%F) else (echo FEHLT  %%F)
 )
 
@@ -44,9 +44,10 @@ echo 1. Inventor-Skeleton oeffnen und sichern.
 echo 2. iLogic-Diagnose.vb einfuegen und ausfuehren.
 echo 3. iLogic-Spatial-Placement-Template.vb einfuegen und UCS/XYZ/Abhaengigkeiten pruefen.
 echo 4. iLogic-UCS-Dependency-Template.vb im Haupt-Skeleton ausfuehren.
-echo 5. iLogic-Parameter-Readback.vb einfuegen und ausfuehren.
-echo 6. Erst bei erfolgreichem Readback den Einzelparameter-Test ausfuehren.
-echo 7. Mehrparameterregel erst nach vollstaendiger Review-Freigabe erzeugen.
+echo 5. iLogic-Dependency-Review-Template.vb ausfuehren und Review-Datei pruefen.
+echo 6. iLogic-Parameter-Readback.vb einfuegen und ausfuehren.
+echo 7. Erst bei erfolgreichem Readback den Einzelparameter-Test ausfuehren.
+echo 8. Mehrparameterregel erst nach vollstaendiger Review-Freigabe erzeugen.
 
 echo.
 echo [4/4] Ergebnis
