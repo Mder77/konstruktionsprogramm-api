@@ -1,0 +1,24 @@
+# Lokaler Inventor-Connector – erste Stufe
+
+Der Connector liest die vom Skeleton-Planer heruntergeladene Datei `*_inventor-handoff.json` ein und bereitet einen lokalen Projektordner vor. In dieser ersten Stufe arbeitet er bewusst als **Dry-Run**: Er erzeugt keine CAD-Dateien und überschreibt keine vorhandenen Dateien.
+
+## Verwendung
+
+1. Laden Sie im Skeleton-Planer den Inventor-Auftrag herunter.
+2. Entpacken Sie das Windows-Launcher-Paket vollständig.
+3. Ziehen Sie die JSON-Datei mit der Maus auf `run-inventor-handoff.cmd`.
+4. Der Connector legt unter `Dokumente\Konstruktionsprogramm-Projekte\<Projektname>` an:
+   - `inventor-handoff.json`
+   - `inventor-actions.csv`
+   - `README.txt`
+5. Wenn Autodesk Inventor installiert ist, wird Inventor geöffnet. Die konkrete Dateierzeugung bleibt bis zur Festlegung von Inventor-Version, Vorlagenpfaden und Nummernregeln deaktiviert.
+
+Alternativ in PowerShell:
+
+```powershell
+.\run-inventor-handoff.ps1 -ManifestPath "C:\Pfad\Industrieanlage_inventor-handoff.json" -OpenInventor
+```
+
+## Sicherheitsgrenze
+
+Der Connector führt keine unbestätigten Kopier- oder Löschvorgänge aus. Vor der nächsten Stufe müssen Inventor-Version, Speicherort der Vorlagen, Dateinummernlogik, bestehende Dateien und die gewünschte Freigabeaktion festgelegt werden.
