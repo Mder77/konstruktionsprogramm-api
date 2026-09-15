@@ -115,10 +115,17 @@ MessageBox.Show("Mapping geprüft. Bitte die Parameterzuweisung im Skeleton frei
 @"
 ' Konstruktionsprogramm – sichtbare iLogic-Diagnose
 ' Diese Regel erzeugt keine CAD-Änderung.
-Dim logFile As String = ThisDoc.Path & "\konstruktionsprogramm-ilogic.log"
+Dim documentPath As String = ThisDoc.Path
+If String.IsNullOrWhiteSpace(documentPath) Then documentPath = System.IO.Path.GetTempPath()
+Dim logFile As String = System.IO.Path.Combine(documentPath, "konstruktionsprogramm-ilogic.log")
 Dim message As String = "iLogic-Regel wurde ausgeführt." & vbCrLf & "Dokument: " & ThisDoc.Document.DisplayName & vbCrLf & "Zeit: " & DateTime.Now.ToString("s")
-System.IO.File.AppendAllText(logFile, message & vbCrLf)
-MessageBox.Show(message & vbCrLf & "Log: " & logFile, "Konstruktionsprogramm – Diagnose")
+MessageBox.Show(message, "Konstruktionsprogramm – Diagnose")
+Try
+  System.IO.File.AppendAllText(logFile, message & vbCrLf)
+  MessageBox.Show("Logdatei geschrieben: " & logFile, "Konstruktionsprogramm – Diagnose")
+Catch ex As Exception
+  MessageBox.Show("Regel wurde ausgeführt, aber die Logdatei konnte nicht geschrieben werden." & vbCrLf & ex.Message, "Konstruktionsprogramm – Diagnose")
+End Try
 "@ | Set-Content -Path (Join-Path $projectDir "iLogic-Diagnose.vb") -Encoding UTF8
 @"
 Konstruktionsprogramm – Inventor-Übergabe
