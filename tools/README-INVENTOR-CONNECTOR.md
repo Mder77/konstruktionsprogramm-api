@@ -38,3 +38,11 @@ Nach der Prüfung können Sie die Mapping-Datei validieren:
 ```
 
 Solange nicht jede Zeile `Review=freigegeben` enthält, bleibt die Zuweisung deaktiviert. Die erzeugte `iLogic-Parameter-Assignments.vb` enthält deshalb ausschließlich kommentierte Vorschläge.
+
+Wenn alle Zeilen geprüft sind, kann das Validierungsskript zusätzlich eine freigegebene Regelvorlage erzeugen:
+
+```powershell
+.\validate-inventor-mapping.ps1 -MappingPath "C:\Pfad\zum\Projekt\inventor-parameter-mapping.csv"
+```
+
+Bei vollständiger Freigabe entsteht `iLogic-Parameter-Assignments-Approved.vb`. Diese Datei enthält konkrete `Parameter.Param(...).Expression`-Zeilen, wird aber weiterhin **nicht automatisch ausgeführt**. Vor der manuellen Ausführung muss das Inventor-Skeleton gesichert und die Regel in Inventor geprüft werden.
