@@ -26,6 +26,26 @@ foreach ($module in @($manifest.modules)) {
   $i++
 }
 $actions | Export-Csv -Path (Join-Path $projectDir "inventor-actions.csv") -NoTypeInformation -Encoding UTF8
+$placements = @()
+foreach ($module in @($manifest.modules)) {
+  $p = $module.placement
+  $placements += [pscustomobject]@{
+    Name = [string]$module.name
+    SuggestedFileName = [string]$module.suggestedFileName
+    ParentSkeleton = [string]$p.parentSkeleton
+    CoordinateSystem = [string]$p.coordinateSystem
+    X_mm = [double]$p.x
+    Y_mm = [double]$p.y
+    Z_mm = [double]$p.z
+    RotationX_deg = [double]$p.rotationX
+    RotationY_deg = [double]$p.rotationY
+    RotationZ_deg = [double]$p.rotationZ
+    Dependencies = (@($p.dependencies) -join ";")
+    Pattern = if ($p.pattern) { "$($p.pattern.columns)x$($p.pattern.rows) @ $($p.pattern.spacingX)/$($p.pattern.spacingY) mm" } else { "" }
+  }
+}
+$placements | Export-Csv -Path (Join-Path $projectDir "inventor-spatial-placements.csv") -NoTypeInformation -Encoding UTF8
+@([pscustomobject]@{ MainCoordinateSystem = [string]$manifest.mainCoordinateSystem; MainSkeleton = [string]$manifest.mainSkeleton; Placements = $placements }) | ConvertTo-Json -Depth 8 | Set-Content -Path (Join-Path $projectDir "inventor-spatial-plan.json") -Encoding UTF8
 $parameters = @([pscustomobject]@{ ParameterId = "PROJECT.NAME"; Name = "Projektname"; Value = $projectName; Unit = "text"; Direction = "Excel -> Inventor" })
 $index = 1
 foreach ($module in @($manifest.modules)) {
@@ -158,6 +178,7 @@ End Try
 MessageBox.Show(report, "Konstruktionsprogramm – Parameterprüfung")
 '@ | Set-Content -Path (Join-Path $projectDir "iLogic-Parameter-Readback.vb") -Encoding UTF8
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot "ilogic-single-parameter-test.vb") -Destination (Join-Path $projectDir "iLogic-Single-Parameter-Test.vb") -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot "iLogic-Spatial-Placement-Template.vb") -Destination (Join-Path $projectDir "iLogic-Spatial-Placement-Template.vb") -Force
 @"
 Konstruktionsprogramm – Inventor-Übergabe
 
@@ -174,12 +195,14 @@ Nächster Schritt: Inventor-Connector mit konkreter Inventor-Version und Vorlage
 Write-Host "Übergabe vorbereitet: $projectDir" -ForegroundColor Green
 Write-Host "Manifest kopiert: inventor-handoff.json"
 Write-Host "Aktionsliste erzeugt: inventor-actions.csv"
+Write-Host "Räumlicher Platzierungsplan erzeugt: inventor-spatial-placements.csv / inventor-spatial-plan.json"
 Write-Host "Excel-Übergabe erzeugt: Uebergabe.csv"
 Write-Host "Parameter-Mapping erzeugt: inventor-parameter-mapping.csv"
 Write-Host "iLogic-Zuweisungsvorlage erzeugt: iLogic-Parameter-Assignments.vb"
 Write-Host "Sichtbare iLogic-Diagnose erzeugt: iLogic-Diagnose.vb"
 Write-Host "Parameter-Leseprüfung erzeugt: iLogic-Parameter-Readback.vb"
 Write-Host "Einzelparameter-Test kopiert: iLogic-Single-Parameter-Test.vb"
+Write-Host "Räumliche iLogic-Prüfvorlage kopiert: iLogic-Spatial-Placement-Template.vb"
 Write-Host "iLogic-Plan erzeugt: ilogic-plan.json"
 Write-Warning "Dry-Run: Es wurden keine CAD-Dateien erzeugt oder überschrieben."
 

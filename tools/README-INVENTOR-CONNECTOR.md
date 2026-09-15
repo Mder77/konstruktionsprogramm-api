@@ -10,12 +10,15 @@ Der Connector liest die vom Skeleton-Planer heruntergeladene Datei `*_inventor-h
 4. Der Connector legt unter `Dokumente\Konstruktionsprogramm-Projekte\<Projektname>` an:
    - `inventor-handoff.json`
    - `inventor-actions.csv`
+   - `inventor-spatial-placements.csv` – UCS, XYZ, Rotation, Parent-Skeleton und Abhängigkeiten
+   - `inventor-spatial-plan.json` – strukturierter räumlicher Übergabeplan
    - `Uebergabe.csv` – Excel-kompatible Schlüsselparameter
    - `inventor-parameter-mapping.csv` – Excel-Name zu vorgeschlagenem Inventor-Parameter
    - `iLogic-Parameter-Assignments.vb` – kommentierte Zuweisungsvorlage
    - `iLogic-Diagnose.vb` – sichtbare Testregel ohne CAD-Änderung
    - `iLogic-Parameter-Readback.vb` – liest den ersten Mapping-Parameter ohne Änderung
    - `iLogic-Single-Parameter-Test.vb` – ändert nach Bestätigung genau einen Parameter
+   - `iLogic-Spatial-Placement-Template.vb` – liest den räumlichen Plan ohne Änderung
    - `<Projektname>-Produktdaten.xlsx` – Arbeitsmappe mit `Uebergabe`, `Module`, `Parameter_Mapping`, `iLogic_Plan` und `Hinweise`
    - `ilogic-plan.json` – geplanter iLogic-Ablauf
    - `iLogic-Import-Template.vb` – bewusst nicht automatisch ausgeführte Vorlage
@@ -24,6 +27,8 @@ Der Connector liest die vom Skeleton-Planer heruntergeladene Datei `*_inventor-h
 5. Wenn Autodesk Inventor installiert ist, wird Inventor geöffnet. Die konkrete Dateierzeugung bleibt bis zur Festlegung von Inventor-Version, Vorlagenpfaden und Nummernregeln deaktiviert.
 
 Für den späteren gemeinsamen Test statt einzelner Versionen `run-inventor-test.cmd "C:\Pfad\zum\Projektordner"` starten. Der Launcher prüft alle benötigten Dateien, erzeugt das CAD-Profil, prüft den Freigabestatus und schreibt `TESTLAUF-STATUS.txt`. Die eigentlichen iLogic-Regeln werden weiterhin manuell in der angegebenen Reihenfolge ausgeführt.
+
+Die räumliche Prüfung erfolgt vor dem ersten Schreibtest: `iLogic-Spatial-Placement-Template.vb` zeigt die erste Platzierungszeile und damit Parent-Skeleton, UCS, XYZ, Rotation und Abhängigkeiten. Erst wenn diese Daten im vorgesehenen Modellaufbau stimmen, darf die spätere Inventor-API-Anbindung die Komponenten tatsächlich platzieren.
 
 Zum Testen zuerst in Inventor eine neue iLogic-Regel anlegen, den Inhalt von `iLogic-Diagnose.vb` einfügen und **Ausführen** wählen. Das erste Meldungsfenster muss sofort erscheinen. Ist das Dokument bereits gespeichert, entsteht zusätzlich im Dokumentordner `konstruktionsprogramm-ilogic.log`; bei einem ungespeicherten Dokument wird dafür `%TEMP%` verwendet. Wenn kein Meldungsfenster erscheint, wurde die Regel nicht ausgeführt oder der Inhalt nicht vollständig übernommen.
 
