@@ -41,6 +41,12 @@ foreach ($parameter in $parameters) {
   $mapping += [pscustomobject]@{ ExcelName = [string]$parameter.Name; InventorParameter = [string]$parameter.Name; Conversion = "direct"; Unit = [string]$parameter.Unit; Review = "prüfen" }
 }
 $mapping | Export-Csv -Path (Join-Path $projectDir "inventor-parameter-mapping.csv") -NoTypeInformation -Encoding UTF8
+$assignmentLines = @("' Konstruktionsprogramm – iLogic-Zuweisungsvorlage", "' Alle Zeilen sind standardmäßig deaktiviert. Nur nach Parameterprüfung das führende ' entfernen.", "' Beispiel: Parameter.Param(\"NAME\").Expression = \"WERT\"", "")
+foreach ($parameter in $parameters) {
+  $escapedName = ([string]$parameter.Name).Replace('"', '""')
+  $assignmentLines += "' Parameter.Param(\"$escapedName\").Expression = \"<WERT_AUS_EXCEL>\""
+}
+$assignmentLines | Set-Content -Path (Join-Path $projectDir "iLogic-Parameter-Assignments.vb") -Encoding UTF8
 $ilogicPlan = [pscustomobject]@{
   format = "konstruktionsprogramm.ilogic-plan.v1"
   parameterFile = "Uebergabe.csv"
@@ -124,6 +130,7 @@ Write-Host "Manifest kopiert: inventor-handoff.json"
 Write-Host "Aktionsliste erzeugt: inventor-actions.csv"
 Write-Host "Excel-Übergabe erzeugt: Uebergabe.csv"
 Write-Host "Parameter-Mapping erzeugt: inventor-parameter-mapping.csv"
+Write-Host "iLogic-Zuweisungsvorlage erzeugt: iLogic-Parameter-Assignments.vb"
 Write-Host "iLogic-Plan erzeugt: ilogic-plan.json"
 Write-Warning "Dry-Run: Es wurden keine CAD-Dateien erzeugt oder überschrieben."
 

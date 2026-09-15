@@ -12,6 +12,7 @@ Der Connector liest die vom Skeleton-Planer heruntergeladene Datei `*_inventor-h
    - `inventor-actions.csv`
    - `Uebergabe.csv` – Excel-kompatible Schlüsselparameter
    - `inventor-parameter-mapping.csv` – Excel-Name zu vorgeschlagenem Inventor-Parameter
+   - `iLogic-Parameter-Assignments.vb` – kommentierte Zuweisungsvorlage
    - `<Projektname>-Produktdaten.xlsx` – Arbeitsmappe mit `Uebergabe`, `Module`, `Parameter_Mapping`, `iLogic_Plan` und `Hinweise`
    - `ilogic-plan.json` – geplanter iLogic-Ablauf
    - `iLogic-Import-Template.vb` – bewusst nicht automatisch ausgeführte Vorlage
@@ -29,3 +30,11 @@ Alternativ in PowerShell:
 Der Connector führt keine unbestätigten Kopier- oder Löschvorgänge aus. Vor der nächsten Stufe müssen Inventor-Version, Speicherort der Vorlagen, Dateinummernlogik, bestehende Dateien und die gewünschte Freigabeaktion festgelegt werden.
 
 Wenn Microsoft Excel installiert ist, erzeugt der Connector zusätzlich automatisch eine mehrblättrige Arbeitsmappe. Falls Excel nicht installiert oder die COM-Erzeugung nicht möglich ist, bleibt `Uebergabe.csv` als Fallback verfügbar. Das Mapping verwendet zunächst denselben Namen auf beiden Seiten. Vor der ersten echten Zuweisung müssen die Parameter im Inventor-Skeleton kontrolliert und die Spalte `Review` abgearbeitet werden. Die iLogic-Vorlage zeigt deshalb nur eine Freigabeabfrage und schreibt in dieser Stufe noch keine Werte.
+
+Nach der Prüfung können Sie die Mapping-Datei validieren:
+
+```powershell
+.\validate-inventor-mapping.ps1 -MappingPath "C:\Pfad\zum\Projekt\inventor-parameter-mapping.csv"
+```
+
+Solange nicht jede Zeile `Review=freigegeben` enthält, bleibt die Zuweisung deaktiviert. Die erzeugte `iLogic-Parameter-Assignments.vb` enthält deshalb ausschließlich kommentierte Vorschläge.
