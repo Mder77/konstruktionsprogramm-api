@@ -3,6 +3,7 @@ param(
   [string]$RequiredOllamaVersion = "",
   [switch]$InstallModel,
   [string]$Model = "qwen3:14b",
+  [switch]$UpdateIfInstalled,
   [switch]$SkipRestart
 )
 
@@ -44,6 +45,9 @@ if (-not $before.Installed) {
 } elseif ((Compare-Version $before.Version $RequiredOllamaVersion) -lt 0) {
   Write-Output ([pscustomobject]@{ Status = "update_required"; Action = "update"; Version = $before.Version; RequiredVersion = $RequiredOllamaVersion } | ConvertTo-Json -Compress)
   Invoke-OfficialOllamaInstall "Ollama $($before.Version) ist älter als die erforderliche Version $RequiredOllamaVersion. Starte Aktualisierung."
+} elseif ($UpdateIfInstalled) {
+  Write-Output ([pscustomobject]@{ Status = "installed"; Action = "update"; Version = $before.Version; Path = $before.Path; Message = "Ollama ist vorhanden; starte den offiziellen Aktualisierungslauf." } | ConvertTo-Json -Compress)
+  Invoke-OfficialOllamaInstall "Ollama $($before.Version) wurde erkannt. Starte Aktualisierung ohne Neuinstallationsfrage."
 } else {
   Write-Output ([pscustomobject]@{ Status = "installed"; Action = "none"; Version = $before.Version; Path = $before.Path; Message = "Ollama ist bereits installiert und aktuell genug. Keine Installation erforderlich." } | ConvertTo-Json -Compress)
 }

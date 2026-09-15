@@ -5,7 +5,8 @@ Dieses Paket prüft zuerst, ob Ollama bereits installiert ist. Es führt nur dan
 ## Ausführung
 
 1. Entpacken Sie das Paket in einen lokalen Ordner.
-2. Starten Sie `start-local-ai.cmd` per Doppelklick oder öffnen Sie PowerShell im Ordner.
+2. Starten Sie `start-local-ai.cmd` per Doppelklick. Die Startdatei installiert Ollama, falls es fehlt, und startet bei vorhandener Installation den offiziellen Aktualisierungslauf.
+3. Öffnen Sie alternativ PowerShell im Ordner.
 3. Alternativ kann die Prüfung ohne Modellinstallation ausgeführt werden:
 
 ```powershell
@@ -17,6 +18,12 @@ Für die empfohlene Installation mit Qwen3-14B:
 
 ```powershell
 .\install-local-ai.ps1 -InstallModel -Model qwen3:14b
+```
+
+Für die normale Ausführung mit automatischer Aktualisierung einer vorhandenen Installation:
+
+```powershell
+.\install-local-ai.ps1 -UpdateIfInstalled -InstallModel -Model qwen3:14b
 ```
 
 Das Skript ruft für die Installation bzw. Aktualisierung das offizielle Ollama-Skript unter `https://ollama.com/install.ps1` ab. Prüfen Sie bei Firmenrechnern vorher die IT-Richtlinien und erlauben Sie gegebenenfalls die Ausführung durch Ihre IT-Abteilung.
