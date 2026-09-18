@@ -7,6 +7,7 @@ import LocalAiSetup from "@/pages/LocalAiSetup";
 import LocalAiConnect from "@/pages/LocalAiConnect";
 import InventorDependencyReview from "@/pages/InventorDependencyReview";
 import VisualizationStudio from "@/pages/VisualizationStudio";
+import ReferenceRebuild from "@/pages/ReferenceRebuild";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -19,6 +20,7 @@ function Router() {
       <Route path="/skeleton-planer" component={SkeletonPlanner} />
       <Route path="/inventor-review" component={InventorDependencyReview} />
       <Route path="/visualisierung" component={VisualizationStudio} />
+      <Route path="/referenz-neuaufbau" component={ReferenceRebuild} />
       <Route path="/lokale-ki" component={LocalAiStatus} />
       <Route path="/lokale-ki/einrichten" component={LocalAiSetup} />
       <Route path="/lokale-ki/verbinden" component={LocalAiConnect} />
