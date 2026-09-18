@@ -15,6 +15,7 @@ import FlexibleSizing from "@/pages/FlexibleSizing";
 import ManufacturingJournal from "@/pages/ManufacturingJournal";
 import ProjectManagement from "@/pages/ProjectManagement";
 import AudioStudio from "@/pages/AudioStudio";
+import InventorDialogue from "@/pages/InventorDialogue";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -35,6 +36,7 @@ function Router() {
       <Route path="/fertigungsjournal" component={ManufacturingJournal} />
       <Route path="/projektleitung" component={ProjectManagement} />
       <Route path="/audio-studio" component={AudioStudio} />
+      <Route path="/inventor-dialog" component={InventorDialogue} />
       <Route path="/lokale-ki" component={LocalAiStatus} />
       <Route path="/lokale-ki/einrichten" component={LocalAiSetup} />
       <Route path="/lokale-ki/verbinden" component={LocalAiConnect} />

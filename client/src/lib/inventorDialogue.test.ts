@@ -1,0 +1,17 @@
+import { describe, expect, it } from "vitest";
+import { analyzeInventorDialogue, buildInventorDialogueManifest } from "./inventorDialogue";
+
+describe("inventor dialogue", () => {
+  it("asks for missing required data", () => {
+    const result = analyzeInventorDialogue({ projectName: "Demo", applicationCase: "Fahrzeug" });
+    expect(result.readyForManifest).toBe(false);
+    expect(result.questions.some(question => question.field === "skeletonModules")).toBe(true);
+    expect(result.completeness).toBeLessThan(100);
+  });
+  it("creates a review-required manifest only when required data exists", () => {
+    const answers = { projectName: "Demo", applicationCase: "Fahrzeug", mainAssembly: "Hauptbaugruppe", skeletonModules: "Rahmen, Lenkung", dimensions: "2000 x 1000 x 650 mm", materials: "S355", loadCases: "statisch, Bremsen", manufacturing: "Laser, Drehen, Schweißen", drawingStandard: "Kundenvorlage", fileNumberRule: "AP-0537", drawingNumberRule: "Z-00001" };
+    const result = buildInventorDialogueManifest(answers);
+    expect(result.status).toBe("ready");
+    if (result.status === "ready") expect(result.manifest.status).toBe("review_required");
+  });
+});
