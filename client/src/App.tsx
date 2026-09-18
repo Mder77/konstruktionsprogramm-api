@@ -16,6 +16,7 @@ import ManufacturingJournal from "@/pages/ManufacturingJournal";
 import ProjectManagement from "@/pages/ProjectManagement";
 import AudioStudio from "@/pages/AudioStudio";
 import InventorDialogue from "@/pages/InventorDialogue";
+import SemanticNaming from "@/pages/SemanticNaming";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -37,6 +38,7 @@ function Router() {
       <Route path="/projektleitung" component={ProjectManagement} />
       <Route path="/audio-studio" component={AudioStudio} />
       <Route path="/inventor-dialog" component={InventorDialogue} />
+      <Route path="/dateinamen" component={SemanticNaming} />
       <Route path="/lokale-ki" component={LocalAiStatus} />
       <Route path="/lokale-ki/einrichten" component={LocalAiSetup} />
       <Route path="/lokale-ki/verbinden" component={LocalAiConnect} />
