@@ -1,0 +1,5 @@
+export type NumberingRule = { prefix: string; separator: string; start: number; width: number; suffix: string; description: string };
+export type NumberingConfig = { fileNumbers: NumberingRule; drawingNumbers: NumberingRule; clientProvided: true };
+export function formatNumber(rule: NumberingRule, sequence: number): string { return `${rule.prefix}${rule.separator}${String(rule.start + sequence).padStart(rule.width, "0")}${rule.suffix}`; }
+export function buildNumberingConfig(filePrefix = "AP", fileStart = 537, drawingPrefix = "Z", drawingStart = 1): NumberingConfig { return { clientProvided: true, fileNumbers: { prefix: filePrefix, separator: "-", start: fileStart, width: 4, suffix: "", description: "Datei-, Bauteil- und Baugruppennummer" }, drawingNumbers: { prefix: drawingPrefix, separator: "-", start: drawingStart, width: 5, suffix: "", description: "Getrennte Zeichnungsnummer" } }; }
+export function previewNumbering(config: NumberingConfig, count = 4) { return { files: Array.from({ length: count }, (_, i) => formatNumber(config.fileNumbers, i)), drawings: Array.from({ length: count }, (_, i) => formatNumber(config.drawingNumbers, i)) }; }
