@@ -19,6 +19,7 @@ import InventorDialogue from "@/pages/InventorDialogue";
 import SemanticNaming from "@/pages/SemanticNaming";
 import DevelopmentProgress from "@/pages/DevelopmentProgress";
 import ChangeManagement from "@/pages/ChangeManagement";
+import FileRenameRepair from "@/pages/FileRenameRepair";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -43,6 +44,7 @@ function Router() {
       <Route path="/dateinamen" component={SemanticNaming} />
       <Route path="/fortschritt" component={DevelopmentProgress} />
       <Route path="/aenderungsmanagement" component={ChangeManagement} />
+      <Route path="/datei-umbenennen" component={FileRenameRepair} />
       <Route path="/lokale-ki" component={LocalAiStatus} />
       <Route path="/lokale-ki/einrichten" component={LocalAiSetup} />
       <Route path="/lokale-ki/verbinden" component={LocalAiConnect} />
