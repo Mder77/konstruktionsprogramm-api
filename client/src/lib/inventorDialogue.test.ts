@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzeInventorDialogue, buildInventorDialogueManifest } from "./inventorDialogue";
+import { addSemanticFileNames, analyzeInventorDialogue, buildInventorDialogueManifest } from "./inventorDialogue";
 
 describe("inventor dialogue", () => {
   it("asks for missing required data", () => {
@@ -13,5 +13,11 @@ describe("inventor dialogue", () => {
     const result = buildInventorDialogueManifest(answers);
     expect(result.status).toBe("ready");
     if (result.status === "ready") expect(result.manifest.status).toBe("review_required");
+  });
+  it("stores confirmed semantic names in the review manifest", () => {
+    const answers = { projectName: "Demo", applicationCase: "Fahrzeug", mainAssembly: "Hauptbaugruppe", skeletonModules: "Rahmen", dimensions: "2000 mm", loadCases: "statisch", manufacturing: "Schweißen", fileNumberRule: "AP-0537", drawingNumberRule: "Z-00001" };
+    const result = buildInventorDialogueManifest(answers);
+    expect(result.status).toBe("ready");
+    if (result.status === "ready") expect(addSemanticFileNames(result.manifest, ["AP-0537_abstandsblech_links_duenn.ipt"]).semanticFileNames).toHaveLength(1);
   });
 });
