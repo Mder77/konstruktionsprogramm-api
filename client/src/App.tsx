@@ -9,6 +9,7 @@ import InventorDependencyReview from "@/pages/InventorDependencyReview";
 import VisualizationStudio from "@/pages/VisualizationStudio";
 import ReferenceRebuild from "@/pages/ReferenceRebuild";
 import ProjectArtifacts from "@/pages/ProjectArtifacts";
+import ProjectWorkspace from "@/pages/ProjectWorkspace";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -23,6 +24,7 @@ function Router() {
       <Route path="/visualisierung" component={VisualizationStudio} />
       <Route path="/referenz-neuaufbau" component={ReferenceRebuild} />
       <Route path="/projektakte" component={ProjectArtifacts} />
+      <Route path="/projektarbeitsbereich" component={ProjectWorkspace} />
       <Route path="/lokale-ki" component={LocalAiStatus} />
       <Route path="/lokale-ki/einrichten" component={LocalAiSetup} />
       <Route path="/lokale-ki/verbinden" component={LocalAiConnect} />
