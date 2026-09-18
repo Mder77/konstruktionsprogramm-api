@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRenameOperation, executeRenamePlan, validateRenameOperation } from "./fileRenameRepair";
+import { buildCopyReferencePlan, buildRenameOperation, executeRenamePlan, validateRenameOperation } from "./fileRenameRepair";
 
 describe("file rename repair", () => {
   it("repairs assembly, drawing and Excel references for IPT", () => {
@@ -13,5 +13,10 @@ describe("file rename repair", () => {
     expect(() => buildRenameOperation("Rahmen.iam", "Rahmen.idw", [])).toThrow();
     const operation = buildRenameOperation("Rahmen.idw", "Rahmen_neu.idw", []);
     expect(validateRenameOperation(operation, ["Rahmen.idw", "Rahmen_neu.idw"])).toContain("Der neue Dateiname existiert bereits.");
+  });
+  it("repairs references against the complete old-to-new copy map", () => {
+    const plan = buildCopyReferencePlan({ "Rahmen.iam": "AP-1000_Rahmen.iam", "Seitenplatte.ipt": "AP-1001_Seitenplatte.ipt", "Rahmen.idw": "AP-Z-1000_Rahmen.idw" }, [{ sourceFile: "Rahmen.iam", referenceType: "assembly_child", targetFile: "Seitenplatte.ipt" }, { sourceFile: "Rahmen.idw", referenceType: "drawing_model", targetFile: "Rahmen.iam" }]);
+    expect(plan.references.map(reference => reference.repairedTargetFile)).toEqual(["AP-1001_Seitenplatte.ipt", "AP-1000_Rahmen.iam"]);
+    expect(plan.references.every(reference => reference.status === "planned")).toBe(true);
   });
 });
