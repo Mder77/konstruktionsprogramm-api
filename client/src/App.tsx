@@ -12,6 +12,7 @@ import ProjectArtifacts from "@/pages/ProjectArtifacts";
 import ProjectWorkspace from "@/pages/ProjectWorkspace";
 import PreliminarySizing from "@/pages/PreliminarySizing";
 import FlexibleSizing from "@/pages/FlexibleSizing";
+import ManufacturingJournal from "@/pages/ManufacturingJournal";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -29,6 +30,7 @@ function Router() {
       <Route path="/projektarbeitsbereich" component={ProjectWorkspace} />
       <Route path="/vorauslegung" component={PreliminarySizing} />
       <Route path="/flexible-vorauslegung" component={FlexibleSizing} />
+      <Route path="/fertigungsjournal" component={ManufacturingJournal} />
       <Route path="/lokale-ki" component={LocalAiStatus} />
       <Route path="/lokale-ki/einrichten" component={LocalAiSetup} />
       <Route path="/lokale-ki/verbinden" component={LocalAiConnect} />
