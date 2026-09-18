@@ -72,6 +72,20 @@ fn kpCreateCameraShots data = (
     result
 )
 
+fn kpRenderApprovedShots cameras data = (
+    local approved = sysInfo.environmentVariable "KONSTRUKTIONSPROGRAMM_RENDER_APPROVED"
+    if approved != "YES" then (format "Renderfreigabe fehlt; es werden keine Bilder gerendert.\n"; return false)
+    local outDir = sysInfo.environmentVariable "KONSTRUKTIONSPROGRAMM_OUTPUT"
+    if outDir == undefined or outDir == "" then outDir = getDir #renderOutput
+    makeDir outDir
+    local scenarioId = data.Item["scenarioId"] as string
+    for i = 1 to cameras.count do (
+        local filename = outDir + "\\" + scenarioId + "_shot_" + (i as string) + ".png"
+        try (render camera:cameras[i] outputFile:filename vfb:false) catch (format "Renderfehler bei Shot %: %\n" i filename)
+    )
+    true
+)
+
 fn kpConfigureRenderer data = (
     local renderData = data.Item["render"]
     local rendererName = if renderData != undefined then (renderData.Item["renderer"] as string) else "Arnold"
@@ -108,10 +122,11 @@ fn kpCreateReviewScene manifestPath = (
     kpMakeReviewLight "KI_Licht_Fuellung" [-800,300,700] (color 190 210 255) 0.5
     kpImportCadAssets data
     kpCreateMaterials data
-    kpCreateCameraShots data
+    local cameras = kpCreateCameraShots data
     kpConfigureRenderer data
+    local rendered = kpRenderApprovedShots cameras data
     select root
-    kpWriteStatus data "scene_prepared_check_render_output"
+    kpWriteStatus data (if rendered then "render_finished_check_output" else "scene_prepared_check_render_output")
     format "Lokales KI-Manifest verarbeitet: %\n" manifestPath
     format "CAD-Import, Materialien, Licht, Kameras und Renderer wurden vorbereitet.\n"
 )
