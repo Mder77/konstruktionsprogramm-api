@@ -3,10 +3,11 @@ import { buildWorkspaceBootstrapPlan, LOCAL_CAD_RUNTIME } from "./localCadRuntim
 import { buildProjectWorkspaceManifest } from "./projectWorkspace";
 
 describe("local CAD runtime", () => {
-  it("uses loopback IPC and integrated application mode", () => {
-    expect(LOCAL_CAD_RUNTIME.mode).toBe("installed_local_application");
-    expect(LOCAL_CAD_RUNTIME.ipc.host).toBe("127.0.0.1");
-    expect(LOCAL_CAD_RUNTIME.ipc.networkExposure).toBe("loopback_only");
+  it("uses direct embedded local integration without a connector", () => {
+    expect(LOCAL_CAD_RUNTIME.mode).toBe("standalone_local_cad_application");
+    expect(LOCAL_CAD_RUNTIME.integration.architecture).toBe("embedded_direct_local_integration");
+    expect(LOCAL_CAD_RUNTIME.integration.separateConnectorRequired).toBe(false);
+    expect(LOCAL_CAD_RUNTIME.integration.networkExposure).toBe("none");
   });
   it("plans folder creation and manifests beside the Inventor project", () => {
     const plan = buildWorkspaceBootstrapPlan(buildProjectWorkspaceManifest("C:\\CAD\\Demo\\Demo.ipj", "Demo"));
