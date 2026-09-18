@@ -24,6 +24,8 @@ if (-not (Test-Path -LiteralPath $MaxScriptPath)) { Fail "MAXScript-Vorlage nich
 $maxExe = @("$env:ProgramFiles\Autodesk\3ds Max 2026\3dsmax.exe", "$env:ProgramFiles\Autodesk\3ds Max 2025\3dsmax.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $maxExe) { Fail "3ds Max wurde nicht in den erwarteten Pfaden gefunden. Bitte -MaxScriptPath und die Installation prüfen." }
 $arguments = "-U MAXScript:$MaxScriptPath"
+$env:KONSTRUKTIONSPROGRAMM_MANIFEST = $scenarioPath
+$env:KONSTRUKTIONSPROGRAMM_OUTPUT = $WorkingDirectory
 Add-Content $logPath "$(Get-Date -Format o) START $maxExe $arguments"
 if ($PSCmdlet.ShouldProcess($maxExe, "3ds-Max-Szenario vorbereiten")) { Start-Process -FilePath $maxExe -ArgumentList $arguments -WorkingDirectory $WorkingDirectory -Wait }
 Add-Content $logPath "$(Get-Date -Format o) ENDE Lokale Ausführung beendet; Renderstatus in 3ds Max prüfen."

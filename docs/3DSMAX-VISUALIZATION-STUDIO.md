@@ -1,18 +1,15 @@
 # Visualisierungsstudio für Autodesk 3ds Max
 
-Das Programm enthält jetzt die vorbereitete Schnittstelle für freie Szenariobeschreibungen. Der Benutzer beschreibt auf Deutsch die gewünschte Anlage, Umgebung, Materialien und Kamerafahrten. Die lokale Qwen-Instanz erzeugt daraus ein strukturiertes Szenario. Inventor-CAD-Modelle und 3ds-Max-Umgebung werden getrennt behandelt.
+Das Programm enthält eine lokale KI-Schnittstelle für freie Szenariobeschreibungen. Der Benutzer beschreibt auf Deutsch die gewünschte Anlage, Umgebung, Oberflächen, Materialien, Lichtstimmung, Kamerafahrten und Ausgabe. Die lokale Qwen-Instanz erzeugt daraus ein strukturiertes Szenario. Inventor-CAD-Modelle und 3ds-Max-Umgebung werden getrennt behandelt.
 
 ## Ablauf
 
-1. Auf `/visualisierung` wird ein Filmszenario eingegeben.
+1. Auf `/visualisierung` wird ein Filmszenario eingegeben. Optional werden vorhandene Inventor-Dateien oder andere Eingabedateien über den späteren lokalen Connector zugeordnet.
 2. Qwen läuft lokal über Ollama; die Beschreibung verlässt den Rechner nicht, sofern der lokale Endpunkt verwendet wird.
-3. Die Antwort wird in CAD-Assets, Umgebung, Materialien, Kamerashots und Renderparameter überführt.
-4. Ein Manifest im Format `konstruktionsprogramm.3dsmax-scenario.v1` wird heruntergeladen.
-5. Ein späterer Windows-Agent liest das Manifest, exportiert die freigegebene Inventor-Baugruppe und erstellt in Autodesk 3ds Max die Szene.
-6. 3ds Max übernimmt Import, Materialien, Licht, Kamerafahrten und lokales Rendering.
+3. Die KI strukturiert CAD-Assets, Umgebung, Oberflächen, Materialien, Licht, Kamerafahrten und Renderer-Einstellungen.
+4. Ein Manifest im Format `konstruktionsprogramm.3dsmax-scenario.v2` wird heruntergeladen.
+5. Der lokale Windows-Agent prüft Dateien und Manifest, fordert eine sichtbare Freigabe an und übergibt den Auftrag an Autodesk 3ds Max.
+6. Das lokale MAXScript erstellt eine Review-Szene. Die nächste Ausbaustufe importiert die Inventor-Exporte, wendet die von der KI geplanten Materialien und Lichter an, setzt den gewählten Renderer und erzeugt die Kamerafahrten.
+7. 3ds Max rendert die freigegebenen Shots lokal als MP4 oder Bildsequenz.
 
-Die aktuelle Ausbaustufe erzeugt den Szenenauftrag; sie startet noch keinen Renderprozess. Der nächste lokale Connector-Schritt ist ein 3ds-Max-Python-/MAXScript-Runner mit Importprüfung, Szenenaufbau, Kamerafahrten, Renderausgabe und Hash-/Revisionsprotokoll. Jede Ausgabe bleibt zunächst `humanReviewRequired=true`.
-
-## Produktname
-
-Das Autodesk-Produkt für die komplexe 3D-Szenenerstellung, Animation und Filmrendering ist **Autodesk 3ds Max**. Inventor bleibt das technische CAD-System; 3ds Max ist das Visualisierungs- und Animationssystem.
+Die KI soll später die Renderer bedienen, aber niemals unkontrolliert vorhandene Szenen überschreiben oder ohne Review rendern. Jeder Auftrag bleibt bis zur technischen Prüfung mit `humanReviewRequired=true` gekennzeichnet. Die aktuelle Ausbaustufe startet noch keine Produktions-Render-Queue.
