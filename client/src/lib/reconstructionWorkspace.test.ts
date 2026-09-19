@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createReconstructionBatch, createReconstructionJob } from "./reconstructionBatch";
-import { answerQuestion, buildDependencyTree, buildOutputManifest, classifyImportedFiles } from "./reconstructionWorkspace";
+import { answerQuestion, buildDependencyTree, buildOutputManifest, buildProjectDependencyTree, classifyImportedFiles } from "./reconstructionWorkspace";
 
 describe("reconstruction workspace", () => {
   it("classifies only supported PDF and DWG imports", () => {
@@ -18,6 +18,17 @@ describe("reconstruction workspace", () => {
     const tree = buildDependencyTree(job);
     expect(tree.type).toBe("iam");
     expect(tree.children.map(child => child.type)).toEqual(["ipt", "bom"]);
+    expect(tree.status).toBe("pending");
+  });
+  it("aggregates multiple assemblies beneath one project root", () => {
+    const batch = createReconstructionBatch("Gesamtprojekt", [
+      { fileName: "a.pdf", fileType: "pdf", pagesOrLayouts: ["Blatt 1"], viewsDetected: ["front"], billOfMaterialsDetected: true, ocrRequired: true, sourceQuality: "clear" },
+      { fileName: "b.dwg", fileType: "dwg", pagesOrLayouts: ["Layout 1"], viewsDetected: ["front"], billOfMaterialsDetected: false, ocrRequired: false, sourceQuality: "mixed" },
+    ]);
+    const root = buildProjectDependencyTree(batch);
+    expect(root.type).toBe("project");
+    expect(root.children).toHaveLength(2);
+    expect(root.status).toBe("review");
   });
   it("creates a planned output manifest", () => {
     const batch = createReconstructionBatch("Test", [{ fileName: "a.pdf", fileType: "pdf", pagesOrLayouts: ["Blatt 1"], viewsDetected: ["front"], billOfMaterialsDetected: true, ocrRequired: true, sourceQuality: "clear" }]);
