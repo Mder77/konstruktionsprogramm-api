@@ -20,6 +20,7 @@ import SemanticNaming from "@/pages/SemanticNaming";
 import DevelopmentProgress from "@/pages/DevelopmentProgress";
 import ChangeManagement from "@/pages/ChangeManagement";
 import FileRenameRepair from "@/pages/FileRenameRepair";
+import ReconstructionBatch from "@/pages/ReconstructionBatch";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -45,6 +46,7 @@ function Router() {
       <Route path="/fortschritt" component={DevelopmentProgress} />
       <Route path="/aenderungsmanagement" component={ChangeManagement} />
       <Route path="/datei-umbenennen" component={FileRenameRepair} />
+      <Route path="/altbestand-rekonstruktion" component={ReconstructionBatch} />
       <Route path="/lokale-ki" component={LocalAiStatus} />
       <Route path="/lokale-ki/einrichten" component={LocalAiSetup} />
       <Route path="/lokale-ki/verbinden" component={LocalAiConnect} />
