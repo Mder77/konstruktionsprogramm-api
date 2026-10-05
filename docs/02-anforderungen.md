@@ -1,0 +1,14 @@
+# 02 – Anforderungen und Akzeptanzkriterien
+
+| ID | Anforderung | Akzeptanzkriterium | Nachweis |
+|---|---|---|---|
+| REQ-001 | Lokale KI verwenden | Ollama/Whisper-Endpunkte sind konfigurierbar und Verbindungsergebnis wird verständlich angezeigt | Local-AI-Tests, manueller PC-Test |
+| REQ-002 | Hardware flexibel erkennen | Eine oder mehrere GPUs werden aus Diagnosedaten übernommen; bei fehlendem VRAM wird gewartet oder seriell gearbeitet | GPU-Diagnose-Tests |
+| REQ-003 | Parallel bauen | Unabhängige Unterbaugruppen erhalten eigene Arbeitsbereiche und dürfen parallel geplant werden | Multi-Agent-Tests |
+| REQ-004 | Wissen kontrolliert übernehmen | Wissenspakete werden geprüft und als Kandidaten importiert; Aktivierung erfordert Freigabe | Knowledge-Package-Tests |
+| REQ-005 | Kundendaten schützen | Feedbackexport enthält standardmäßig keine Projektnamen oder Geometrien und wird nicht automatisch übertragen | Datenschutz- und Exporttests |
+| REQ-006 | CAD-Änderungen nachvollziehen | Umbenennen, Kopieren und Referenzreparatur erzeugen einen prüfbaren Plan und blockieren bei Konflikten | Workflow-Tests |
+| REQ-007 | Fertigung unterstützen | Eigenfertigung erzeugt Zeichnungs-/Arbeitsauftragsbedarf; Einkauf erzeugt Spezifikationsbedarf | Fertigungsjournal-Tests |
+| REQ-008 | Menschliche Freigabe | Keine automatische Inventor-Ausführung ohne explizite Freigabe und Audit-Eintrag | Integrationsprüfung |
+
+Neue Anforderungen erhalten eine ID und einen Test- oder manuellen Prüfverweis, bevor sie als erledigt gelten.
