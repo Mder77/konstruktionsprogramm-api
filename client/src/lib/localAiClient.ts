@@ -1,3 +1,5 @@
+import { buildKnowledgeContext, loadKnowledgeStore, type KnowledgeStore } from "./knowledgeMemory";
+
 export type LocalAiSettings = {
   ollamaUrl: string;
   whisperUrl: string;
@@ -22,11 +24,12 @@ export async function testOllama(settings: LocalAiSettings): Promise<ConnectionR
   } catch { return { ok: false, message: "Ollama nicht erreichbar oder Browserzugriff blockiert.", detail: "Prüfen Sie zuerst in CMD: ollama list. Wenn Ollama läuft, führen Sie configure-ollama-browser-access.cmd aus und testen Sie erneut." }; }
 }
 
-export async function generateConstructionPlan(settings: LocalAiSettings, prompt: string): Promise<{ raw: string; parsed: Record<string, unknown> }> {
+export async function generateConstructionPlan(settings: LocalAiSettings, prompt: string, knowledge?: KnowledgeStore, projectName?: string): Promise<{ raw: string; parsed: Record<string, unknown> }> {
+  const activeKnowledge = knowledge ?? loadKnowledgeStore();
   const response = await fetch(`${settings.ollamaUrl.replace(/\/$/, "")}/api/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model: settings.model, stream: false, format: "json", options: { temperature: 0.15, num_ctx: 32768 }, messages: [{ role: "system", content: "Antworte ausschließlich mit validem JSON. Plane zuerst Skeletons. Verwende skeletonPolicy required_for_large_assemblies." }, { role: "user", content: prompt }] }),
+    body: JSON.stringify({ model: settings.model, stream: false, format: "json", options: { temperature: 0.15, num_ctx: 32768 }, messages: [{ role: "system", content: `Antworte ausschließlich mit validem JSON. Plane zuerst Skeletons. Verwende skeletonPolicy required_for_large_assemblies. Wende nur freigegebene Wissensregeln an. Neue Erkenntnisse darfst du als prüfpflichtige Kandidaten vorschlagen, aber nicht selbst freigeben.\n\nFreigegebenes Wissen:\n${buildKnowledgeContext(activeKnowledge, projectName)}` }, { role: "user", content: prompt }] }),
   });
   if (!response.ok) throw new Error(`Ollama-Aufruf fehlgeschlagen (HTTP ${response.status}).`);
   const payload = await response.json() as { message?: { content?: string } };
@@ -47,6 +50,7 @@ export async function transcribeLocalWhisper(settings: LocalAiSettings, audio: B
   return payload.text;
 }
 
-export function constructionPrompt(description: string) {
-  return `Erstelle einen Skeleton-Architekturplan für folgende Beschreibung: ${description}. Gib JSON mit mainAssembly, modules (name, kind, quantity, effort, skeletonUse), firstQuestions und skeletonPolicy zurück.`;
+export function constructionPrompt(description: string, knowledge?: KnowledgeStore, projectName?: string) {
+  const context = knowledge ? ` Berücksichtige zusätzlich dieses freigegebene Wissen: ${buildKnowledgeContext(knowledge, projectName)}` : "";
+  return `Erstelle einen Skeleton-Architekturplan für folgende Beschreibung: ${description}. Gib JSON mit mainAssembly, modules (name, kind, quantity, effort, skeletonUse), firstQuestions, knowledgeCandidates und skeletonPolicy zurück.${context}`;
 }
