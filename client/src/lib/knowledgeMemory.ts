@@ -119,6 +119,14 @@ export function loadKnowledgeStore(): KnowledgeStore {
 export function saveKnowledgeStore(store: KnowledgeStore) {
   if (typeof window !== "undefined") window.localStorage.setItem(KNOWLEDGE_STORAGE_KEY, serializeKnowledgeStore(store));
 }
+export function parseKnowledgeStore(raw: string): KnowledgeStore {
+  const parsed = JSON.parse(raw) as KnowledgeStore;
+  if (parsed.format !== DEFAULT_KNOWLEDGE_STORE.format || !Array.isArray(parsed.entries)) throw new Error("Ungültiges Konstruktionsprogramm-Wissensformat.");
+  return { ...DEFAULT_KNOWLEDGE_STORE, ...parsed, entries: parsed.entries };
+}
+export function mergeKnowledgeStores(base: KnowledgeStore, incoming: KnowledgeStore): KnowledgeStore {
+  return incoming.entries.reduce((store, entry) => upsertKnowledgeEntry(store, entry), base);
+}
 export function downloadKnowledgeStore(store: KnowledgeStore, projectName?: string) {
   const blob = new Blob([serializeKnowledgeStore(store)], { type: "application/json;charset=utf-8" });
   const url = URL.createObjectURL(blob);

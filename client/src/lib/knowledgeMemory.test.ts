@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildKnowledgeContext, createKnowledgeCandidate, DEFAULT_KNOWLEDGE_STORE, getApplicableKnowledge, reviewKnowledgeEntry, upsertKnowledgeEntry } from "./knowledgeMemory";
+import { buildKnowledgeContext, createKnowledgeCandidate, DEFAULT_KNOWLEDGE_STORE, getApplicableKnowledge, mergeKnowledgeStores, parseKnowledgeStore, reviewKnowledgeEntry, serializeKnowledgeStore, upsertKnowledgeEntry } from "./knowledgeMemory";
 import { constructionPrompt } from "./localAiClient";
 
 describe("knowledge memory", () => {
@@ -21,5 +21,13 @@ describe("knowledge memory", () => {
   it("includes the knowledge-candidate contract in every new construction prompt", () => {
     expect(constructionPrompt("Fahrzeug")).toContain("knowledgeCandidates");
     expect(constructionPrompt("Fahrzeug")).toContain("Skeleton-Architekturplan");
+  });
+
+  it("round-trips a knowledge file so it can be written back on the PC", () => {
+    const candidate = createKnowledgeCandidate({ dialogId: "dialog-import", prompt: "Blech", kind: "behavior_rule", title: "Importregel", rule: "Blechkanten vor Ausgabe prüfen.", rationale: "Fertigungsqualität" });
+    const incoming = upsertKnowledgeEntry(DEFAULT_KNOWLEDGE_STORE, candidate);
+    const imported = parseKnowledgeStore(serializeKnowledgeStore(incoming));
+    const merged = mergeKnowledgeStores(DEFAULT_KNOWLEDGE_STORE, imported);
+    expect(merged.entries[0]?.title).toBe("Importregel");
   });
 });
