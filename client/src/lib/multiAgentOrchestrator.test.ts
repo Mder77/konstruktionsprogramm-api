@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildMultiAgentPlan, executeMultiAgentPlan, type AgentTask } from "./multiAgentOrchestrator";
+import { buildMultiAgentPlan, executeMultiAgentPlan, hardwareFromGpus, type AgentTask } from "./multiAgentOrchestrator";
 
 describe("multi-agent orchestrator", () => {
   const tasks: AgentTask[] = [
@@ -28,5 +28,20 @@ describe("multi-agent orchestrator", () => {
     expect(results.map(result => result.taskId)).toEqual(["ocr-1", "cad-1"]);
     expect(results[0]?.status).toBe("failed");
     expect(results[1]?.status).toBe("completed");
+  });
+
+  it("supports two different GPUs without requiring a fixed model of hardware", () => {
+    const hardware = hardwareFromGpus([{ id: "a", name: "RTX 3090", vendor: "nvidia", vramGb: 24, detected: true }, { id: "b", name: "RTX 4000", vendor: "nvidia", vramGb: 16, detected: true }]);
+    const plan = buildMultiAgentPlan(tasks, undefined, hardware);
+    expect(plan.hardware.gpus).toHaveLength(2);
+    expect(plan.assignments.every(assignment => assignment.gpuId)).toBe(true);
+  });
+
+  it("falls back safely when the GPU is unknown or too small", () => {
+    const hardware = hardwareFromGpus([{ id: "unknown", name: "Unbekannt", vendor: "unknown", vramGb: 4, detected: false }], 64);
+    const plan = buildMultiAgentPlan(tasks, undefined, hardware);
+    expect(plan.hardware.source).toBe("manual_configuration");
+    expect(plan.assignments.some(assignment => assignment.gpuId === undefined)).toBe(true);
+    expect(plan.coordinationSteps[0]).toContain("GPU-Inventar");
   });
 });
