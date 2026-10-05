@@ -15,6 +15,7 @@ export type KnowledgePackage = {
     neverUploadCustomerDataByDefault: boolean;
     requireUserConsentForFeedback: boolean;
   };
+  integrity?: { algorithm: "SHA-256"; digest: string };
 };
 
 export type FeedbackSubmission = {
@@ -39,6 +40,23 @@ export function buildKnowledgePackage(input: { packageId: string; publisher: str
     entries: input.entries.filter(entry => entry.scope === "global" && entry.status === "approved"),
     installationPolicy: { applyGlobalRulesAfterReview: true, keepCustomerKnowledgeSeparate: true, neverUploadCustomerDataByDefault: true, requireUserConsentForFeedback: true },
   };
+}
+
+function canonicalPackage(knowledgePackage: KnowledgePackage) {
+  const { integrity: _integrity, ...unsigned } = knowledgePackage;
+  return JSON.stringify(unsigned);
+}
+
+export async function sealKnowledgePackage(knowledgePackage: KnowledgePackage): Promise<KnowledgePackage> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(canonicalPackage(knowledgePackage)));
+  const bytes = Array.from(new Uint8Array(digest));
+  return { ...knowledgePackage, integrity: { algorithm: "SHA-256", digest: bytes.map(byte => byte.toString(16).padStart(2, "0")).join("") } };
+}
+
+export async function verifyKnowledgePackageIntegrity(knowledgePackage: KnowledgePackage): Promise<{ valid: boolean; reason: string }> {
+  if (!knowledgePackage.integrity) return { valid: false, reason: "Paket besitzt keine SHA-256-Integritätsprüfung." };
+  const sealed = await sealKnowledgePackage(knowledgePackage);
+  return sealed.integrity?.digest === knowledgePackage.integrity.digest ? { valid: true, reason: "SHA-256-Prüfsumme bestätigt." } : { valid: false, reason: "Paketinhalt und SHA-256-Prüfsumme stimmen nicht überein." };
 }
 
 export function installKnowledgePackage(store: KnowledgeStore, knowledgePackage: KnowledgePackage): KnowledgeStore {

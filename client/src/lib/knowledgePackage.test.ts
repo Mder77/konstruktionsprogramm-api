@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildKnowledgePackage, buildConsentBasedFeedback, installKnowledgePackage } from "./knowledgePackage";
+import { buildKnowledgePackage, buildConsentBasedFeedback, installKnowledgePackage, sealKnowledgePackage, verifyKnowledgePackageIntegrity } from "./knowledgePackage";
 import { createKnowledgeCandidate, DEFAULT_KNOWLEDGE_STORE, reviewKnowledgeEntry, upsertKnowledgeEntry } from "./knowledgeMemory";
 
 describe("knowledge packages", () => {
@@ -24,5 +24,13 @@ describe("knowledge packages", () => {
     expect(feedback.userConsent).toBe(true);
     expect(feedback.includedProjectNames).toBe(false);
     expect(feedback.includedSourceGeometry).toBe(false);
+  });
+
+  it("seals a package and detects later changes", async () => {
+    const pkg = buildKnowledgePackage({ packageId: "core-cad-1", publisher: "Konstruktionsprogramm", entries: [] });
+    const sealed = await sealKnowledgePackage(pkg);
+    expect((await verifyKnowledgePackageIntegrity(sealed)).valid).toBe(true);
+    const changed = { ...sealed, publisher: "Manipuliert" };
+    expect((await verifyKnowledgePackageIntegrity(changed)).valid).toBe(false);
   });
 });

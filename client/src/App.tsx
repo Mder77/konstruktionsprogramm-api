@@ -5,6 +5,7 @@ import SkeletonPlanner from "@/pages/SkeletonPlanner";
 import LocalAiStatus from "@/pages/LocalAiStatus";
 import LocalAiSetup from "@/pages/LocalAiSetup";
 import LocalAiConnect from "@/pages/LocalAiConnect";
+import KnowledgePackageSetup from "@/pages/KnowledgePackageSetup";
 import InventorDependencyReview from "@/pages/InventorDependencyReview";
 import VisualizationStudio from "@/pages/VisualizationStudio";
 import ReferenceRebuild from "@/pages/ReferenceRebuild";
@@ -50,6 +51,7 @@ function Router() {
       <Route path="/lokale-ki" component={LocalAiStatus} />
       <Route path="/lokale-ki/einrichten" component={LocalAiSetup} />
       <Route path="/lokale-ki/verbinden" component={LocalAiConnect} />
+      <Route path="/lokale-ki/wissenspaket" component={KnowledgePackageSetup} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
