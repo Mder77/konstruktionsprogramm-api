@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildMultiAgentPlan, executeMultiAgentPlan, hardwareFromGpus, type AgentTask } from "./multiAgentOrchestrator";
+import { buildMultiAgentPlan, createParallelConstructionTasks, executeMultiAgentPlan, hardwareFromGpus, type AgentTask } from "./multiAgentOrchestrator";
 
 describe("multi-agent orchestrator", () => {
   const tasks: AgentTask[] = [
@@ -43,5 +43,12 @@ describe("multi-agent orchestrator", () => {
     expect(plan.hardware.source).toBe("manual_configuration");
     expect(plan.assignments.some(assignment => assignment.gpuId === undefined)).toBe(true);
     expect(plan.coordinationSteps[0]).toContain("GPU-Inventar");
+  });
+
+  it("creates isolated construction workspaces for several subassemblies", () => {
+    const constructionTasks = createParallelConstructionTasks([{ id: "frame", name: "Rahmen", prompt: "Rahmen konstruieren" }, { id: "steering", name: "Lenkung", prompt: "Lenkung konstruieren" }]);
+    const plan = buildMultiAgentPlan(constructionTasks, undefined, hardwareFromGpus([{ id: "a", name: "RTX A", vendor: "nvidia", vramGb: 16, detected: true }, { id: "b", name: "RTX B", vendor: "nvidia", vramGb: 16, detected: true }]));
+    expect(new Set(plan.assignments.map(assignment => assignment.workspaceId)).size).toBe(2);
+    expect(plan.assignments.every(assignment => assignment.executionMode === "parallel")).toBe(true);
   });
 });

@@ -3,9 +3,9 @@ export type AgentTaskStatus = "queued" | "running" | "completed" | "failed";
 export type LocalModelProfile = { id: string; label: string; capabilities: AgentCapability[]; estimatedVramGb: number; contextWindow: number; preferredConcurrency: number };
 export type GpuDevice = { id: string; name: string; vendor: "nvidia" | "amd" | "unknown"; vramGb: number; availableVramGb?: number; detected: boolean };
 export type HardwareProfile = { systemRamGb: number; gpus: GpuDevice[]; source: "runtime_detection" | "manual_configuration" | "fallback" };
-export type AgentTask = { id: string; capability: AgentCapability; prompt: string; inputFiles: string[]; preferredModel?: string; status: AgentTaskStatus };
+export type AgentTask = { id: string; capability: AgentCapability; prompt: string; inputFiles: string[]; preferredModel?: string; workspaceId?: string; dependsOn?: string[]; status: AgentTaskStatus };
 export type AgentResult = { taskId: string; modelId: string; status: "completed" | "failed"; output?: unknown; error?: string };
-export type MultiAgentPlan = { tasks: AgentTask[]; assignments: Array<{ taskId: string; modelId: string; gpuId?: string; reason: string }>; maxParallel: number; coordinationSteps: string[]; hardware: HardwareProfile };
+export type MultiAgentPlan = { tasks: AgentTask[]; assignments: Array<{ taskId: string; modelId: string; gpuId?: string; workspaceId: string; executionMode: "parallel" | "queued"; reason: string }>; maxParallel: number; coordinationSteps: string[]; hardware: HardwareProfile };
 
 export const DEFAULT_LOCAL_MODELS: LocalModelProfile[] = [
   { id: "qwen3:14b", label: "Qwen 3 14B · Planung / Konstruktion", capabilities: ["construction", "standards", "manufacturing", "review"], estimatedVramGb: 10, contextWindow: 40960, preferredConcurrency: 1 },
@@ -25,7 +25,8 @@ export function buildMultiAgentPlan(tasks: AgentTask[], models: LocalModelProfil
     const selected = (task.preferredModel ? candidates.find(model => model.id === task.preferredModel) : undefined) ?? candidates[0] ?? models.find(model => model.capabilities.includes("review")) ?? models[0];
     const gpu = selected ? profile.gpus.filter(candidate => (remaining.get(candidate.id) ?? 0) >= selected.estimatedVramGb).sort((a, b) => (remaining.get(a.id) ?? 0) - (remaining.get(b.id) ?? 0))[0] : undefined;
     if (gpu && selected) remaining.set(gpu.id, (remaining.get(gpu.id) ?? 0) - selected.estimatedVramGb);
-    return { taskId: task.id, modelId: selected?.id ?? "unassigned", gpuId: gpu?.id, reason: selected ? `${selected.label} deckt ${task.capability}${gpu ? ` auf ${gpu.name}` : "; GPU-VRAM nicht ausreichend, Warteschlange/CPU-Auslagerung"}` : "Kein passendes lokales Modell konfiguriert" };
+    const executionMode: "parallel" | "queued" = gpu ? "parallel" : "queued";
+    return { taskId: task.id, modelId: selected?.id ?? "unassigned", gpuId: gpu?.id, workspaceId: task.workspaceId ?? `workspace-${task.id}`, executionMode, reason: selected ? `${selected.label} deckt ${task.capability}${gpu ? ` auf ${gpu.name}` : "; GPU-VRAM nicht ausreichend, Warteschlange/CPU-Auslagerung"}` : "Kein passendes lokales Modell konfiguriert" };
   });
   const assignedCount = assignments.filter(assignment => assignment.gpuId).length;
   const maxParallel = Math.max(1, assignedCount || 1);
@@ -46,4 +47,8 @@ export async function executeMultiAgentPlan<T>(plan: MultiAgentPlan, run: (task:
   };
   await Promise.all(Array.from({ length: Math.min(plan.maxParallel, Math.max(1, queue.length)) }, () => worker()));
   return plan.tasks.map(task => results.find(result => result.taskId === task.id) ?? { taskId: task.id, modelId: "unassigned", status: "failed", error: "Aufgabe wurde nicht ausgeführt" });
+}
+
+export function createParallelConstructionTasks(parts: Array<{ id: string; name: string; prompt: string; inputFiles?: string[] }>): AgentTask[] {
+  return parts.map(part => ({ id: `construction-${part.id}`, capability: "construction", prompt: part.prompt, inputFiles: part.inputFiles ?? [], workspaceId: `assembly-workspace-${part.id}`, status: "queued" }));
 }
