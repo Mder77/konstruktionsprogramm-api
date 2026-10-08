@@ -183,6 +183,55 @@ export const copyJournalItems = mysqlTable(
   table => [index("copy_journal_items_journal_idx").on(table.journalId)],
 );
 
+export const projectMembers = mysqlTable(
+  "projectMembers",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    projectId: int("projectId").notNull().references(() => projects.id, { onDelete: "cascade" }),
+    userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+    role: mysqlEnum("role", ["viewer", "operator", "reviewer", "owner"]).default("viewer").notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  table => [uniqueIndex("project_members_project_user_uq").on(table.projectId, table.userId), index("project_members_user_idx").on(table.userId)],
+);
+
+export const constructionJobs = mysqlTable(
+  "constructionJobs",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    projectId: int("projectId").notNull().references(() => projects.id, { onDelete: "cascade" }),
+    createdBy: int("createdBy").notNull().references(() => users.id, { onDelete: "restrict" }),
+    title: varchar("title", { length: 255 }).notNull(),
+    workerKind: mysqlEnum("workerKind", ["inventor", "three_ds_max", "ocr", "audio", "generic"]).notNull(),
+    status: mysqlEnum("status", ["queued", "waiting_approval", "approved", "running", "waiting_input", "completed", "failed", "cancelled"]).default("queued").notNull(),
+    priority: int("priority").default(1).notNull(),
+    requiredVramGb: int("requiredVramGb").default(0).notNull(),
+    exclusiveProjectLock: boolean("exclusiveProjectLock").default(true).notNull(),
+    approvalRequired: boolean("approvalRequired").default(true).notNull(),
+    inputManifest: text("inputManifest").notNull(),
+    outputManifest: text("outputManifest"),
+    errorMessage: text("errorMessage"),
+    leaseWorkerId: varchar("leaseWorkerId", { length: 128 }),
+    leaseExpiresAt: timestamp("leaseExpiresAt"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  table => [index("construction_jobs_project_idx").on(table.projectId), index("construction_jobs_status_idx").on(table.status), index("construction_jobs_created_by_idx").on(table.createdBy)],
+);
+
+export const constructionJobEvents = mysqlTable(
+  "constructionJobEvents",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    jobId: int("jobId").notNull().references(() => constructionJobs.id, { onDelete: "cascade" }),
+    actorUserId: int("actorUserId").references(() => users.id, { onDelete: "set null" }),
+    eventType: varchar("eventType", { length: 64 }).notNull(),
+    detail: text("detail").notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  table => [index("construction_job_events_job_idx").on(table.jobId)],
+);
+
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 export type Project = typeof projects.$inferSelect;
@@ -193,3 +242,8 @@ export type ProductParameter = typeof productParameters.$inferSelect;
 export type InsertProductParameter = typeof productParameters.$inferInsert;
 export type CopyJournal = typeof copyJournals.$inferSelect;
 export type CopyJournalItem = typeof copyJournalItems.$inferSelect;
+export type ProjectMember = typeof projectMembers.$inferSelect;
+export type InsertProjectMember = typeof projectMembers.$inferInsert;
+export type ConstructionJob = typeof constructionJobs.$inferSelect;
+export type InsertConstructionJob = typeof constructionJobs.$inferInsert;
+export type ConstructionJobEvent = typeof constructionJobEvents.$inferSelect;

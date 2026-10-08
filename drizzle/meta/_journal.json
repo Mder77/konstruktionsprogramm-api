@@ -15,6 +15,20 @@
       "when": 1789389483485,
       "tag": "0001_wide_raider",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1791456085765,
+      "tag": "0002_third_marvel_zombies",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1791456129967,
+      "tag": "0003_clumsy_mister_fear",
+      "breakpoints": true
     }
   ]
 }

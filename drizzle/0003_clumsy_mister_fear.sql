@@ -1,0 +1,1 @@
+ALTER TABLE `constructionJobs` MODIFY COLUMN `status` enum('queued','waiting_approval','approved','running','waiting_input','completed','failed','cancelled') NOT NULL DEFAULT 'queued';

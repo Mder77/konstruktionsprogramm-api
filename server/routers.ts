@@ -6,6 +6,7 @@ import { copyJournalRouter } from "./routers/copyJournal";
 import { projectsRouter } from "./routers/projects";
 import { skeletonArchitectureRouter } from "./routers/skeletonArchitecture";
 import { visualizationExportRouter } from "./routers/visualizationExport";
+import { constructionJobsRouter } from "./routers/constructionJobs";
 
 export const appRouter = router({
   system: systemRouter,
@@ -33,6 +34,7 @@ export const appRouter = router({
   copyJournal: copyJournalRouter,
   skeletonArchitecture: skeletonArchitectureRouter,
   visualizationExport: visualizationExportRouter,
+  constructionJobs: constructionJobsRouter,
 });
 
 export type AppRouter = typeof appRouter;
