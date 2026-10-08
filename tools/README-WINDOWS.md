@@ -1,45 +1,28 @@
-# Lokale KI auf der Windows-CAD-Workstation einrichten
+# Plug-and-Play-Installer für die Windows-CAD-Workstation
 
-Dieses Paket prüft zuerst, ob Ollama bereits installiert ist. Es führt nur dann eine Installation aus, wenn `ollama --version` nicht gefunden wird. Ist eine Mindestversion vorgegeben und die vorhandene Version zu alt, wird eine Aktualisierung gestartet. Eine aktuelle Installation bleibt unverändert.
+Der Anwender benötigt für die Einrichtung keine PowerShell- oder CMD-Kenntnisse. Der vorgesehene Weg ist ausschließlich:
 
-## Ausführung
+1. Installationspaket herunterladen.
+2. Die Installationsdatei per Doppelklick starten.
+3. Dem Installationsdialog folgen.
+4. Auf **Einrichten und starten** klicken.
 
-1. Entpacken Sie das Paket in einen lokalen Ordner.
-2. Starten Sie `start-local-ai.cmd` per Doppelklick.
-3. Das schwarze Fenster bleibt jetzt geöffnet und zeigt am Ende die erkannte Ollama-Version sowie `ollama list` an.
-4. Zusätzlich wird im gleichen Ordner die Datei `local-ai-install.log` geschrieben.
-5. Schließen Sie das Fenster erst, nachdem Sie die Ausgabe gelesen oder die Logdatei geprüft haben.
+Der Assistent prüft automatisch Ollama, Version, lokale Erreichbarkeit, das erforderliche Modell `qwen3:14b`, Whisper, GPU/VRAM, Arbeitsspeicher, Inventor und 3ds Max. Fehlende Komponenten werden im Dialog eingerichtet. Vorhandene Komponenten bleiben unverändert, sofern kein Update oder keine Konfiguration erforderlich ist. Jeder Schritt wird in einem verständlichen lokalen Installationsprotokoll dokumentiert.
 
-Wenn Ollama bereits installiert war, wird der offizielle Aktualisierungslauf mit `-UpdateIfInstalled` gestartet. Eine Neuinstallationsfrage wird nicht gestellt.
+## Verhalten bei vorhandener Ollama-Installation
 
-## Manuelle Prüfung
+Ist Ollama bereits installiert, erkennt der Assistent die Version. Eine zu alte Version wird als Update vorgeschlagen. Eine aktuelle Installation wird nicht erneut installiert. Das Modell wird nur nach der lokalen Prüfung ergänzt, wenn es fehlt.
 
-Falls das Fenster schon geschlossen wurde, öffnen Sie ein neues PowerShell-Fenster und führen Sie aus:
+## Fehlerführung
 
-```powershell
-ollama --version
-ollama list
-```
+Wenn eine Komponente nicht erreichbar ist, zeigt der Assistent die Ursache und den nächsten automatischen Schritt an. Der Anwender soll keine Befehle kopieren und keine PowerShell öffnen müssen. Nicht verfügbare optionale Anwendungen wie Inventor oder 3ds Max werden als deaktivierte Integration angezeigt; die übrige Anwendung bleibt nutzbar.
 
-Wenn `ollama --version` eine Versionsnummer ausgibt, ist Ollama erreichbar. Wenn `ollama list` `qwen3:14b` auflistet, ist auch das Modell vorhanden. Falls das Modell fehlt:
+## Datenschutz
 
-```powershell
-ollama pull qwen3:14b
-```
+Ollama, Qwen und Whisper werden bevorzugt lokal betrieben. Der Installer zeigt den lokalen Datenschutzmodus an. Netzwerkzugriffe werden nur für ausdrücklich erforderliche Installations- oder Updatepakete verwendet und im Protokoll erfasst. Projekt- und Kundendaten werden nicht ungefragt an externe Dienste übertragen.
 
-## Direkte PowerShell-Ausführung
+## Noch ausstehender PC-Meilenstein
 
-```powershell
-Set-ExecutionPolicy -Scope Process Bypass
-.\install-local-ai.ps1 -UpdateIfInstalled -InstallModel -Model qwen3:14b
-```
+Die automatische Erkennung und Zustandsplanung sind im Programm vorbereitet und getestet. Der erste reale Windows-Test muss noch mit einem signierten Installationspaket erfolgen. Dabei wird geprüft, ob Ollama, das Modell, Whisper, die CAD-Versionen und die Programmöffnung auf dem Zielrechner tatsächlich automatisch funktionieren.
 
-Das Skript ruft für die Installation bzw. Aktualisierung das offizielle Ollama-Skript unter `https://ollama.com/install.ps1` ab. Prüfen Sie bei Firmenrechnern vorher die IT-Richtlinien und erlauben Sie gegebenenfalls die Ausführung durch Ihre IT-Abteilung.
-
-Das Paket installiert keinen Whisper-Dienst. Dieser wird als eigener lokaler Dienst eingerichtet und später über die konfigurierte Whisper-Adresse verbunden.
-
-## Browser mit Ollama verbinden
-
-Wenn `ollama list` funktioniert, die Weboberfläche aber keine Verbindung herstellen kann, starten Sie zusätzlich `configure-ollama-browser-access.cmd`. Das Skript setzt `OLLAMA_ORIGINS` für die Weboberfläche, startet Ollama neu und lässt das Fenster zur Kontrolle geöffnet. Danach klicken Sie im Browser erneut auf **Verbindung prüfen**.
-
-Das Skript erlaubt die konkrete Manus-Webadresse sowie lokale Entwicklungsadressen. Es weist ausdrücklich darauf hin, dass Ollama normalerweise keine eigene Benutzeranmeldung besitzt.
+Interne PowerShell-Dateien dürfen für den Installer weiterverwendet werden, sind aber kein Benutzerinterface und werden nicht als manueller Bedienweg dokumentiert.

@@ -1,0 +1,133 @@
+# Projektrichtlinien – Konstruktionsprogramm API
+
+## 1. Bedienprinzip: Plug-and-Play
+
+- Der Anwender soll **keine PowerShell- oder Kommandozeilenkenntnisse** benötigen.
+- Der Installationsweg besteht aus: **Download → Installer starten → Installationsdialog folgen → Programm öffnet sich**.
+- Alle bisher manuellen Schritte werden durch verständliche Dialoge, Statusanzeigen und automatische Prüfungen ersetzt.
+- Fehlermeldungen müssen in Alltagssprache erklären:
+  1. was erkannt wurde,
+  2. was fehlt,
+  3. was automatisch versucht wird,
+  4. welche konkrete Benutzeraktion – falls überhaupt nötig – erforderlich ist.
+- Der Installer darf keine stillen Änderungen durchführen. Pfade, Datenschutzmodus und Startoptionen werden angezeigt.
+
+## 2. Automatische lokale KI-Erkennung
+
+Beim ersten Start prüft der Assistent automatisch:
+
+- ob Ollama installiert ist,
+- welche Version vorhanden ist,
+- ob der lokale Dienst erreichbar ist,
+- ob das erforderliche Modell vorhanden ist,
+- ob ein Update nötig ist,
+- ob Whisper lokal installiert und erreichbar ist,
+- ob GPU, VRAM und Arbeitsspeicher für den gewählten Betriebsmodus ausreichen.
+
+Wenn Ollama oder Whisper fehlen, bietet der Dialog Installation und Einrichtung an. Wenn sie vorhanden sind, wird nur aktualisiert oder konfiguriert, wenn dies erforderlich und vom Anwender bestätigt ist. Das Standardmodell bleibt `qwen3:14b`, sofern die Hardwareprüfung keine andere sichere Empfehlung ergibt.
+
+## 3. Keine manuelle PowerShell als Standard
+
+- PowerShell-Skripte dürfen intern verwendet werden, bleiben aber vollständig hinter dem Installer verborgen.
+- Der Anwender kopiert keine Skripte und gibt keine Befehle in CMD oder PowerShell ein.
+- Jeder interne Schritt erhält ein Protokoll und einen Rücksetzpunkt.
+- Der Installer erkennt vorhandene Versionen und vermeidet doppelte Installationen.
+- Ein separater Windows-Connector ist nicht vorgesehen; die installierte Anwendung erkennt Inventor, 3ds Max und lokale KI direkt auf dem Rechner.
+
+## 4. Hybrid- und Offline-Grundsatz
+
+- CAD-Daten, Kundenwissen, Firmenrichtlinien und lokale KI-Daten bleiben standardmäßig lokal oder im ausdrücklich gewählten Firmenserverbereich.
+- Netzwerkübertragung ist standardmäßig deaktiviert, wenn sie für den jeweiligen Vorgang nicht erforderlich ist.
+- Der Knowledge-Vault zeigt sichtbar, welche Daten lokal bleiben und welche Daten einen externen Transfer anfordern würden.
+- Es werden keine ungeprüften Kundendaten an externe KI-Dienste gesendet.
+
+## 5. Konstruktionslogik
+
+- Große Baugruppen werden standardmäßig als Skeleton-Struktur geplant.
+- Unterbaugruppen erhalten eigene Skeletons, wenn räumliche, funktionale oder konstruktive Trennung sinnvoll ist.
+- Gemeinsame Nullpunkte, XYZ-Platzierung, UCS/WCS und Abhängigkeiten werden bereits im Plan festgelegt.
+- Das Programm fragt fehlende Angaben dialogorientiert ab, bevor ein ausführbarer Auftrag entsteht.
+- Recherche, Annahme, Entscheidung, Konstruktionskommando und Fertigungsfreigabe bleiben getrennt.
+- Eine lokale KI darf Vorschläge machen, aber keine technische oder fertigungstechnische Endfreigabe ersetzen.
+
+## 6. Projektchat und Wissen
+
+Jedes Projekt besitzt einen Projektchat für Recherche, P&ID, Kataloge, Fotos, Firmenvorgaben, Konstruktionsentscheidungen, Visualisierung und Audio. Inhalte werden projektbezogen gespeichert und in der Projektakte versioniert.
+
+Wissenshierarchie:
+
+1. Programmwissen
+2. Firmenwissen und Firmenrichtlinien
+3. Kundenwissen
+4. Projektwissen
+5. aktueller Dialog und Auftrag
+
+Freigegebenes Wissen darf neue Aufgaben beeinflussen. Neue Erkenntnisse werden zunächst als prüfpflichtige Kandidaten gespeichert und nicht automatisch als allgemeine Regel übernommen.
+
+## 7. CAD-, Visualisierungs- und Audioübergabe
+
+- Inventor erhält prüfpflichtige Manifeste für IPT, IAM, IDW/DWG, Excel und iLogic.
+- 3ds Max erhält separate Szenen-, Kamera-, Material- und Renderaufträge.
+- Audio erhält separate Audio-Cues und Lizenzhinweise.
+- Skripte, Prompts, Versionen, Eingaben, Ausgaben und Ausführungsprotokolle werden in der Projektakte gespeichert.
+- Unklare oder nicht kommerziell freigegebene Assets werden blockiert.
+
+## 8. Mehrbenutzerbetrieb
+
+- Mehrere angemeldete Benutzer dürfen Aufgaben in eigenen Projekten einreichen.
+- Projekte besitzen Rollen: viewer, operator, reviewer und owner.
+- Aufgaben werden serverseitig persistent gespeichert und nach PC- oder Dienstneustart wieder aufgenommen.
+- Worker-Leases verhindern verlorene oder doppelt ausgeführte Aufgaben.
+- GPU-/VRAM-Kapazität, Worker-Typ, Priorität und Projekt-Sperren bestimmen die parallele Abarbeitung.
+- Derselbe exklusive Projektauftrag darf nicht gleichzeitig von zwei Workern verändert werden.
+- Benutzer sehen nur Projekte und Aufträge, für die sie berechtigt sind.
+- Jede Zustandsänderung wird mit Benutzer, Zeit, Auftrag und Begründung protokolliert.
+
+## 9. Sicherer lokaler Windows-Agent
+
+Der lokale Agent führt ausschließlich freigegebene Manifeste aus.
+
+Pflichtregeln:
+
+- keine beliebige Shell-Ausführung,
+- Netzwerk standardmäßig deaktiviert,
+- nur erlaubte Anwendungen wie Inventor oder 3ds Max,
+- nur erlaubte Dateiendungen,
+- kein Parent-Traversal in Pfaden,
+- Zeitlimit und Lease für jeden Auftrag,
+- menschliche Freigabe vor CAD-, Render- oder Audioausführung,
+- nachvollziehbares Ergebnis- und Fehlerprotokoll.
+
+## 10. Vier-Augen-Prinzip und Ingenieurprüfung
+
+- Ein KI-Modell darf Zeichnungen und Manifeste vorprüfen.
+- Eine zweite Prüfung kann Abweichungen, fehlende Angaben und Plausibilitätsprobleme markieren.
+- Die endgültige Freigabe für Konstruktion, Fertigung oder sicherheitsrelevante Auslegung erfolgt durch einen Menschen.
+- Vorauslegungen nach Normen wie EN 13445 oder EN 1090 sind ausdrücklich als Vorauslegung zu kennzeichnen.
+
+## 11. Test- und Freigaberegel
+
+Jede größere Erweiterung benötigt:
+
+- TypeScript-Prüfung,
+- automatisierte Unit-Tests,
+- Produktions-Build,
+- Prüfung der Datenbankmigration,
+- Sicherheitsprüfung der Freigabegates,
+- dokumentierten Meilenstein,
+- anschließend einen begrenzten PC-Test mit Inventor und lokaler KI.
+
+Der erste reale PC-Test soll über den Installationsdialog und die Projektoberfläche erfolgen, nicht über manuelle PowerShell-Befehle.
+
+## 12. Ziel des nächsten PC-Tests
+
+Der Anwender soll auf einem Windows-Rechner:
+
+1. den Installer herunterladen,
+2. den Installationsdialog starten,
+3. automatische Erkennung von Ollama, Whisper, Modell, GPU und Inventor beobachten,
+4. ein Beispielprojekt öffnen,
+5. einen geprüften Skeleton-Auftrag einreichen,
+6. die lokale KI analysieren lassen,
+7. das Inventor-Manifest anzeigen und freigeben,
+8. die lokale Ausführung und das Auditprotokoll kontrollieren.
