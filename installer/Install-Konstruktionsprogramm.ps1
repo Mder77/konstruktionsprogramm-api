@@ -29,7 +29,7 @@ $window.Topmost = $true
 $panel = New-Object System.Windows.Controls.StackPanel
 $panel.Margin = New-Object System.Windows.Thickness(28)
 $heading = New-Object System.Windows.Controls.TextBlock
-$heading.Text = "Konstruktionsprogramm wird eingerichtet"
+$heading.SetValue([System.Windows.Controls.TextBlock]::TextProperty, "Konstruktionsprogramm wird eingerichtet")
 $heading.FontSize = 21
 $heading.FontWeight = "SemiBold"
 $heading.Foreground = "#18364A"
@@ -44,7 +44,7 @@ $progress.Maximum = 100
 $hint = New-Object System.Windows.Controls.TextBlock
 $hint.Margin = New-Object System.Windows.Thickness(0, 10, 0, 0)
 $hint.Foreground = "#687985"
-$hint.Text = "Bitte nichts schließen. Die nächsten Schritte werden automatisch ausgeführt."
+$hint.SetValue([System.Windows.Controls.TextBlock]::TextProperty, "Bitte nichts schließen. Die nächsten Schritte werden automatisch ausgeführt.")
 $closeButton = New-Object System.Windows.Controls.Button
 $closeButton.Content = "Schließen"
 $closeButton.Width = 110
@@ -59,11 +59,15 @@ $closeButton.Add_Click({ $window.Close() })
 [void]$panel.Children.Add($closeButton)
 $window.Content = $panel
 
+function Set-TextBlock([System.Windows.Controls.TextBlock]$Control, [string]$Value) {
+  $Control.SetValue([System.Windows.Controls.TextBlock]::TextProperty, [string]$Value)
+}
+
 function Update-Progress([int]$Percent, [string]$Message, [string]$Hint = "Bitte nichts schließen. Die nächsten Schritte werden automatisch ausgeführt.") {
   Log $Message
-  $status.Text = $Message
+  Set-TextBlock $status $Message
   $progress.Value = $Percent
-  $hint.Text = $Hint
+  Set-TextBlock $hint $Hint
   $window.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::Render)
   Start-Sleep -Milliseconds 120
 }
@@ -72,8 +76,8 @@ function Finish-Error([string]$Message) {
   Write-Error -Message "Konstruktionsprogramm-Installer: $Message" -ErrorAction Continue
   $progress.Foreground = "#B24D45"
   $status.Foreground = "#A23D36"
-  $status.Text = "Installation nicht abgeschlossen: $Message"
-  $hint.Text = "Details stehen in: $log"
+  Set-TextBlock $status "Installation nicht abgeschlossen: $Message"
+  Set-TextBlock $hint "Details stehen in: $log"
   $closeButton.IsEnabled = $true
   $window.DialogResult = $false
   exit 1
