@@ -19,13 +19,13 @@ $log = Join-Path $InstallRoot "install.log"
 New-Item -ItemType Directory -Force -Path $InstallRoot | Out-Null
 function Log([string]$Message) { $line = "$(Get-Date -Format o) $Message"; Add-Content -Path $log -Value $line }
 
-$window = New-Object System.Windows.Window
-$window.Title = "Konstruktionsprogramm einrichten"
-$window.Width = 650
-$window.Height = 255
-$window.ResizeMode = "NoResize"
-$window.WindowStartupLocation = "CenterScreen"
-$window.Topmost = $true
+$installerWindow = New-Object System.Windows.Window
+$installerWindow.Title = "Konstruktionsprogramm einrichten"
+$installerWindow.Width = 650
+$installerWindow.Height = 255
+$installerWindow.ResizeMode = "NoResize"
+$installerWindow.WindowStartupLocation = "CenterScreen"
+$installerWindow.Topmost = $true
 $panel = New-Object System.Windows.Controls.StackPanel
 $panel.Margin = New-Object System.Windows.Thickness(28)
 $heading = New-Object System.Windows.Controls.TextBlock
@@ -51,13 +51,13 @@ $closeButton.Width = 110
 $closeButton.HorizontalAlignment = "Right"
 $closeButton.Margin = New-Object System.Windows.Thickness(0, 16, 0, 0)
 $closeButton.IsEnabled = $false
-$closeButton.Add_Click({ $window.Close() })
+$closeButton.Add_Click({ $installerWindow.Close() })
 [void]$panel.Children.Add($heading)
 [void]$panel.Children.Add($status)
 [void]$panel.Children.Add($progress)
 [void]$panel.Children.Add($hintText)
 [void]$panel.Children.Add($closeButton)
-$window.Content = $panel
+$installerWindow.Content = $panel
 
 function Set-TextBlock([System.Windows.Controls.TextBlock]$Control, [string]$Value) {
   $Control.SetValue([System.Windows.Controls.TextBlock]::TextProperty, [string]$Value)
@@ -68,7 +68,7 @@ function Update-Progress([int]$Percent, [string]$Message, [string]$HintMessage =
   Set-TextBlock $status $Message
   $progress.Value = $Percent
   Set-TextBlock $hintText $HintMessage
-  $window.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::Render)
+  $installerWindow.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::Render)
   Start-Sleep -Milliseconds 120
 }
 function Finish-Error([string]$Message) {
@@ -79,7 +79,7 @@ function Finish-Error([string]$Message) {
   Set-TextBlock $status "Installation nicht abgeschlossen: $Message"
   Set-TextBlock $hintText "Details stehen in: $log"
   $closeButton.IsEnabled = $true
-  $window.DialogResult = $false
+  $installerWindow.DialogResult = $false
   exit 1
 }
 function Detect-Applications {
@@ -183,12 +183,12 @@ try {
   $closeButton.IsEnabled = $true
   $completionTimer = New-Object System.Windows.Threading.DispatcherTimer
   $completionTimer.Interval = [TimeSpan]::FromSeconds(8)
-  $completionTimer.Add_Tick({ $completionTimer.Stop(); $window.Close() })
+  $completionTimer.Add_Tick({ $completionTimer.Stop(); $installerWindow.Close() })
   $completionTimer.Start()
 } catch { Finish-Error $_.Exception.Message }
 }.GetNewClosure()
 
-$window.Add_ContentRendered({
-  $window.Dispatcher.BeginInvoke([action]{ & $installation }) | Out-Null
+$installerWindow.Add_ContentRendered({
+  $installerWindow.Dispatcher.BeginInvoke([action]{ & $installation }) | Out-Null
 })
-$window.ShowDialog() | Out-Null
+$installerWindow.ShowDialog() | Out-Null
