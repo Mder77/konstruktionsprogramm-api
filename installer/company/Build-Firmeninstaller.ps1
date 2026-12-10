@@ -65,7 +65,7 @@ Set-Content -LiteralPath $generatedWix -Value $wix.ToString() -Encoding UTF8
 & wix build (Join-Path $PSScriptRoot "Product.wxs") $generatedWix -arch x64 -d ProductVersion=$Version -o $msi
 if ($LASTEXITCODE -ne 0) { throw "WiX-MSI-Build fehlgeschlagen." }
 
-& wix build (Join-Path $PSScriptRoot "Bundle.wxs") -arch x64 -ext WixToolset.BootstrapperApplications.wixext -d ProductMsi=$msi -d ProductVersion=$Version -o $bundle
+& wix build (Join-Path $PSScriptRoot "Bundle.wxs") -arch x64 -ext WixToolset.Bal.wixext -d ProductMsi=$msi -d ProductVersion=$Version -o $bundle
 if ($LASTEXITCODE -ne 0) { throw "WiX-Bootstrapper-Build fehlgeschlagen." }
 
 if (-not (Test-Path $bundle)) { throw "Das Firmeninstaller-EXE wurde nicht erzeugt." }

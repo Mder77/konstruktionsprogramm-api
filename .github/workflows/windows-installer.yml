@@ -33,9 +33,9 @@ jobs:
       - name: WiX Toolset v4 installieren
         shell: pwsh
         run: |
-          dotnet tool install --global wix --version 4.*
+          dotnet tool install --global wix --version 4.0.6
           "$env:USERPROFILE\.dotnet\tools" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          wix extension add -g WixToolset.BootstrapperApplications.wixext/7.0.1
+          wix extension add -g WixToolset.Bal.wixext/4.0.6
 
       - name: Version bestimmen
         id: version
