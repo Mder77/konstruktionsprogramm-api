@@ -192,6 +192,6 @@ try {
 $installerWindow.Add_ContentRendered({
   $installerWindow.Dispatcher.BeginInvoke([action]{ & $installation }) | Out-Null
 })
-$installerWindow.Add_Closed({ $installerWindow.Dispatcher.InvokeShutdown() })
-$installerWindow.Show()
-[System.Windows.Threading.Dispatcher]::Run()
+$wpfApplication = New-Object System.Windows.Application
+$wpfApplication.ShutdownMode = [System.Windows.ShutdownMode]::OnMainWindowClose
+$wpfApplication.Run($installerWindow) | Out-Null
