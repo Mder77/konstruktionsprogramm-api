@@ -1,8 +1,8 @@
 {
   "product": "Konstruktionsprogramm",
-  "release": "R1.1.1",
+  "release": "R1.1.2",
   "revisionDate": "2026-12-10",
-  "package": "Konstruktionsprogramm-Windows-R1.1.1.zip",
+  "package": "Konstruktionsprogramm-Windows-R1.1.2.zip",
   "revisionOf": "Konstruktionsprogramm-Windows-R1-Testpaket.zip",
   "changes": [
     "Install-Root und PackageRoot erhalten sichere Standardwerte",
@@ -11,7 +11,9 @@
     "Lokaler PowerShell-HTTP-Server integriert",
     "Standardordner, Handbücher und Workspace-Manifest werden automatisch vorbereitet",
     "Hardware- und Autodesk-Erkennung wird beim Erststart protokolliert",
-    "Pfade werden normalisiert und Workspace-Erkennung blockiert die Installation bei Warnungen nicht"
+    "Pfade werden normalisiert und Workspace-Erkennung blockiert die Installation bei Warnungen nicht",
+    "Compliance-Auditseite, versionierter Kontrollkatalog und Claude-Vorprüfvertrag ergänzt",
+    "Pflichtenheft, Projektrichtlinien und Compliance-Bericht als Auditunterlagen in das Paket aufgenommen"
   ],
   "operatorAction": "ZIP entpacken und Install-Konstruktionsprogramm.cmd doppelt anklicken",
   "manualCommandsRequired": false,

@@ -1,8 +1,8 @@
-# Konstruktionsprogramm – Windows-Installer R1.1.1
+# Konstruktionsprogramm – Windows-Installer R1.1.2
 
-**Revision:** R1.1.1 · **Datum:** 2026-12-10 · **Paketstatus:** revidierter R1-Teststand
+**Revision:** R1.1.2 · **Datum:** 2026-12-10 · **Paketstatus:** revidierter R1-Teststand mit Compliance-Auditpaket
 
-Diese Revision ersetzt die vorherige Paketfassung. Bitte beim Testen nur das Paket `Konstruktionsprogramm-Windows-R1.1.1.zip` verwenden.
+Diese Revision ersetzt die vorherige Paketfassung. Bitte beim Testen nur das Paket `Konstruktionsprogramm-Windows-R1.1.2.zip` verwenden.
 
 ## Bedienung
 
@@ -27,3 +27,9 @@ Die echte Inventor-, AutoCAD-, 3ds-Max- und Windows-Agent-Ausführung wird erst 
 - **R3:** vertrauliche, personenbezogene, geschäftskritische oder sicherheits-/fertigungsrelevante Daten; signierter Installer/Agent, formale Freigabe, Backup-/Recovery-Test, Lizenzprüfung, Sicherheitsreview und dokumentierter Ziel-PC-Test erforderlich.
 
 Die Programmier-Policy und das Harness blockieren eine Einstufung als Produktionsfreigabe, solange Signatur-, Sicherheits- und Ziel-PC-Abnahmetests fehlen.
+
+## Compliance- und Claude-Vorprüfung
+
+Das Paket enthält unter `audit/` das Pflichtenheft, die Projektrichtlinien und den Compliance-Bericht mit dem maschinenlesbaren Prüfvertrag. Die lokale Oberfläche stellt unter `/compliance-audit` einen Auditbericht und ein Claude-Prüfpayload bereit. Dieses Payload enthält nur Kontrollmetadaten und Nachweisstatus; Kundendaten, Projektdateien, CAD-Geometrie, Geheimnisse und Zugangsdaten werden nicht exportiert. Fehlende Nachweise bleiben `unknown`.
+
+Eine Claude-Auswertung ist ausschließlich eine automatische Vorprüfung. Sie ist weder Zertifizierung noch Rechtsberatung. Externe Übertragung bleibt standardmäßig blockiert und darf nur nach sichtbarer Ziel-, Zweck-, Umfang-, Aufbewahrungs-, Lösch- und menschlicher Freigabe erfolgen. Die zuständige Unternehmens-IT, Datenschutz- und Informationssicherheitsfunktion muss die konkrete Anwendbarkeit und Freigabe bestätigen.

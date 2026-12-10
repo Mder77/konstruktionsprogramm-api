@@ -131,3 +131,9 @@ Der Anwender soll auf einem Windows-Rechner:
 6. die lokale KI analysieren lassen,
 7. das Inventor-Manifest anzeigen und freigeben,
 8. die lokale Ausführung und das Auditprotokoll kontrollieren.
+
+## 13. Prüfbare Compliance- und Claude-Audit-Architektur
+
+Das Programm führt versionierte Kontrollen für DSGVO/BDSG, EU AI Act, BSIG/NIS2, BSI IT-Grundschutz, BSI C5, ISO/IEC 27001, Cyber Resilience Act sowie OWASP ASVS und OpenSSF. Eine Unternehmens-IT kann daraus Status, Evidenzlücken und Maßnahmen prüfen. Fehlende Nachweise erhalten `unknown` und gelten nicht als erfüllt.
+
+Die Route `/compliance-audit` erzeugt einen lokalen Auditbericht und ein Claude-kompatibles JSON-Prüfpaket. Claude darf daraus eine Vorprüfung erzeugen, aber keine Zertifizierung oder Rechtsberatung. Projektdateien, Kundendaten, CAD-Geometrie und Geheimnisse werden nicht exportiert. Eine externe Übertragung bleibt standardmäßig durch Vault und Netzwerkpolicy blockiert und benötigt eine sichtbare Freigabe.

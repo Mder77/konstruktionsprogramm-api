@@ -10,3 +10,11 @@ Das Standard-Konstruktionshandbuch liegt versioniert unter `handbooks/standard-k
 ### Architekturentscheidung zur Serverablage
 
 Gemeinsame Bibliotheken, freigegebene Kaufteile, Templates, Standardhandbuch und öffentliche Projekte werden im Serverbetrieb in einem kontrollierten Firmenbereich abgelegt. Benutzer-Handbuch, persönliche Dialoge und persönliche Projekte werden unter einer Benutzer-ID getrennt. Eine öffentliche Projektfreigabe veröffentlicht niemals automatisch persönliches Handbuchwissen.
+
+## 11. Compliance-Audit und Claude-Prüfvertrag
+
+Der Compliance-Meilenstein ergänzt eine deterministische lokale Vorprüfung in `client/src/lib/complianceAudit.ts`. Die Kontrollfamilien decken DSGVO/BDSG, EU AI Act, BSIG/NIS2, BSI IT-Grundschutz, BSI C5, ISO/IEC 27001, CRA sowie ergänzende OWASP-/OpenSSF-Prüfungen ab.
+
+Die Anwendung erzeugt einen internen Auditbericht und ein minimiertes `konstruktionsprogramm.claude-audit-payload.v1`. Das Claude-Paket enthält keine Kundendaten, CAD-Geometrie oder Geheimnisse. Fehlende Nachweise werden als `unknown` behandelt. Der Claude-Output ist ein Vorprüfbericht und benötigt eine menschliche IT-, Datenschutz- oder Sicherheitsfreigabe.
+
+Die UI `/compliance-audit` ermöglicht Einsicht und Export. Eine externe Übertragung bleibt durch die bestehende Vault-/Netzwerkpolicy blockiert, bis Ziel, Zweck, Umfang und Freigabe dokumentiert sind. Ein produktiver externer Modellaufruf wird nicht ohne explizit freigegebene Datenübertragung aktiviert.

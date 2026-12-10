@@ -18,3 +18,15 @@ Im zentralen Serverbetrieb wird der öffentliche Bereich auf einen freigegebenen
 Das Standard-Konstruktionshandbuch ist die gemeinsame, versionierte Basis. Firmenhandbuch und Firmenrichtlinien können diese Basis für den Firmenbereich ergänzen. Das User-Konstruktionshandbuch enthält persönliche Präferenzen und vom Benutzer bestätigte Regeln. Projektregeln gelten nur im jeweiligen Projekt.
 
 Die Priorität lautet Standard → Firma → User → Projekt. Konflikte werden angezeigt und blockieren die automatische Ausführung, bis der Benutzer entscheidet. Eine Spracheingabe wie „Ergänze mein Handbuch um diese Regel“ erzeugt einen Regelkandidaten mit Quelle, Begründung, Beispielen, Geltungsbereich und Konfidenz. Erst nach menschlicher Freigabe wird er aktiv. Das Standardhandbuch wird durch persönliche Dialoge nicht direkt überschrieben.
+
+## 24. Prüfbare Compliance- und IT-Audit-Architektur
+
+Die Anwendung muss durch eine Unternehmens-IT prüfbar sein. Datenschutz, Informationssicherheit, KI-Einsatz, Lieferkette, Cloudbetrieb und lokale Windows-Ausführung werden als versionierte Kontrollen mit eindeutiger Control-ID, Rechts- oder Standardquelle, Status, Evidenz, Schweregrad, Empfehlung, Prüfer und Zeitstempel geführt. Fehlende Nachweise erhalten den Status `unknown` und dürfen nicht als erfüllt gelten.
+
+Als Prüfquellen werden DSGVO, BDSG, EU AI Act, deutsches BSIG/NIS2, BSI IT-Grundschutz, BSI C5 für Cloudbetrieb, ISO/IEC 27001, Cyber Resilience Act, OWASP ASVS und OpenSSF Scorecard unterstützt. Die konkrete Anwendbarkeit wird je Unternehmen, Datenverarbeitung, Branche und Bereitstellungsmodell entschieden. Eine automatische Prüfung ist keine Zertifizierung und keine Rechtsberatung.
+
+Das Modul `client/src/lib/complianceAudit.ts` führt eine lokale deterministische Vorprüfung aus. Die Oberfläche `/compliance-audit` zeigt die Kontrollen und erzeugt einen Auditbericht sowie ein Claude-Prüfpaket. Das Format `konstruktionsprogramm.claude-audit-payload.v1` enthält nur Kontrollmetadaten und Nachweisstatus. Es darf keine Kundendaten, CAD-Geometrie, Projektdateien, Firmengeheimnisse oder Zugangsdaten enthalten.
+
+Claude darf das Prüfpaket automatisch auswerten und je Kontrolle Status, Schweregrad, Begründung, Evidenzlücken und Empfehlungen liefern. Der Prüfvertrag verlangt, dass Claude fehlende Nachweise als `unknown` markiert, keine Tatsachen erfindet, Rechtsanforderungen von technischen Kontrollen trennt und keine Zertifizierung ausgibt. Die finale Freigabe erfolgt durch IT, Datenschutz, Informationssicherheit und gegebenenfalls die Geschäftsleitung.
+
+Eine externe Übertragung des Claude-Prüfpakets ist standardmäßig blockiert. Sie benötigt eine sichtbare Ziel-, Zweck-, Umfang-, Aufbewahrungs- und Löschentscheidung im Knowledge-Vault. Jede Übertragung, Prüfung, Änderung des Kontrollkatalogs und Freigabe wird auditierbar protokolliert.
