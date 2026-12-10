@@ -1,8 +1,8 @@
-# Konstruktionsprogramm – Windows-Installer R1.3.6
+# Konstruktionsprogramm – Windows-Installer R1.4.0
 
-**Revision:** R1.3.6 · **Datum:** 2026-12-10 · **Paketstatus:** R1-Teststand mit direkt erzeugter WPF-Application und lokaler Browseroberfläche
+**Revision:** R1.4.0 · **Datum:** 2026-12-10 · **Paketstatus:** R1-Teststand mit typisiertem STA-WPF-Host und lokaler Browseroberfläche
 
-Diese Revision ersetzt die vorherige Paketfassung. Bitte beim Testen nur das Paket `Konstruktionsprogramm-Windows-R1.3.6.zip` verwenden.
+Diese Revision ersetzt die vorherige Paketfassung. Bitte beim Testen nur das Paket `Konstruktionsprogramm-Windows-R1.4.0.zip` verwenden.
 
 ## Bedienung
 
