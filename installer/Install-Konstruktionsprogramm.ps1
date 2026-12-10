@@ -41,10 +41,10 @@ $progress = New-Object System.Windows.Controls.ProgressBar
 $progress.Height = 22
 $progress.Minimum = 0
 $progress.Maximum = 100
-$hint = New-Object System.Windows.Controls.TextBlock
-$hint.Margin = New-Object System.Windows.Thickness(0, 10, 0, 0)
-$hint.Foreground = "#687985"
-$hint.SetValue([System.Windows.Controls.TextBlock]::TextProperty, "Bitte nichts schließen. Die nächsten Schritte werden automatisch ausgeführt.")
+$hintText = New-Object System.Windows.Controls.TextBlock
+$hintText.Margin = New-Object System.Windows.Thickness(0, 10, 0, 0)
+$hintText.Foreground = "#687985"
+$hintText.SetValue([System.Windows.Controls.TextBlock]::TextProperty, "Bitte nichts schließen. Die nächsten Schritte werden automatisch ausgeführt.")
 $closeButton = New-Object System.Windows.Controls.Button
 $closeButton.Content = "Schließen"
 $closeButton.Width = 110
@@ -55,7 +55,7 @@ $closeButton.Add_Click({ $window.Close() })
 [void]$panel.Children.Add($heading)
 [void]$panel.Children.Add($status)
 [void]$panel.Children.Add($progress)
-[void]$panel.Children.Add($hint)
+[void]$panel.Children.Add($hintText)
 [void]$panel.Children.Add($closeButton)
 $window.Content = $panel
 
@@ -63,11 +63,11 @@ function Set-TextBlock([System.Windows.Controls.TextBlock]$Control, [string]$Val
   $Control.SetValue([System.Windows.Controls.TextBlock]::TextProperty, [string]$Value)
 }
 
-function Update-Progress([int]$Percent, [string]$Message, [string]$Hint = "Bitte nichts schließen. Die nächsten Schritte werden automatisch ausgeführt.") {
+function Update-Progress([int]$Percent, [string]$Message, [string]$HintMessage = "Bitte nichts schließen. Die nächsten Schritte werden automatisch ausgeführt.") {
   Log $Message
   Set-TextBlock $status $Message
   $progress.Value = $Percent
-  Set-TextBlock $hint $Hint
+  Set-TextBlock $hintText $HintMessage
   $window.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::Render)
   Start-Sleep -Milliseconds 120
 }
@@ -77,7 +77,7 @@ function Finish-Error([string]$Message) {
   $progress.Foreground = "#B24D45"
   $status.Foreground = "#A23D36"
   Set-TextBlock $status "Installation nicht abgeschlossen: $Message"
-  Set-TextBlock $hint "Details stehen in: $log"
+  Set-TextBlock $hintText "Details stehen in: $log"
   $closeButton.IsEnabled = $true
   $window.DialogResult = $false
   exit 1
