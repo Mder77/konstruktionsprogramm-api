@@ -69,6 +69,7 @@ function Update-Progress([int]$Percent, [string]$Message, [string]$Hint = "Bitte
 }
 function Finish-Error([string]$Message) {
   Log "FEHLER: $Message"
+  Write-Error -Message "Konstruktionsprogramm-Installer: $Message" -ErrorAction Continue
   $progress.Foreground = "#B24D45"
   $status.Foreground = "#A23D36"
   $status.Text = "Installation nicht abgeschlossen: $Message"

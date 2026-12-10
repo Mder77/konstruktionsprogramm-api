@@ -1,8 +1,8 @@
-# Konstruktionsprogramm – Windows-Installer R1.2.3
+# Konstruktionsprogramm – Windows-Installer R1.2.4
 
-**Revision:** R1.2.3 · **Datum:** 2026-12-10 · **Paketstatus:** R1-Teststand mit synchronem CMD-Start, WPF-Ereignisschleife und direkter Fehlerausgabe
+**Revision:** R1.2.4 · **Datum:** 2026-12-10 · **Paketstatus:** R1-Teststand mit synchronem CMD-Start, WPF-Ereignisschleife und expliziter Fehlerausgabe
 
-Diese Revision ersetzt die vorherige Paketfassung. Bitte beim Testen nur das Paket `Konstruktionsprogramm-Windows-R1.2.3.zip` verwenden.
+Diese Revision ersetzt die vorherige Paketfassung. Bitte beim Testen nur das Paket `Konstruktionsprogramm-Windows-R1.2.4.zip` verwenden.
 
 ## Bedienung
 
