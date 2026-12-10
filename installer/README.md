@@ -2,9 +2,13 @@
 
 ## Bedienung
 
-Nur die Datei **Install-Konstruktionsprogramm.cmd** per Doppelklick starten. Der Anwender muss keine PowerShell- oder CMD-Befehle eingeben. Der Assistent prüft Ollama, aktualisiert es bei Bedarf, richtet `qwen3:14b` ein, kopiert die lokale Programmoberfläche, startet den integrierten lokalen PowerShell-Webstarter und öffnet anschließend die Anwendung.
+Nur die Datei **Install-Konstruktionsprogramm.cmd** per Doppelklick starten. Der Anwender muss keine PowerShell- oder CMD-Befehle eingeben. Der Assistent prüft Ollama, aktualisiert es bei Bedarf, richtet `qwen3:14b` ein, erkennt verfügbare Hardware und Autodesk-Anwendungen, legt die Standardstruktur an, kopiert Standard- und User-Handbuch, startet den integrierten lokalen PowerShell-HTTP-Server und öffnet anschließend die Anwendung.
 
 Das Paket benötigt für die Programmoberfläche keine separate Python-Installation und keinen manuellen Windows-Connector. PowerShell wird ausschließlich intern und verborgen vom Installer verwendet.
+
+## Automatisch vorbereitete Struktur
+
+Unter `C:\ProgramData\Konstruktionsprogramm` werden Bibliotheken, Kaufteile, Vorlagen, freigegebene Projekte und das Standardhandbuch vorbereitet. Unter `%LOCALAPPDATA%\Konstruktionsprogramm` werden Benutzerprojekte, das User-Handbuch, Wissen und Logs vorbereitet. Ein erster Projektarbeitsbereich mit `_automation`, `_visualization`, `_project` und Logs wird angelegt. Die Datei `workspace-detection.json` dokumentiert erkannte Hardware, Inventor-/3ds-Max-Pfade und Richtlinien. Pfadänderungen bleiben ausschließlich eine bestätigungspflichtige Einstellung.
 
 ## Funktionsumfang dieses Pakets
 
