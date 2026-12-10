@@ -154,8 +154,15 @@ try {
   $internalAi = Join-Path $PackageRoot "install-local-ai.ps1"
   if (-not (Test-Path $internalAi)) { Finish-Error "Die interne KI-Installationskomponente fehlt im Paket." }
   Update-Progress 25 "Prüfe Ollama und richte das erforderliche Modell qwen3:14b ein." "Je nach Internet- und Rechnerleistung kann dieser Schritt einige Minuten dauern."
-  & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File $internalAi -InstallModel -Model "qwen3:14b" *>> $log
-  if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { Finish-Error "Ollama oder das erforderliche Modell konnte nicht eingerichtet werden." }
+  $previousErrorAction = $ErrorActionPreference
+  try {
+    $ErrorActionPreference = "Continue"
+    & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File $internalAi -InstallModel -Model "qwen3:14b" *>> $log
+    $ollamaExitCode = $LASTEXITCODE
+  } finally {
+    $ErrorActionPreference = $previousErrorAction
+  }
+  if ($ollamaExitCode -and $ollamaExitCode -ne 0) { Finish-Error "Ollama oder das erforderliche Modell konnte nicht eingerichtet werden. Exitcode: $ollamaExitCode" }
   Update-Progress 55 "Ollama und das lokale KI-Modell sind geprüft. Hardware und Autodesk-Anwendungen werden erkannt."
   try { New-Workspace } catch { Log "WARNUNG: Workspace-Erstbereitstellung übersprungen: $($_.Exception.Message)" }
   Update-Progress 70 "Standardordner, Handbücher und der erste Projektarbeitsbereich werden vorbereitet."

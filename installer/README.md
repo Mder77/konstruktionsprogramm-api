@@ -1,8 +1,8 @@
-# Konstruktionsprogramm – Windows-Installer R1.2.8
+# Konstruktionsprogramm – Windows-Installer R1.2.9
 
-**Revision:** R1.2.8 · **Datum:** 2026-12-10 · **Paketstatus:** R1-Diagnosestand mit Ollama-Erkennung ohne unnötigen Aktualisierungslauf
+**Revision:** R1.2.9 · **Datum:** 2026-12-10 · **Paketstatus:** R1-Diagnosestand mit getrennter Ollama-Modellfortschritts- und Fehlerbehandlung
 
-Diese Revision ersetzt die vorherige Paketfassung. Bitte beim Testen nur das Paket `Konstruktionsprogramm-Windows-R1.2.8.zip` verwenden.
+Diese Revision ersetzt die vorherige Paketfassung. Bitte beim Testen nur das Paket `Konstruktionsprogramm-Windows-R1.2.9.zip` verwenden.
 
 ## Bedienung
 
