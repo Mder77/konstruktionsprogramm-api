@@ -32,8 +32,6 @@ jobs:
 
       - name: Node.js und pnpm einrichten
         uses: pnpm/action-setup@v4
-        with:
-          version: 10.4.1
       - name: Node.js einrichten
         uses: actions/setup-node@v4
         with:
