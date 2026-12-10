@@ -14,5 +14,6 @@ Jede Änderung an Quellcode, Installer, Buildquelle, produktwirksamer Dokumentat
 | R1.4.3 | 2026-12-10 | Automatisierter Windows-Buildworkflow | Privater beziehungsweise freigegebener GitHub-Actions-Workflow für den Windows-Build ergänzt. Der Workflow erzeugt MSI, Setup-EXE, Manifest und SHA-256 als Buildartefakte; eine menschliche Smoke-Prüfung und Signierung bleiben erforderlich. |
 | R1.4.4 | 2026-12-10 | Installer-Buildkorrektur | WiX-Burn-Erweiterung für den Bootstrapper-Build explizit eingebunden, damit die Setup-EXE auf dem Windows-Runner erzeugt werden kann. |
 | R1.4.5 | 2026-12-10 | WiX-MSI-Buildkorrektur | WiX-v4-ComponentGroup in die zulässige Fragmentstruktur verschoben, nachdem der Windows-Runner die vorherige DirectoryRef-Struktur abgewiesen hatte. |
+| R1.4.6 | 2026-12-10 | WiX-Files-Buildkorrektur | WiX-v4-Files direkt als Paketinhalt mit Installationsverzeichnis definiert, nachdem ComponentGroup/Files vom Windows-Runner abgewiesen wurde. |
 
-Die nächste Änderung erhält mindestens R1.4.6. Eine fertige Windows-Setup-Datei erhält zusätzlich eine eigene Artefaktbezeichnung und eine Prüfsumme.
+Die nächste Änderung erhält mindestens R1.4.7. Eine fertige Windows-Setup-Datei erhält zusätzlich eine eigene Artefaktbezeichnung und eine Prüfsumme.

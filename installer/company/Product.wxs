@@ -12,13 +12,6 @@
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="Konstruktionsprogramm" />
     </StandardDirectory>
-    <Feature Id="MainFeature" Title="Konstruktionsprogramm" Level="1">
-      <ComponentGroupRef Id="DesktopFiles" />
-    </Feature>
+    <Files Include="$(var.PublishDir)\**" Directory="INSTALLFOLDER" />
   </Package>
-  <Fragment>
-    <ComponentGroup Id="DesktopFiles" Directory="INSTALLFOLDER">
-      <Files Include="$(var.PublishDir)\**" />
-    </ComponentGroup>
-  </Fragment>
 </Wix>
