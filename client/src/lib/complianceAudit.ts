@@ -88,3 +88,14 @@ export function defaultPrototypeEvidence(): ComplianceEvidence {
 export function createClaudeAuditPayload(audit: ComplianceAudit) {
   return { format: "konstruktionsprogramm.claude-audit-payload.v1", purpose: "independent_compliance_precheck", instructions: ["Prüfe nur die gelieferten Kontrollen und Nachweise.", "Erfinde keine Tatsachen und markiere fehlende Belege als unknown.", "Trenne Rechtsanforderung, technische Kontrolle, Empfehlung und offene Frage.", "Gib keine Zertifizierung oder Rechtsberatung aus.", "Verwende keine Projektgeometrie, Kundendaten oder vertraulichen Dateien."], audit, requestedOutput: { findings: [{ controlId: "string", status: "pass|fail|partial|unknown", severity: "low|medium|high|critical", rationale: "string", evidenceGaps: ["string"], recommendedAction: "string" }], overall: "pass|fail|partial|unknown", humanReviewRequired: true } };
 }
+
+export function createFinalComplianceReport(audit: ComplianceAudit, organization: { organizationName: string; auditOwner: string; reviewDue: string; scope: string }, claudeReview?: unknown) {
+  return {
+    format: "konstruktionsprogramm.compliance-final-report.v1",
+    generatedAt: new Date().toISOString(),
+    organization,
+    localAudit: audit,
+    claudePrecheck: claudeReview ?? null,
+    finalization: { status: claudeReview ? "ready_for_human_review" : "awaiting_claude_precheck", certification: false, legalAdvice: false, humanApprovalRequired: true },
+  };
+}

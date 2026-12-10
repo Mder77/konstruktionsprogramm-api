@@ -42,6 +42,12 @@ Der Claude-Export darf nur nach Freigabe des Knowledge-Vault und der Netzwerkpol
 
 Der Compliance-Katalog wird versioniert. Eine Änderung an Rechtsquellen, BSI-Regelwerk, Cloudanbieter, KI-Modell, Datenfluss oder Rollenmodell erzeugt eine neue Auditversion. Jede Freigabe enthält die verwendete Quellenversion und einen nachvollziehbaren Prüfzeitpunkt. Das Programm zeigt an, dass ein automatischer Claude-Bericht nur eine Vorprüfung ist.
 
+## Unternehmensbezogene Nachweise und Berichtserstellung
+
+Unter `/einstellungen/compliance` trägt die zuständige Unternehmensfunktion Organisation, Prüfverantwortung, Prüfzeitpunkt, Prüfumfang und die Nachweisstatus ein. Diese Angaben werden im Prototyp lokal im Arbeitsbereich gespeichert und nicht in das Claude-Prüfpayload übernommen. Der Auditbericht liest die gespeicherten Nachweise automatisch ein und kann jederzeit neu erstellt werden.
+
+Für die externe Vorprüfung wird ein datensparsames Claude-Payload ohne Unternehmensname, Kundendaten, Projektdateien oder CAD-Geometrie erzeugt. Nach der Claude-Prüfung kann die Antwort lokal eingefügt werden; das Programm erstellt daraus einen gekennzeichneten finalen Bericht mit lokalem Audit, Claude-Vorprüfung und dem Status `ready_for_human_review`. Dieser Status ist keine Zertifizierung. Die externe Übertragung und die abschließende Unternehmensfreigabe bleiben menschliche Entscheidungen.
+
 ## References
 
 [1]: https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng "Regulation (EU) 2016/679 General Data Protection Regulation"

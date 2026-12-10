@@ -30,3 +30,7 @@ Das Modul `client/src/lib/complianceAudit.ts` führt eine lokale deterministisch
 Claude darf das Prüfpaket automatisch auswerten und je Kontrolle Status, Schweregrad, Begründung, Evidenzlücken und Empfehlungen liefern. Der Prüfvertrag verlangt, dass Claude fehlende Nachweise als `unknown` markiert, keine Tatsachen erfindet, Rechtsanforderungen von technischen Kontrollen trennt und keine Zertifizierung ausgibt. Die finale Freigabe erfolgt durch IT, Datenschutz, Informationssicherheit und gegebenenfalls die Geschäftsleitung.
 
 Eine externe Übertragung des Claude-Prüfpakets ist standardmäßig blockiert. Sie benötigt eine sichtbare Ziel-, Zweck-, Umfang-, Aufbewahrungs- und Löschentscheidung im Knowledge-Vault. Jede Übertragung, Prüfung, Änderung des Kontrollkatalogs und Freigabe wird auditierbar protokolliert.
+
+Unter `/einstellungen/compliance` müssen unternehmensbezogene Nachweise und der Prüfauftrag gepflegt werden können. Organisation, verantwortliche Funktion, Prüfumfang, Fälligkeit und Evidenzstatus werden lokal beziehungsweise im ausdrücklich gewählten Firmenserverbereich gespeichert und automatisch beim nächsten Audit verwendet. Der Bericht muss ohne erneute manuelle Übertragung der Nachweise erzeugbar sein.
+
+Nach einer freigegebenen Claude-Vorprüfung muss die Antwort lokal übernommen und mit dem deterministischen Audit zu einem gekennzeichneten finalen Bericht zusammengeführt werden können. Der Status lautet bis zur menschlichen Prüfung `ready_for_human_review`; das Programm darf daraus weder eine Zertifizierung noch eine Rechtsberatung ableiten.
