@@ -1,8 +1,8 @@
-# Konstruktionsprogramm – Windows-Installer R1.2.7
+# Konstruktionsprogramm – Windows-Installer R1.2.8
 
-**Revision:** R1.2.7 · **Datum:** 2026-12-10 · **Paketstatus:** R1-Diagnosestand mit behobenem WPF-Hinweisfeld-Konflikt
+**Revision:** R1.2.8 · **Datum:** 2026-12-10 · **Paketstatus:** R1-Diagnosestand mit Ollama-Erkennung ohne unnötigen Aktualisierungslauf
 
-Diese Revision ersetzt die vorherige Paketfassung. Bitte beim Testen nur das Paket `Konstruktionsprogramm-Windows-R1.2.7.zip` verwenden.
+Diese Revision ersetzt die vorherige Paketfassung. Bitte beim Testen nur das Paket `Konstruktionsprogramm-Windows-R1.2.8.zip` verwenden.
 
 ## Bedienung
 
