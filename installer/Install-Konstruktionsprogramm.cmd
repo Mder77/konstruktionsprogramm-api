@@ -3,11 +3,18 @@ setlocal EnableExtensions
 cd /d "%~dp0"
 title Konstruktionsprogramm – Installation
 echo Konstruktionsprogramm wird gestartet. Bitte warten...
-powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Normal -File "%~dp0runtime\Install-Konstruktionsprogramm.ps1" -PackageRoot "%~dp0runtime" -InstallRoot "%LOCALAPPDATA%\Konstruktionsprogramm"
+set "INSTALL_ERROR_LOG=%TEMP%\Konstruktionsprogramm-install-error.log"
+del /q "%INSTALL_ERROR_LOG%" >nul 2>&1
+powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Normal -File "%~dp0runtime\Install-Konstruktionsprogramm.ps1" -PackageRoot "%~dp0runtime" -InstallRoot "%LOCALAPPDATA%\Konstruktionsprogramm" 1>"%INSTALL_ERROR_LOG%" 2>&1
 if errorlevel 1 (
   echo.
   echo Die Installation wurde mit einem Fehler beendet. Dieses Fenster bleibt zur Kontrolle geoeffnet.
-  echo Bitte den angezeigten Fehlertext oder einen Screenshot weitergeben.
+  echo Der genaue Fehlertext folgt:
+  echo ------------------------------------------------------------
+  if exist "%INSTALL_ERROR_LOG%" (type "%INSTALL_ERROR_LOG%") else (echo Kein Fehlertext wurde von PowerShell ausgegeben.)
+  echo ------------------------------------------------------------
+  echo Fehlerprotokoll: %INSTALL_ERROR_LOG%
+  echo Bitte diesen gesamten Abschnitt weitergeben.
   pause
 )
 exit /b 0

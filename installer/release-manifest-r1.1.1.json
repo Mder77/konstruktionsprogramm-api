@@ -1,8 +1,8 @@
 {
   "product": "Konstruktionsprogramm",
-  "release": "R1.2.2",
+  "release": "R1.2.3",
   "revisionDate": "2026-12-10",
-  "package": "Konstruktionsprogramm-Windows-R1.2.2.zip",
+  "package": "Konstruktionsprogramm-Windows-R1.2.3.zip",
   "revisionOf": "Konstruktionsprogramm-Windows-R1-Testpaket.zip",
   "changes": [
     "Install-Root und PackageRoot erhalten sichere Standardwerte",
@@ -24,7 +24,8 @@
     "PowerShell bleibt bis zur erfolgreichen WPF-Initialisierung sichtbar und wird erst danach automatisch ausgeblendet",
     "Asynchronen CMD-Start entfernt; bei Fehler bleibt die CMD mit Pause und Fehlerhinweis geöffnet",
     "WPF-ShowDialog-Aufruf korrigiert: Fenster wird vor dem erneuten modalen Anzeigen ausgeblendet",
-    "Dialog zuerst modal geöffnet und Installationsroutine über ContentRendered/Dispatcher gestartet"
+    "Dialog zuerst modal geöffnet und Installationsroutine über ContentRendered/Dispatcher gestartet",
+    "CMD gibt PowerShell-Fehlerausgabe und temporären Fehlerprotokollpfad direkt aus"
   ],
   "operatorAction": "ZIP entpacken und Install-Konstruktionsprogramm.cmd doppelt anklicken",
   "manualCommandsRequired": false,
