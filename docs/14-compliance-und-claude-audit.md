@@ -48,6 +48,8 @@ Unter `/einstellungen/compliance` trägt die zuständige Unternehmensfunktion Or
 
 Für die externe Vorprüfung wird ein datensparsames Claude-Payload ohne Unternehmensname, Kundendaten, Projektdateien oder CAD-Geometrie erzeugt. Nach der Claude-Prüfung kann die Antwort lokal eingefügt werden; das Programm erstellt daraus einen gekennzeichneten finalen Bericht mit lokalem Audit, Claude-Vorprüfung und dem Status `ready_for_human_review`. Dieser Status ist keine Zertifizierung. Die externe Übertragung und die abschließende Unternehmensfreigabe bleiben menschliche Entscheidungen.
 
+Für die Unternehmens-IT stellt die Oberfläche zusätzlich einen automatisierten Prüflauf für die Prüfinstallation bereit. Er erzeugt den Bericht `konstruktionsprogramm.it-installation-audit.v1` mit reproduzierbaren Checks für Oberfläche, lokalen Speicher, Transferbegrenzung, Payload-Minimierung und Audit-Erzeugung. Authentifizierung, MFA, Windows-Agent, Netzwerkisolation, Verschlüsselung, Backup/Wiederherstellung und Rechtsanwendbarkeit werden ausdrücklich als manuelle Gates ausgewiesen.
+
 ## References
 
 [1]: https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng "Regulation (EU) 2016/679 General Data Protection Regulation"

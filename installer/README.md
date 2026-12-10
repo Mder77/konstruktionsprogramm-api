@@ -1,8 +1,8 @@
-# Konstruktionsprogramm – Windows-Installer R1.1.3
+# Konstruktionsprogramm – Windows-Installer R1.1.4
 
-**Revision:** R1.1.3 · **Datum:** 2026-12-10 · **Paketstatus:** revidierter R1-Teststand mit Unternehmens-Compliance-Einstellungen
+**Revision:** R1.1.4 · **Datum:** 2026-12-10 · **Paketstatus:** revidierter R1-Teststand mit automatisiertem IT-Prüflauf
 
-Diese Revision ersetzt die vorherige Paketfassung. Bitte beim Testen nur das Paket `Konstruktionsprogramm-Windows-R1.1.3.zip` verwenden.
+Diese Revision ersetzt die vorherige Paketfassung. Bitte beim Testen nur das Paket `Konstruktionsprogramm-Windows-R1.1.4.zip` verwenden.
 
 ## Bedienung
 

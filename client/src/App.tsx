@@ -29,6 +29,7 @@ import ConstructionWorkbench from "@/pages/ConstructionWorkbench";
 import ProcessingJournal from "@/pages/ProcessingJournal";
 import ComplianceAudit from "@/pages/ComplianceAudit";
 import ComplianceSettings from "@/pages/ComplianceSettings";
+import ITInstallationAudit from "@/pages/ITInstallationAudit";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -42,6 +43,7 @@ function Router() {
       <Route path="/verarbeitungsjournal" component={ProcessingJournal} />
       <Route path="/compliance-audit" component={ComplianceAudit} />
       <Route path="/einstellungen/compliance" component={ComplianceSettings} />
+      <Route path="/compliance-it-prueflauf" component={ITInstallationAudit} />
       <Route path="/skeleton-planer" component={SkeletonPlanner} />
       <Route path="/inventor-review" component={InventorDependencyReview} />
       <Route path="/visualisierung" component={VisualizationStudio} />

@@ -1,8 +1,8 @@
 {
   "product": "Konstruktionsprogramm",
-  "release": "R1.1.3",
+  "release": "R1.1.4",
   "revisionDate": "2026-12-10",
-  "package": "Konstruktionsprogramm-Windows-R1.1.3.zip",
+  "package": "Konstruktionsprogramm-Windows-R1.1.4.zip",
   "revisionOf": "Konstruktionsprogramm-Windows-R1-Testpaket.zip",
   "changes": [
     "Install-Root und PackageRoot erhalten sichere Standardwerte",
@@ -15,7 +15,8 @@
     "Compliance-Auditseite, versionierter Kontrollkatalog und Claude-Vorprüfvertrag ergänzt",
     "Pflichtenheft, Projektrichtlinien und Compliance-Bericht als Auditunterlagen in das Paket aufgenommen",
     "Unternehmensbezogene Compliance-Nachweise über Einstellungen lokal speichern und automatisch auditieren",
-    "Claude-Antwort lokal zum finalen Bericht mit ready_for_human_review zusammenführen"
+    "Claude-Antwort lokal zum finalen Bericht mit ready_for_human_review zusammenführen",
+    "Automatisierten IT-Prüflauf für Prüfinstallationen mit manuellen IT-Gates ergänzt"
   ],
   "operatorAction": "ZIP entpacken und Install-Konstruktionsprogramm.cmd doppelt anklicken",
   "manualCommandsRequired": false,
