@@ -58,9 +58,6 @@ $closeButton.Add_Click({ $window.Close() })
 [void]$panel.Children.Add($hint)
 [void]$panel.Children.Add($closeButton)
 $window.Content = $panel
-$window.Show()
-$consoleHandle = [InstallerConsole]::GetConsoleWindow()
-if ($consoleHandle -ne [IntPtr]::Zero) { [InstallerConsole]::ShowWindow($consoleHandle, 0) | Out-Null }
 
 function Update-Progress([int]$Percent, [string]$Message, [string]$Hint = "Bitte nichts schließen. Die nächsten Schritte werden automatisch ausgeführt.") {
   Log $Message
@@ -77,8 +74,7 @@ function Finish-Error([string]$Message) {
   $status.Text = "Installation nicht abgeschlossen: $Message"
   $hint.Text = "Details stehen in: $log"
   $closeButton.IsEnabled = $true
-  $window.Hide()
-  $window.ShowDialog() | Out-Null
+  $window.DialogResult = $false
   exit 1
 }
 function Detect-Applications {
@@ -145,6 +141,7 @@ shell.Run "http://127.0.0.1:8787/", 1, False
   return [ordered]@{ launcher = $launcher; shortcut = $shortcutPath }
 }
 
+$installation = {
 try {
   Update-Progress 5 "Installation gestartet. Installationsordner wird geprüft."
   if (-not (Test-Path -LiteralPath $PackageRoot -PathType Container)) { Finish-Error "Der interne Runtime-Ordner wurde nicht gefunden." }
@@ -171,6 +168,12 @@ try {
   $desktopInfo = New-DesktopShortcut $serverPath (Join-Path $InstallRoot "local-app")
   Update-Progress 100 "Installation abgeschlossen. Das Programm wurde im Browser geöffnet." "Desktop-Verknüpfung: Konstruktionsprogramm`nInstallationspfad: $InstallRoot`nVerknüpfung: $($desktopInfo.shortcut)"
   $closeButton.IsEnabled = $true
-  $window.Hide()
-  $window.ShowDialog() | Out-Null
 } catch { Finish-Error $_.Exception.Message }
+}.GetNewClosure()
+
+$window.Add_ContentRendered({
+  $consoleHandle = [InstallerConsole]::GetConsoleWindow()
+  if ($consoleHandle -ne [IntPtr]::Zero) { [InstallerConsole]::ShowWindow($consoleHandle, 0) | Out-Null }
+  $window.Dispatcher.BeginInvoke([action]{ & $installation }) | Out-Null
+})
+$window.ShowDialog() | Out-Null
