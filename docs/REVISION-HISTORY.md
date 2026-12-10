@@ -23,5 +23,6 @@ Jede Änderung an Quellcode, Installer, Buildquelle, produktwirksamer Dokumentat
 | R1.4.12 | 2026-12-10 | WiX-Burn-Buildkorrektur | Die Bal-Erweiterung wird passend zur vom Windows-Runner aufgelösten WiX-Version 7.0.1 explizit gepinnt. |
 | R1.4.13 | 2026-12-10 | WiX-Burn-Buildkorrektur | Den in WiX 7 umbenannten Erweiterungsnamen `WixToolset.BootstrapperApplications.wixext` im Runner und im Bundle-Build verwendet. |
 | R1.4.14 | 2026-12-10 | WiX-Burn-Buildkorrektur | WiX-CLI, Bal-Erweiterung und Bundle-Aufruf konsistent auf WiX 4.0.6 festgelegt; die WiX-7-Umbenennung wird damit nicht mehr im WiX-v4-Buildpfad verwendet. |
+| R1.4.15 | 2026-12-10 | WiX-Bundle-Buildkorrektur | Das in WiX v4 nicht unterstützte `DisplayInternalUI`-Attribut aus `MsiPackage` entfernt. |
 
-Die nächste Änderung erhält mindestens R1.4.15. Eine fertige Windows-Setup-Datei erhält zusätzlich eine eigene Artefaktbezeichnung und eine Prüfsumme.
+Die nächste Änderung erhält mindestens R1.4.16. Eine fertige Windows-Setup-Datei erhält zusätzlich eine eigene Artefaktbezeichnung und eine Prüfsumme.

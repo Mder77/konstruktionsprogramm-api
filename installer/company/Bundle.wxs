@@ -9,7 +9,7 @@
       <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense" LicenseUrl="" />
     </BootstrapperApplication>
     <Chain>
-      <MsiPackage SourceFile="$(var.ProductMsi)" Vital="yes" DisplayInternalUI="no" />
+      <MsiPackage SourceFile="$(var.ProductMsi)" Vital="yes" />
     </Chain>
   </Bundle>
 </Wix>
