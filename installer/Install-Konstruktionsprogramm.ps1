@@ -192,6 +192,7 @@ try {
 $installerWindow.Add_ContentRendered({
   $installerWindow.Dispatcher.BeginInvoke([action]{ & $installation }) | Out-Null
 })
-$wpfApplication = New-Object System.Windows.Application
+$wpfApplication = [System.Windows.Application]::new()
+if ($null -eq $wpfApplication) { throw "Die WPF-Anwendung konnte nicht initialisiert werden." }
 $wpfApplication.ShutdownMode = [System.Windows.ShutdownMode]::OnMainWindowClose
 $wpfApplication.Run($installerWindow) | Out-Null
