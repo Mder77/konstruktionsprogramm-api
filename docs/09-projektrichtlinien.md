@@ -141,3 +141,7 @@ Die Route `/compliance-audit` erzeugt einen lokalen Auditbericht und ein Claude-
 Unternehmensbezogene Nachweise werden ausschließlich unter **Einstellungen → Unternehmens-Compliance** gepflegt. Sie werden lokal beziehungsweise im ausdrücklich gewählten Firmenserverbereich gespeichert, beim Audit automatisch eingelesen und nicht in das Claude-Payload übernommen. Nach einer freigegebenen Claude-Prüfung kann die Antwort lokal eingefügt und als `ready_for_human_review` gekennzeichneter Gesamtbericht gespeichert werden.
 
 Nach einer Prüfinstallation ist der automatisierte IT-Prüflauf verbindlich auszuführen. Er prüft erreichbare Oberfläche, lokalen Speicher, Transferpolicy, Payload-Datenminimierung und Berichtserzeugung. Nicht automatisch beweisbare Punkte werden als manuelle IT-Gates ausgewiesen; ein `pass` des automatischen Teils ist keine Produktions- oder Rechtsfreigabe.
+
+## 14. Fortlaufende Revisionen
+
+Jede Änderung an Quellcode, Installer, Buildquelle, Dokumentation mit Produktwirkung oder ausgeliefertem Paket erhält eine neue, eindeutig höhere Revision. Bereits verwendete Revisionsnummern dürfen nicht wiederverwendet werden. Eine Revision wird vor dem Ausgeben des Artefakts in Release-Manifest, Dateinamen, Prüfsumme und Projektakte aktualisiert. Buildquellen, Testpakete und fertige Windows-Installer erhalten jeweils eigene, nachvollziehbare Artefaktnamen. Ein Paket darf nicht als fertiger Installer bezeichnet werden, wenn keine entsprechende `.exe` oder `.msi` enthalten ist.
