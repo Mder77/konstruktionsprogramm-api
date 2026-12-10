@@ -179,7 +179,7 @@ try {
   Start-Process "http://127.0.0.1:8787/"
   $desktopInfo = New-DesktopShortcut $serverPath (Join-Path $InstallRoot "local-app")
   Update-Progress 100 "Installation abgeschlossen. Das Programm wurde im Browser geöffnet." "Desktop-Verknüpfung: Konstruktionsprogramm`nInstallationspfad: $InstallRoot`nVerknüpfung: $($desktopInfo.shortcut)"
-  $closeButton.Content = "Fertig – Fenster schließen"
+  $closeButton.Content = "Fertig - Fenster schliessen"
   $closeButton.IsEnabled = $true
   $completionTimer = New-Object System.Windows.Threading.DispatcherTimer
   $completionTimer.Interval = [TimeSpan]::FromSeconds(8)
