@@ -18,7 +18,7 @@ public static class LocalAgentContract
 {
     private static readonly HashSet<string> AllowedOperations = new(StringComparer.OrdinalIgnoreCase)
     {
-        "inventor_manifest", "autocad_manifest", "three_ds_max_manifest", "ocr_manifest", "audio_manifest"
+        "inventor_manifest", "autocad_manifest", "three_ds_max_manifest", "ocr_manifest", "audio_manifest", "reference_rebuild_manifest"
     };
 
     public static void Validate(ApprovedManifest manifest)
