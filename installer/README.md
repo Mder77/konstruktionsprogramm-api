@@ -1,8 +1,8 @@
-# Konstruktionsprogramm – Windows-Installer R1.2.0
+# Konstruktionsprogramm – Windows-Installer R1.2.1
 
-**Revision:** R1.2.0 · **Datum:** 2026-12-10 · **Paketstatus:** R1-Teststand mit synchronem CMD-Start und STA-WPF-Fortschrittsdialog
+**Revision:** R1.2.1 · **Datum:** 2026-12-10 · **Paketstatus:** R1-Teststand mit synchronem CMD-Start und korrigiertem STA-WPF-Fortschrittsdialog
 
-Diese Revision ersetzt die vorherige Paketfassung. Bitte beim Testen nur das Paket `Konstruktionsprogramm-Windows-R1.2.0.zip` verwenden.
+Diese Revision ersetzt die vorherige Paketfassung. Bitte beim Testen nur das Paket `Konstruktionsprogramm-Windows-R1.2.1.zip` verwenden.
 
 ## Bedienung
 

@@ -77,6 +77,7 @@ function Finish-Error([string]$Message) {
   $status.Text = "Installation nicht abgeschlossen: $Message"
   $hint.Text = "Details stehen in: $log"
   $closeButton.IsEnabled = $true
+  $window.Hide()
   $window.ShowDialog() | Out-Null
   exit 1
 }
@@ -170,5 +171,6 @@ try {
   $desktopInfo = New-DesktopShortcut $serverPath (Join-Path $InstallRoot "local-app")
   Update-Progress 100 "Installation abgeschlossen. Das Programm wurde im Browser geöffnet." "Desktop-Verknüpfung: Konstruktionsprogramm`nInstallationspfad: $InstallRoot`nVerknüpfung: $($desktopInfo.shortcut)"
   $closeButton.IsEnabled = $true
+  $window.Hide()
   $window.ShowDialog() | Out-Null
 } catch { Finish-Error $_.Exception.Message }
