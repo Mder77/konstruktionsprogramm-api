@@ -1,14 +1,14 @@
-# Konstruktionsprogramm – Windows-Installer R1.1.9
+# Konstruktionsprogramm – Windows-Installer R1.2.0
 
-**Revision:** R1.1.9 · **Datum:** 2026-12-10 · **Paketstatus:** R1-Teststand mit sichtbarem Start und STA-WPF-Fortschrittsdialog
+**Revision:** R1.2.0 · **Datum:** 2026-12-10 · **Paketstatus:** R1-Teststand mit synchronem CMD-Start und STA-WPF-Fortschrittsdialog
 
-Diese Revision ersetzt die vorherige Paketfassung. Bitte beim Testen nur das Paket `Konstruktionsprogramm-Windows-R1.1.9.zip` verwenden.
+Diese Revision ersetzt die vorherige Paketfassung. Bitte beim Testen nur das Paket `Konstruktionsprogramm-Windows-R1.2.0.zip` verwenden.
 
 ## Bedienung
 
 Nach dem Entpacken liegen im obersten Ordner nur die beiden sichtbaren Startdateien **Install-Konstruktionsprogramm.cmd** und **README.md**. Ausschließlich die CMD-Datei per Doppelklick starten. Die internen PowerShell-, KI- und Programmdateien werden automatisch aus dem Runtime-Unterordner verwendet; sie müssen nicht manuell geöffnet werden. Der Anwender muss keine PowerShell- oder CMD-Befehle eingeben. Der Assistent prüft Ollama, aktualisiert es bei Bedarf, richtet `qwen3:14b` ein, erkennt verfügbare Hardware und Autodesk-Anwendungen, legt die Standardstruktur an, kopiert Standard- und User-Handbuch, startet den integrierten lokalen PowerShell-HTTP-Server und öffnet anschließend die Anwendung.
 
-Während der Installation zeigt ein sichtbarer Fortschrittsdialog den aktuellen Schritt, den Prozentstand, mögliche Fehler und den nächsten Bedienhinweis. Der Startprozess bleibt so lange sichtbar, bis der WPF-Dialog erfolgreich geöffnet wurde; erst danach wird seine Konsole automatisch ausgeblendet. Wenn Windows den Dialog nicht öffnen kann, bleibt die sichtbare PowerShell-Fehlermeldung stehen. Nach Abschluss werden Installationspfad und Programmname angezeigt; zusätzlich wird auf dem Desktop die Verknüpfung **Konstruktionsprogramm** angelegt.
+Während der Installation zeigt ein sichtbarer Fortschrittsdialog den aktuellen Schritt, den Prozentstand, mögliche Fehler und den nächsten Bedienhinweis. Die CMD wartet synchron auf den Installer, statt einen versteckten Nebenprozess zu starten. Nach erfolgreichem Öffnen des WPF-Dialogs wird die Konsole automatisch ausgeblendet. Bei einem Fehler bleibt die CMD geöffnet und wartet auf eine Eingabe, sodass der Fehlertext nicht verschwinden kann. Nach Abschluss werden Installationspfad und Programmname angezeigt; zusätzlich wird auf dem Desktop die Verknüpfung **Konstruktionsprogramm** angelegt.
 
 Das Paket benötigt für die Programmoberfläche keine separate Python-Installation und keinen manuellen Windows-Connector. PowerShell wird ausschließlich intern und verborgen vom Installer verwendet.
 
