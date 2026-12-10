@@ -18,5 +18,6 @@ Jede Änderung an Quellcode, Installer, Buildquelle, produktwirksamer Dokumentat
 | R1.4.7 | 2026-12-10 | WiX-Feature-Buildkorrektur | WiX-v4-Files innerhalb des Features definiert; diese Position ist laut WiX-Schema für die automatische Dateiernte zulässig. |
 | R1.4.8 | 2026-12-10 | WiX-Komponenten-Buildkorrektur | Die instabile WiX-Files-Kurzsyntax entfernt. Der Windows-Build erzeugt aus den veröffentlichten Dateien ein vollständiges WiX-v4-Fragment mit expliziten Komponenten und bindet dieses über eine ComponentGroup ein. |
 | R1.4.9 | 2026-12-10 | WiX-GUID-Buildkorrektur | Für jede Datei werden stabile, aus dem relativen Installationspfad abgeleitete Component-GUIDs erzeugt, damit gleichnamige lokalisierte Ressourcen-DLLs keine doppelten GUIDs mehr erhalten. |
+| R1.4.10 | 2026-12-10 | WiX-Burn-Buildkorrektur | Die WiX-Bal-Erweiterung wird im GitHub-Windows-Runner vor dem Bootstrapper-Build explizit installiert. |
 
-Die nächste Änderung erhält mindestens R1.4.10. Eine fertige Windows-Setup-Datei erhält zusätzlich eine eigene Artefaktbezeichnung und eine Prüfsumme.
+Die nächste Änderung erhält mindestens R1.4.11. Eine fertige Windows-Setup-Datei erhält zusätzlich eine eigene Artefaktbezeichnung und eine Prüfsumme.
