@@ -1,0 +1,46 @@
+{
+  "format": "konstruktionsprogramm.inventor-construction.v1",
+  "scenarioId": "industriecontainer-kraftwerk-demo",
+  "projectId": "demo-industriecontainer-kraftwerk",
+  "humanReviewRequired": true,
+  "constructionMode": "skeleton_first",
+  "units": "mm",
+  "originPolicy": "shared_project_origin_xyz_ucs",
+  "description": "20-Fuß-Bürocontainer mit Serverraum und Bitcoin-Schürfservern, Wärmekraftwerk-Container, isolierter Abgasleitung, Industriekamin und Trafostation.",
+  "skeletons": [
+    { "id": "SK-000", "name": "Hauptanlage", "origin": [0, 0, 0], "ucs": "UCS_Hauptanlage", "role": "top_level_layout" },
+    { "id": "SK-100", "name": "Bürocontainer", "origin": [0, 0, 0], "ucs": "UCS_BueroContainer", "role": "constructed_environment" },
+    { "id": "SK-110", "name": "Serverraum", "origin": [2200, 0, 0], "ucs": "UCS_Serverraum", "role": "constructed_subassembly" },
+    { "id": "SK-120", "name": "Servereinheit", "origin": [2500, 900, 700], "ucs": "UCS_Servereinheit", "role": "repeatable_module", "instances": 24 },
+    { "id": "SK-200", "name": "Wärmekraftwerk", "origin": [9000, 0, 0], "ucs": "UCS_Kraftwerk", "role": "constructed_subassembly" },
+    { "id": "SK-300", "name": "Abgasleitung und Isolierung", "origin": [9000, 0, 2800], "ucs": "UCS_Abgasleitung", "role": "routing" },
+    { "id": "SK-400", "name": "Industriekamin", "origin": [12500, 0, 0], "ucs": "UCS_Industriekamin", "role": "constructed_subassembly" },
+    { "id": "SK-500", "name": "Trafostation", "origin": [14500, 2600, 0], "ucs": "UCS_Trafostation", "role": "purchased_and_installed" }
+  ],
+  "components": [
+    { "name": "Containerrahmen", "mode": "in_house", "material": "S235JR", "drawingRequired": true },
+    { "name": "Serverrack", "mode": "in_house", "material": "S235JR_lackiert", "drawingRequired": true, "quantity": 6 },
+    { "name": "Bitcoin-Schürfserver", "mode": "purchased", "specificationRequired": true, "quantity": 24 },
+    { "name": "Wärmekraftwerk", "mode": "purchased", "specificationRequired": true },
+    { "name": "Abgasleitung", "mode": "in_house", "material": "1.4571", "drawingRequired": true },
+    { "name": "Rohrisolierung", "mode": "purchased", "specificationRequired": true },
+    { "name": "Industriekamin", "mode": "in_house", "material": "S235JR", "drawingRequired": true },
+    { "name": "Trafostation", "mode": "purchased", "specificationRequired": true }
+  ],
+  "inventorOutputs": {
+    "assembly": "CAD/Inventor/industriecontainer-kraftwerk-demo.iam",
+    "skeleton": "CAD/Inventor/industriecontainer-kraftwerk-demo-skeleton.ipt",
+    "drawings": "CAD/Inventor/Zeichnungen",
+    "excel": "CAD/Excel/industriecontainer-kraftwerk-demo.xlsx",
+    "ilogic": "CAD/iLogic",
+    "visualizationExport": "Visualization/InventorExport/industriecontainer-kraftwerk-demo.fbx",
+    "exportFormats": ["fbx", "step", "obj", "stl"]
+  },
+  "approvalGates": [
+    "skeleton_review",
+    "spatial_dependency_review",
+    "material_and_manufacturing_review",
+    "inventor_execution_review",
+    "export_hash_review"
+  ]
+}
