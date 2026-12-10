@@ -135,3 +135,29 @@ Ein Meilenstein enthält mindestens Änderungsbeschreibung, betroffene Dateien, 
 Die Abnahme erfolgt zuerst mit einem kleinen Inventor-Smoke-Test. Danach wird die fortgeschrittene Industriecontainer-Demo ausgeführt: Inventor-Skeletons und Baugruppen, CAD-Export, 3ds-Max-Import, Szenenaufbau, Kamerafahrt, Material-/Lichtplanung, Audio-Cues, Review und freigegebener Render.
 
 Die Linux-Sandbox kann WPF, Inventor und 3ds Max nicht ausführen. Die echte Erstellung der Autodesk-Dateien und der Renderausgabe wird daher auf dem Windows-Ziel-PC nachgewiesen. Bis dahin bleibt die Umsetzung R1-Testsoftware.
+
+## 20. Allgemeiner CAD-Verarbeitungsprozessor und Datei-Journal
+
+Die Anwendung enthält einen allgemeinen **CAD-Verarbeitungs- und Kopierprozessor**. Er ist nicht auf ein Beispielprojekt beschränkt. Der Benutzer wählt einen Ordner oder einzelne Dateien aus; das Programm journalisiert jede Datei, erkennt Format und mögliche Verarbeitung und lässt pro Zeile eine Aufgabe auswählen.
+
+Unterstützte Aufgaben sind:
+
+- reines Kopieren eines bestehenden Projektes als neue Variante,
+- PDF-/2D-/DWG-/DGN-Neuaufbau in neue IPT-, IAM-, IDW- und PDF-Ausgaben,
+- Fremd-CAD-/STEP-Neuaufbau als unabhängige Inventor-Dateien,
+- IPT/IAM in neue IDW-Zeichnungen,
+- IDW in PDF-Zeichnungen,
+- IAM/IAM-Batch in Excel-Stücklisten,
+- Kombinationen dieser Schritte in einem persistenten Batch-Auftrag.
+
+Das Journal zeigt Quelle, erkannte Dateiklasse, Zielname, gewählte Aufgabe, erwartete Ausgaben, Referenzstrategie, Status, Warnungen und Rückfragen. Dateien können abgehakt oder abgewählt werden. Der Auftrag wird erst nach Prüfung als ausführbares Manifest freigegeben.
+
+## 21. Variantenkopie, Referenzen und Vault-ähnliche Strategie
+
+Für Variantenkopien werden zwei Prinzipien unterstützt. Bei **unabhängiger Variante** werden veränderbare IPT-, IAM-, IDW-, DWG-, Excel-, iLogic- und Skeleton-Dateien mit neuen Namen und Nummern kopiert. Interne Referenzen werden über eine Alt-zu-Neu-Dateikarte repariert. Das Quellprojekt bleibt unverändert.
+
+Bei **Referenzen erhalten** bleiben ausdrücklich freigegebene Normteile, Kaufteile oder Stammdateien als externe Referenz bestehen. Nur veränderbare Dateien werden kopiert. Die Strategie ist sichtbar und je Datei auswählbar: `independent_copy`, `reuse_standard_reference` oder `preserve_external_reference`.
+
+Der Ansatz verbindet das SolidWorks-Variantenprinzip mit einer kontrollierten Vault-ähnlichen Referenzverwaltung. Er ist keine Behauptung einer Autodesk-Vault-API-Kompatibilität. Die tatsächliche Inventor-Referenzreparatur, Sperrlogik, Versionsbehandlung und Ausführung müssen auf dem Windows-Ziel-PC mit der installierten Inventor-Version geprüft werden.
+
+Jeder Verarbeitungsauftrag erzeugt Backup-Pfad, Rollback-Manifest, Zielstruktur, Prüfsumme, Statusjournal und Audit. Namenskonflikte, fehlende Referenzen, unzulässige Pfade, ungeklärte Rechte oder nicht unterstützte Dateitypen blockieren den Batch.
