@@ -177,8 +177,6 @@ try {
 }.GetNewClosure()
 
 $window.Add_ContentRendered({
-  $consoleHandle = [InstallerConsole]::GetConsoleWindow()
-  if ($consoleHandle -ne [IntPtr]::Zero) { [InstallerConsole]::ShowWindow($consoleHandle, 0) | Out-Null }
   $window.Dispatcher.BeginInvoke([action]{ & $installation }) | Out-Null
 })
 $window.ShowDialog() | Out-Null

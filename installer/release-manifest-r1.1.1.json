@@ -1,8 +1,8 @@
 {
   "product": "Konstruktionsprogramm",
-  "release": "R1.2.5",
+  "release": "R1.2.6",
   "revisionDate": "2026-12-10",
-  "package": "Konstruktionsprogramm-Windows-R1.2.5.zip",
+  "package": "Konstruktionsprogramm-Windows-R1.2.6.zip",
   "revisionOf": "Konstruktionsprogramm-Windows-R1-Testpaket.zip",
   "changes": [
     "Install-Root und PackageRoot erhalten sichere Standardwerte",
@@ -27,7 +27,8 @@
     "Dialog zuerst modal geöffnet und Installationsroutine über ContentRendered/Dispatcher gestartet",
     "CMD gibt PowerShell-Fehlerausgabe und temporären Fehlerprotokollpfad direkt aus",
     "Finish-Error schreibt die konkrete Meldung ausdrücklich mit Write-Error in den Fehlerstrom",
-    "WPF-TextBlock-Inhalte über TextProperty/SetValue statt untypisierter Text-Zuweisungen setzen"
+    "WPF-TextBlock-Inhalte über TextProperty/SetValue statt untypisierter Text-Zuweisungen setzen",
+    "Diagnosemodus: CMD bleibt bei jedem Installer-Ausgang sichtbar und zeigt Exit-Code sowie beide Logpfade"
   ],
   "operatorAction": "ZIP entpacken und Install-Konstruktionsprogramm.cmd doppelt anklicken",
   "manualCommandsRequired": false,
