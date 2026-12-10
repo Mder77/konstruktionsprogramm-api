@@ -1,12 +1,12 @@
-# Konstruktionsprogramm – Windows-Installer R1.1.4
+# Konstruktionsprogramm – Windows-Installer R1.1.6
 
-**Revision:** R1.1.4 · **Datum:** 2026-12-10 · **Paketstatus:** revidierter R1-Teststand mit automatisiertem IT-Prüflauf
+**Revision:** R1.1.6 · **Datum:** 2026-12-10 · **Paketstatus:** vereinfachter R1-Teststand mit zwei sichtbaren Startdateien
 
-Diese Revision ersetzt die vorherige Paketfassung. Bitte beim Testen nur das Paket `Konstruktionsprogramm-Windows-R1.1.4.zip` verwenden.
+Diese Revision ersetzt die vorherige Paketfassung. Bitte beim Testen nur das Paket `Konstruktionsprogramm-Windows-R1.1.6.zip` verwenden.
 
 ## Bedienung
 
-Die Datei **Install-Konstruktionsprogramm.cmd** per Doppelklick starten. Auch ein direkter Doppelklick auf **Install-Konstruktionsprogramm.ps1** verwendet automatisch den Installationsordner im Benutzerprofil und fragt keine Parameter ab. Der Anwender muss keine PowerShell- oder CMD-Befehle eingeben. Der Assistent prüft Ollama, aktualisiert es bei Bedarf, richtet `qwen3:14b` ein, erkennt verfügbare Hardware und Autodesk-Anwendungen, legt die Standardstruktur an, kopiert Standard- und User-Handbuch, startet den integrierten lokalen PowerShell-HTTP-Server und öffnet anschließend die Anwendung.
+Nach dem Entpacken liegen im obersten Ordner nur die beiden sichtbaren Startdateien **Install-Konstruktionsprogramm.cmd** und **README.md**. Ausschließlich die CMD-Datei per Doppelklick starten. Die internen PowerShell-, KI- und Programmdateien werden automatisch aus dem Runtime-Unterordner verwendet; sie müssen nicht manuell geöffnet werden. Der Anwender muss keine PowerShell- oder CMD-Befehle eingeben. Der Assistent prüft Ollama, aktualisiert es bei Bedarf, richtet `qwen3:14b` ein, erkennt verfügbare Hardware und Autodesk-Anwendungen, legt die Standardstruktur an, kopiert Standard- und User-Handbuch, startet den integrierten lokalen PowerShell-HTTP-Server und öffnet anschließend die Anwendung.
 
 Das Paket benötigt für die Programmoberfläche keine separate Python-Installation und keinen manuellen Windows-Connector. PowerShell wird ausschließlich intern und verborgen vom Installer verwendet.
 
