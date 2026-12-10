@@ -25,6 +25,7 @@ import FileRenameRepair from "@/pages/FileRenameRepair";
 import ReconstructionBatch from "@/pages/ReconstructionBatch";
 import ProjectChat from "@/pages/ProjectChat";
 import RemoteQueue from "@/pages/RemoteQueue";
+import ConstructionWorkbench from "@/pages/ConstructionWorkbench";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -33,7 +34,8 @@ import Home from "./pages/Home";
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Home} />
+      <Route path="/" component={ConstructionWorkbench} />
+      <Route path="/kopierjournal" component={Home} />
       <Route path="/skeleton-planer" component={SkeletonPlanner} />
       <Route path="/inventor-review" component={InventorDependencyReview} />
       <Route path="/visualisierung" component={VisualizationStudio} />
