@@ -10,6 +10,7 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $desktopProject = Join-Path $root "desktop\Konstruktionsprogramm.Desktop\Konstruktionsprogramm.Desktop.csproj"
 $publishDir = Join-Path $root "artifacts\company\desktop"
 $installerDir = Join-Path $root "artifacts\company\installer"
+$generatedWix = Join-Path $installerDir "GeneratedFiles.wxs"
 $msi = Join-Path $installerDir "Konstruktionsprogramm-$Version.msi"
 $bundle = Join-Path $installerDir "Konstruktionsprogramm-Setup-$Version.exe"
 
@@ -30,7 +31,34 @@ if ($LASTEXITCODE -ne 0) { throw "dotnet restore fehlgeschlagen." }
 & dotnet publish $desktopProject -c $Configuration -r $Runtime --self-contained true -p:PublishSingleFile=false -p:Version=$Version -o $publishDir
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish fehlgeschlagen." }
 
-& wix build (Join-Path $PSScriptRoot "Product.wxs") -arch x64 -d PublishDir=$publishDir -d ProductVersion=$Version -o $msi
+function XmlEscape([string]$Value) {
+  return [System.Security.SecurityElement]::Escape($Value)
+}
+
+$files = @(Get-ChildItem -LiteralPath $publishDir -File -Recurse | Sort-Object FullName)
+if ($files.Count -eq 0) { throw "Die veröffentlichte Desktop-Anwendung enthält keine Dateien." }
+
+$wix = New-Object System.Text.StringBuilder
+[void]$wix.AppendLine('<?xml version="1.0" encoding="utf-8"?>')
+[void]$wix.AppendLine('<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">')
+[void]$wix.AppendLine('  <Fragment>')
+[void]$wix.AppendLine('    <ComponentGroup Id="ApplicationFiles" Directory="INSTALLFOLDER">')
+$index = 0
+foreach ($file in $files) {
+  $index++
+  $componentId = "cmp$index"
+  $fileId = "fil$index"
+  $source = XmlEscape $file.FullName
+  [void]$wix.AppendLine(('      <Component Id="{0}" Guid="*">' -f $componentId))
+  [void]$wix.AppendLine(('        <File Id="{0}" Source="{1}" />' -f $fileId, $source))
+  [void]$wix.AppendLine('      </Component>')
+}
+[void]$wix.AppendLine('    </ComponentGroup>')
+[void]$wix.AppendLine('  </Fragment>')
+[void]$wix.AppendLine('</Wix>')
+Set-Content -LiteralPath $generatedWix -Value $wix.ToString() -Encoding UTF8
+
+& wix build (Join-Path $PSScriptRoot "Product.wxs") $generatedWix -arch x64 -d ProductVersion=$Version -o $msi
 if ($LASTEXITCODE -ne 0) { throw "WiX-MSI-Build fehlgeschlagen." }
 
 & wix build (Join-Path $PSScriptRoot "Bundle.wxs") -arch x64 -ext WixToolset.Bal.wixext -d ProductMsi=$msi -d ProductVersion=$Version -o $bundle

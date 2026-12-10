@@ -13,7 +13,7 @@
       <Directory Id="INSTALLFOLDER" Name="Konstruktionsprogramm" />
     </StandardDirectory>
     <Feature Id="MainFeature" Title="Konstruktionsprogramm" Level="1">
-      <Files Include="$(var.PublishDir)\**" Directory="INSTALLFOLDER" />
+      <ComponentGroupRef Id="ApplicationFiles" />
     </Feature>
   </Package>
 </Wix>

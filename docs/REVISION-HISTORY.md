@@ -16,5 +16,6 @@ Jede Änderung an Quellcode, Installer, Buildquelle, produktwirksamer Dokumentat
 | R1.4.5 | 2026-12-10 | WiX-MSI-Buildkorrektur | WiX-v4-ComponentGroup in die zulässige Fragmentstruktur verschoben, nachdem der Windows-Runner die vorherige DirectoryRef-Struktur abgewiesen hatte. |
 | R1.4.6 | 2026-12-10 | WiX-Files-Buildkorrektur | WiX-v4-Files direkt als Paketinhalt mit Installationsverzeichnis definiert, nachdem ComponentGroup/Files vom Windows-Runner abgewiesen wurde. |
 | R1.4.7 | 2026-12-10 | WiX-Feature-Buildkorrektur | WiX-v4-Files innerhalb des Features definiert; diese Position ist laut WiX-Schema für die automatische Dateiernte zulässig. |
+| R1.4.8 | 2026-12-10 | WiX-Komponenten-Buildkorrektur | Die instabile WiX-Files-Kurzsyntax entfernt. Der Windows-Build erzeugt aus den veröffentlichten Dateien ein vollständiges WiX-v4-Fragment mit expliziten Komponenten und bindet dieses über eine ComponentGroup ein. |
 
-Die nächste Änderung erhält mindestens R1.4.8. Eine fertige Windows-Setup-Datei erhält zusätzlich eine eigene Artefaktbezeichnung und eine Prüfsumme.
+Die nächste Änderung erhält mindestens R1.4.9. Eine fertige Windows-Setup-Datei erhält zusätzlich eine eigene Artefaktbezeichnung und eine Prüfsumme.
