@@ -5,6 +5,14 @@ param(
 )
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName PresentationFramework
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+public static class InstallerConsole {
+  [DllImport("kernel32.dll")] public static extern IntPtr GetConsoleWindow();
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+}
+"@
 $PackageRoot = [System.IO.Path]::GetFullPath(([string]$PackageRoot).Trim().Trim('"'))
 $InstallRoot = [System.IO.Path]::GetFullPath(([string]$InstallRoot).Trim().Trim('"'))
 $log = Join-Path $InstallRoot "install.log"
@@ -51,6 +59,8 @@ $closeButton.Add_Click({ $window.Close() })
 [void]$panel.Children.Add($closeButton)
 $window.Content = $panel
 $window.Show()
+$consoleHandle = [InstallerConsole]::GetConsoleWindow()
+if ($consoleHandle -ne [IntPtr]::Zero) { [InstallerConsole]::ShowWindow($consoleHandle, 0) | Out-Null }
 
 function Update-Progress([int]$Percent, [string]$Message, [string]$Hint = "Bitte nichts schließen. Die nächsten Schritte werden automatisch ausgeführt.") {
   Log $Message

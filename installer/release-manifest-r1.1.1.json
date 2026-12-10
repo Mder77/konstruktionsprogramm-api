@@ -1,8 +1,8 @@
 {
   "product": "Konstruktionsprogramm",
-  "release": "R1.1.8",
+  "release": "R1.1.9",
   "revisionDate": "2026-12-10",
-  "package": "Konstruktionsprogramm-Windows-R1.1.8.zip",
+  "package": "Konstruktionsprogramm-Windows-R1.1.9.zip",
   "revisionOf": "Konstruktionsprogramm-Windows-R1-Testpaket.zip",
   "changes": [
     "Install-Root und PackageRoot erhalten sichere Standardwerte",
@@ -20,7 +20,8 @@
     "Installationspaket ohne zusätzliche oberste Unterordnerstruktur erstellt",
     "Oberste Paketebene auf Install-Konstruktionsprogramm.cmd und README.md als sichtbare Startdateien reduziert",
     "WPF-Fortschrittsdialog, verständliche Fehleranzeige und Desktop-Verknüpfung ergänzt",
-    "STA-Starthelfer mit sichtbarer Diagnose bei frühem PowerShell- oder WPF-Abbruch ergänzt"
+    "STA-Starthelfer mit sichtbarer Diagnose bei frühem PowerShell- oder WPF-Abbruch ergänzt",
+    "PowerShell bleibt bis zur erfolgreichen WPF-Initialisierung sichtbar und wird erst danach automatisch ausgeblendet"
   ],
   "operatorAction": "ZIP entpacken und Install-Konstruktionsprogramm.cmd doppelt anklicken",
   "manualCommandsRequired": false,
