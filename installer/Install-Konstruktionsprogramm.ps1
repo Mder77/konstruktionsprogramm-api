@@ -80,7 +80,7 @@ function Finish-Error([string]$Message) {
   Set-TextBlock $status "Installation nicht abgeschlossen: $Message"
   Set-TextBlock $hintText "Details stehen in: $log"
   $closeButton.IsEnabled = $true
-  $installerWindow.DialogResult = $false
+  $installerWindow.Close()
   exit 1
 }
 function Detect-Applications {
@@ -192,4 +192,6 @@ try {
 $installerWindow.Add_ContentRendered({
   $installerWindow.Dispatcher.BeginInvoke([action]{ & $installation }) | Out-Null
 })
-$installerWindow.ShowDialog() | Out-Null
+$installerWindow.Add_Closed({ $installerWindow.Dispatcher.InvokeShutdown() })
+$installerWindow.Show()
+[System.Windows.Threading.Dispatcher]::Run()

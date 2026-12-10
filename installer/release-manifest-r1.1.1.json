@@ -1,8 +1,8 @@
 {
   "product": "Konstruktionsprogramm",
-  "release": "R1.3.3",
+  "release": "R1.3.4",
   "revisionDate": "2026-12-10",
-  "package": "Konstruktionsprogramm-Windows-R1.3.3.zip",
+  "package": "Konstruktionsprogramm-Windows-R1.3.4.zip",
   "revisionOf": "Konstruktionsprogramm-Windows-R1-Testpaket.zip",
   "changes": [
     "Install-Root und PackageRoot erhalten sichere Standardwerte",
@@ -35,7 +35,8 @@
     "Erfolgsdialog zeigt nächste Schritte, schließt nach acht Sekunden automatisch und CMD beendet sich ohne Pause",
     "Abschlussbutton auf ASCII-sicheren Text umgestellt, damit Windows PowerShell 5.1 nicht an UTF-8-Zeichen scheitert",
     "WPF-Fensterreferenz eindeutig auf installerWindow umgestellt, damit ShowDialog nicht auf null aufgerufen wird",
-    "WPF-Fenster direkt mit Window::new erzeugt und vor ShowDialog auf null geprüft"
+    "WPF-Fenster direkt mit Window::new erzeugt und vor ShowDialog auf null geprüft",
+    "ShowDialog vollständig entfernt; WPF läuft über Show und kontrollierte Dispatcher.Run-Schleife"
   ],
   "operatorAction": "ZIP entpacken und Install-Konstruktionsprogramm.cmd doppelt anklicken",
   "manualCommandsRequired": false,
