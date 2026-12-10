@@ -10,5 +10,7 @@ Jede Änderung an Quellcode, Installer, Buildquelle, produktwirksamer Dokumentat
 |---|---|---|---|
 | R1.4.0 | 2026-12-10 | Windows-Testpaket | Letzter R1-Teststand mit WPF-Installer und lokaler Browseroberfläche. |
 | R1.4.1 | 2026-12-10 | Dokumentationsrevision | Fortlaufende Revisionsregel ergänzt. Buildquelle und fertiger Installer werden ausdrücklich getrennt bezeichnet. Kein neues Installationsartefakt ausgegeben. |
+| R1.4.2 | 2026-12-10 | Firmeninstaller-Buildquellenpaket | Buildquellen für den nativen WPF-/WebView2-Firmeninstaller neu ausgegeben. Das Paket enthält ausdrücklich keine fertige EXE oder MSI. |
+| R1.4.3 | 2026-12-10 | Automatisierter Windows-Buildworkflow | Privater beziehungsweise freigegebener GitHub-Actions-Workflow für den Windows-Build ergänzt. Der Workflow erzeugt MSI, Setup-EXE, Manifest und SHA-256 als Buildartefakte; eine menschliche Smoke-Prüfung und Signierung bleiben erforderlich. |
 
-Die nächste Änderung erhält mindestens R1.4.2. Eine fertige Windows-Setup-Datei erhält zusätzlich eine eigene Artefaktbezeichnung und eine Prüfsumme.
+Die nächste Änderung erhält mindestens R1.4.4. Eine fertige Windows-Setup-Datei erhält zusätzlich eine eigene Artefaktbezeichnung und eine Prüfsumme.

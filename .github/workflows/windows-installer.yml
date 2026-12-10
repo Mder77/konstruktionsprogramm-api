@@ -1,0 +1,73 @@
+name: Windows Firmeninstaller
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Revisionsversion ohne führendes R, z. B. 1.4.3"
+        required: true
+        default: "1.4.3"
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows-installer:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - name: Quellcode auschecken
+        uses: actions/checkout@v4
+
+      - name: .NET 8 einrichten
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: WiX Toolset v4 installieren
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 4.*
+          "$env:USERPROFILE\.dotnet\tools" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Version bestimmen
+        id: version
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $version = "${{ inputs.version }}"
+          } else {
+            $version = "${{ github.ref_name }}" -replace '^v', ''
+          }
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Ungültige Version: $version" }
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+
+      - name: Native Anwendung, MSI und Setup-EXE bauen
+        shell: pwsh
+        run: .\installer\company\Build-Firmeninstaller.ps1 -Version "${{ steps.version.outputs.version }}"
+
+      - name: Manifest und SHA-256 erzeugen
+        shell: pwsh
+        run: |
+          $version = "${{ steps.version.outputs.version }}"
+          $dir = "artifacts/company/installer"
+          $bundle = Join-Path $dir "Konstruktionsprogramm-Setup-$version.exe"
+          $msi = Join-Path $dir "Konstruktionsprogramm-$version.msi"
+          if (!(Test-Path $bundle) -or !(Test-Path $msi)) { throw "Installerartefakte fehlen." }
+          $hash = (Get-FileHash $bundle -Algorithm SHA256).Hash.ToLowerInvariant()
+          @{ product = "Konstruktionsprogramm"; revision = "R$version"; artifactType = "signed-company-installer-candidate"; exe = (Split-Path $bundle -Leaf); msi = (Split-Path $msi -Leaf); sha256 = $hash; status = "windows-build-output-awaiting-smoke-test-and-signing" } | ConvertTo-Json | Set-Content (Join-Path $dir "release-manifest-R$version.json") -Encoding utf8
+          "$hash  $(Split-Path $bundle -Leaf)" | Set-Content (Join-Path $dir "Konstruktionsprogramm-Setup-$version.exe.sha256") -Encoding ascii
+
+      - name: Fertige Buildartefakte hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: Konstruktionsprogramm-Windows-R${{ steps.version.outputs.version }}
+          path: artifacts/company/installer/
+          if-no-files-found: error
+          retention-days: 14

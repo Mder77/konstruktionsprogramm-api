@@ -1,0 +1,18 @@
+{
+  "product": "Konstruktionsprogramm",
+  "revision": "R1.4.2",
+  "artifactType": "company-installer-build-source",
+  "artifact": "Konstruktionsprogramm-Firmeninstaller-Buildquelle-R1.4.2.zip",
+  "containsExecutable": false,
+  "containsMsi": false,
+  "buildOutput": "Konstruktionsprogramm-Setup-<Version>.exe",
+  "buildScript": "installer/company/Build-Firmeninstaller.ps1",
+  "sha256File": "Konstruktionsprogramm-Firmeninstaller-Buildquelle-R1.4.2.sha256",
+  "status": "build-source-not-end-user-installer",
+  "requiredBuildEnvironment": [
+    ".NET 8 SDK on Windows",
+    "WiX Toolset v4 on Windows",
+    "Windows code-signing certificate for release"
+  ],
+  "revisionPolicy": "Every changed or reissued artifact receives a strictly higher revision; revision numbers are never reused."
+}
