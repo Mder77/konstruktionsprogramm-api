@@ -26,5 +26,6 @@ Jede Änderung an Quellcode, Installer, Buildquelle, produktwirksamer Dokumentat
 | R1.4.15 | 2026-12-10 | WiX-Bundle-Buildkorrektur | Das in WiX v4 nicht unterstützte `DisplayInternalUI`-Attribut aus `MsiPackage` entfernt. |
 | R1.4.16 | 2026-12-10 | Auslieferungs- und UI-Korrektur | Der Windows-Build erzeugt vor `dotnet publish` die aktuelle Vite-Oberfläche und kopiert sie ausschließlich nach `desktop/wwwroot`. Der Startarbeitsbereich enthält direkte, echte Wege zu Projektchat, lokaler KI-Verbindung, Skeleton-/Industrieanlagenplanung, Arbeitsbereich und Verarbeitungsjournal. |
 | R1.4.17 | 2026-12-10 | Windows-Workflowkorrektur | Die pnpm-Aktion verwendet ausschließlich die im `packageManager` gepinnte und geprüfte Version, damit der Windows-Runner nicht wegen doppelter Versionsangaben abbricht. |
+| R1.4.18 | 2026-12-10 | Bedienbarkeits- und Navigationskorrektur | Handlerlose Aktionen im Kopierjournal und Projektarbeitsbereich verkabelt: echte Navigation zu Referenz-Neuaufbau, Inventor-Dialog, Auftragswarteschlange und Arbeitsbereich ergänzt; Neu-Analyse, Journalfreigabe und Einrichtungsmanifest führen sichtbare lokale Aktionen aus. |
 
-Die nächste Änderung erhält mindestens R1.4.18. Eine fertige Windows-Setup-Datei erhält zusätzlich eine eigene Artefaktbezeichnung und eine Prüfsumme.
+Die nächste Änderung erhält mindestens R1.4.19. Eine fertige Windows-Setup-Datei erhält zusätzlich eine eigene Artefaktbezeichnung und eine Prüfsumme.
