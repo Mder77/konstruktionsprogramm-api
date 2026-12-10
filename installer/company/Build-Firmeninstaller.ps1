@@ -33,7 +33,7 @@ if ($LASTEXITCODE -ne 0) { throw "dotnet publish fehlgeschlagen." }
 & wix build (Join-Path $PSScriptRoot "Product.wxs") -arch x64 -d PublishDir=$publishDir -d ProductVersion=$Version -o $msi
 if ($LASTEXITCODE -ne 0) { throw "WiX-MSI-Build fehlgeschlagen." }
 
-& wix build (Join-Path $PSScriptRoot "Bundle.wxs") -arch x64 -d ProductMsi=$msi -d ProductVersion=$Version -o $bundle
+& wix build (Join-Path $PSScriptRoot "Bundle.wxs") -arch x64 -ext WixToolset.Bal.wixext -d ProductMsi=$msi -d ProductVersion=$Version -o $bundle
 if ($LASTEXITCODE -ne 0) { throw "WiX-Bootstrapper-Build fehlgeschlagen." }
 
 if (-not (Test-Path $bundle)) { throw "Das Firmeninstaller-EXE wurde nicht erzeugt." }

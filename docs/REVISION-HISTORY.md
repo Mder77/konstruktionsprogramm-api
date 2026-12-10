@@ -12,5 +12,6 @@ Jede Änderung an Quellcode, Installer, Buildquelle, produktwirksamer Dokumentat
 | R1.4.1 | 2026-12-10 | Dokumentationsrevision | Fortlaufende Revisionsregel ergänzt. Buildquelle und fertiger Installer werden ausdrücklich getrennt bezeichnet. Kein neues Installationsartefakt ausgegeben. |
 | R1.4.2 | 2026-12-10 | Firmeninstaller-Buildquellenpaket | Buildquellen für den nativen WPF-/WebView2-Firmeninstaller neu ausgegeben. Das Paket enthält ausdrücklich keine fertige EXE oder MSI. |
 | R1.4.3 | 2026-12-10 | Automatisierter Windows-Buildworkflow | Privater beziehungsweise freigegebener GitHub-Actions-Workflow für den Windows-Build ergänzt. Der Workflow erzeugt MSI, Setup-EXE, Manifest und SHA-256 als Buildartefakte; eine menschliche Smoke-Prüfung und Signierung bleiben erforderlich. |
+| R1.4.4 | 2026-12-10 | Installer-Buildkorrektur | WiX-Burn-Erweiterung für den Bootstrapper-Build explizit eingebunden, damit die Setup-EXE auf dem Windows-Runner erzeugt werden kann. |
 
-Die nächste Änderung erhält mindestens R1.4.4. Eine fertige Windows-Setup-Datei erhält zusätzlich eine eigene Artefaktbezeichnung und eine Prüfsumme.
+Die nächste Änderung erhält mindestens R1.4.5. Eine fertige Windows-Setup-Datei erhält zusätzlich eine eigene Artefaktbezeichnung und eine Prüfsumme.
