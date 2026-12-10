@@ -21,5 +21,6 @@ Jede Änderung an Quellcode, Installer, Buildquelle, produktwirksamer Dokumentat
 | R1.4.10 | 2026-12-10 | WiX-Burn-Buildkorrektur | Die WiX-Bal-Erweiterung wird im GitHub-Windows-Runner vor dem Bootstrapper-Build explizit installiert. |
 | R1.4.11 | 2026-12-10 | WiX-Burn-Buildkorrektur | Die Bal-Erweiterung wird global in den WiX-Erweiterungscache installiert, damit der Bootstrapper sie unabhängig vom Arbeitsverzeichnis findet. |
 | R1.4.12 | 2026-12-10 | WiX-Burn-Buildkorrektur | Die Bal-Erweiterung wird passend zur vom Windows-Runner aufgelösten WiX-Version 7.0.1 explizit gepinnt. |
+| R1.4.13 | 2026-12-10 | WiX-Burn-Buildkorrektur | Den in WiX 7 umbenannten Erweiterungsnamen `WixToolset.BootstrapperApplications.wixext` im Runner und im Bundle-Build verwendet. |
 
-Die nächste Änderung erhält mindestens R1.4.13. Eine fertige Windows-Setup-Datei erhält zusätzlich eine eigene Artefaktbezeichnung und eine Prüfsumme.
+Die nächste Änderung erhält mindestens R1.4.14. Eine fertige Windows-Setup-Datei erhält zusätzlich eine eigene Artefaktbezeichnung und eine Prüfsumme.
