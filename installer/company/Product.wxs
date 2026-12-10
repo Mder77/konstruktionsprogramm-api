@@ -17,10 +17,8 @@
     </Feature>
   </Package>
   <Fragment>
-    <DirectoryRef Id="INSTALLFOLDER">
-      <ComponentGroup Id="DesktopFiles">
-        <Files Include="$(var.PublishDir)\**" />
-      </ComponentGroup>
-    </DirectoryRef>
+    <ComponentGroup Id="DesktopFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(var.PublishDir)\**" />
+    </ComponentGroup>
   </Fragment>
 </Wix>
