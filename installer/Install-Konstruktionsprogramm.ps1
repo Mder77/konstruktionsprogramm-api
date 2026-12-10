@@ -5,6 +5,8 @@ param(
 )
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName PresentationFramework
+$PackageRoot = [System.IO.Path]::GetFullPath(([string]$PackageRoot).Trim().Trim('"'))
+$InstallRoot = [System.IO.Path]::GetFullPath(([string]$InstallRoot).Trim().Trim('"'))
 $log = Join-Path $InstallRoot "install.log"
 New-Item -ItemType Directory -Force -Path $InstallRoot | Out-Null
 function Log([string]$Message) { $line = "$(Get-Date -Format o) $Message"; Add-Content -Path $log -Value $line; }
@@ -12,8 +14,13 @@ function Show([string]$Message, [string]$Title = "Konstruktionsprogramm") { [Sys
 function Fail([string]$Message) { Log "FEHLER: $Message"; [System.Windows.MessageBox]::Show("$Message`n`nDetails: $log", "Installation nicht abgeschlossen", "OK", "Error") | Out-Null; exit 1 }
 function Detect-Applications {
   $result = @()
-  $inventor = @(Get-ChildItem -Path "$env:ProgramFiles\Autodesk" -Filter "Inventor.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1)
-  $max = @(Get-ChildItem -Path "$env:ProgramFiles\Autodesk" -Filter "3dsmax.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1)
+  $autodeskRoot = Join-Path ([string]$env:ProgramFiles) "Autodesk"
+  $inventor = @()
+  $max = @()
+  if (Test-Path -LiteralPath $autodeskRoot -PathType Container) {
+    $inventor = @(Get-ChildItem -LiteralPath $autodeskRoot -Filter "Inventor.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1)
+    $max = @(Get-ChildItem -LiteralPath $autodeskRoot -Filter "3dsmax.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1)
+  }
   $result += [ordered]@{ name = "Autodesk Inventor"; detected = ($inventor.Count -gt 0); executable = if ($inventor.Count -gt 0) { $inventor[0].FullName } else { $null } }
   $result += [ordered]@{ name = "Autodesk 3ds Max"; detected = ($max.Count -gt 0); executable = if ($max.Count -gt 0) { $max[0].FullName } else { $null } }
   return $result
@@ -62,6 +69,8 @@ function New-Workspace {
 }
 try {
   Log "Installation gestartet. Plug-and-Play-Modus.";
+  Log "PackageRoot: $PackageRoot";
+  Log "InstallRoot: $InstallRoot";
   Show "Willkommen. Der Assistent prüft jetzt Ollama, das lokale Qwen-Modell, Hardware und installierte CAD-Anwendungen. Standardordner und Handbücher werden automatisch vorbereitet. Es sind keine manuellen PowerShell- oder CMD-Schritte erforderlich." "Konstruktionsprogramm einrichten"
   $internalAi = Join-Path $PackageRoot "install-local-ai.ps1"
   if (-not (Test-Path $internalAi)) { Fail "Die interne KI-Installationskomponente fehlt im Paket." }
@@ -69,12 +78,12 @@ try {
   & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File $internalAi -UpdateIfInstalled -InstallModel -Model "qwen3:14b" *>> $log
   if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { Fail "Ollama oder das erforderliche Modell konnte nicht eingerichtet werden." }
   Log "Ollama-/Modellprüfung abgeschlossen.";
-  New-Workspace
+  try { New-Workspace } catch { Log "WARNUNG: Workspace-Erstbereitstellung übersprungen: $($_.Exception.Message)" }
   $localApp = Join-Path $PackageRoot "local-app"
   $server = Join-Path $PackageRoot "local-server.ps1"
   if (-not (Test-Path (Join-Path $localApp "index.html")) -or -not (Test-Path $server)) { Fail "Die lokale Programmoberfläche ist im Paket unvollständig." }
-  Copy-Item -Recurse -Force $localApp (Join-Path $InstallRoot "local-app")
-  Copy-Item -Force $server (Join-Path $InstallRoot "local-server.ps1")
+  Copy-Item -Recurse -Force -LiteralPath $localApp -Destination (Join-Path $InstallRoot "local-app")
+  Copy-Item -Force -LiteralPath $server -Destination (Join-Path $InstallRoot "local-server.ps1")
   Log "Lokale Programmdateien installiert.";
   $serverPath = Join-Path $InstallRoot "local-server.ps1"
   Start-Process -FilePath "powershell.exe" -ArgumentList "-NoLogo -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$serverPath`" -Root `"$(Join-Path $InstallRoot 'local-app')`"" -WorkingDirectory $InstallRoot -WindowStyle Hidden

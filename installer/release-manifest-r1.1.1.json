@@ -1,8 +1,8 @@
 {
   "product": "Konstruktionsprogramm",
-  "release": "R1.1.0",
+  "release": "R1.1.1",
   "revisionDate": "2026-12-10",
-  "package": "Konstruktionsprogramm-Windows-R1.1.0.zip",
+  "package": "Konstruktionsprogramm-Windows-R1.1.1.zip",
   "revisionOf": "Konstruktionsprogramm-Windows-R1-Testpaket.zip",
   "changes": [
     "Install-Root und PackageRoot erhalten sichere Standardwerte",
@@ -10,7 +10,8 @@
     "Python-Abhängigkeit entfernt",
     "Lokaler PowerShell-HTTP-Server integriert",
     "Standardordner, Handbücher und Workspace-Manifest werden automatisch vorbereitet",
-    "Hardware- und Autodesk-Erkennung wird beim Erststart protokolliert"
+    "Hardware- und Autodesk-Erkennung wird beim Erststart protokolliert",
+    "Pfade werden normalisiert und Workspace-Erkennung blockiert die Installation bei Warnungen nicht"
   ],
   "operatorAction": "ZIP entpacken und Install-Konstruktionsprogramm.cmd doppelt anklicken",
   "manualCommandsRequired": false,
