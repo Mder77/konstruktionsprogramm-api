@@ -20,6 +20,7 @@ if not "%INSTALL_EXIT_CODE%"=="0" (
   echo.
   echo Der Installationsprozess wurde beendet. Rueckgabecode: %INSTALL_EXIT_CODE%
   echo Installationsprotokoll: %LOCALAPPDATA%\Konstruktionsprogramm\install.log
+  exit /b 0
 )
 echo.
 echo Diagnoseende. Druecken Sie eine beliebige Taste, um dieses Fenster zu schliessen.

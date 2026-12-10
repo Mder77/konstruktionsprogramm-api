@@ -1,8 +1,8 @@
 {
   "product": "Konstruktionsprogramm",
-  "release": "R1.2.9",
+  "release": "R1.3.0",
   "revisionDate": "2026-12-10",
-  "package": "Konstruktionsprogramm-Windows-R1.2.9.zip",
+  "package": "Konstruktionsprogramm-Windows-R1.3.0.zip",
   "revisionOf": "Konstruktionsprogramm-Windows-R1-Testpaket.zip",
   "changes": [
     "Install-Root und PackageRoot erhalten sichere Standardwerte",
@@ -31,7 +31,8 @@
     "Diagnosemodus: CMD bleibt bei jedem Installer-Ausgang sichtbar und zeigt Exit-Code sowie beide Logpfade",
     "PowerShell-Namenskonflikt zwischen Hint-Parameter und WPF-Hinweisfeld durch eindeutige Namen behoben",
     "Vorhandenes Ollama wird ohne unnötigen Aktualisierungslauf weiterverwendet; Aktualisierung nur bei festgestelltem Versionsbedarf",
-    "Ollama-Modellfortschritt wird nichtterminierend behandelt; echter Fehler wird ausschließlich über Exitcode bewertet"
+    "Ollama-Modellfortschritt wird nichtterminierend behandelt; echter Fehler wird ausschließlich über Exitcode bewertet",
+    "Erfolgsdialog zeigt nächste Schritte, schließt nach acht Sekunden automatisch und CMD beendet sich ohne Pause"
   ],
   "operatorAction": "ZIP entpacken und Install-Konstruktionsprogramm.cmd doppelt anklicken",
   "manualCommandsRequired": false,
