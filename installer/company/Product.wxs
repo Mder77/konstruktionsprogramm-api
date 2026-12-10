@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+    Name="Konstruktionsprogramm"
+    Manufacturer="Konstruktionsprogramm"
+    Version="$(var.ProductVersion).0"
+    UpgradeCode="7B9E3A8A-78F0-4D60-9D69-78B7C0F34A10"
+    Scope="perMachine">
+    <SummaryInformation Description="Konstruktionsprogramm Desktop-Anwendung" />
+    <MajorUpgrade DowngradeErrorMessage="Eine neuere Version des Konstruktionsprogramms ist bereits installiert." />
+    <MediaTemplate EmbedCab="yes" />
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Konstruktionsprogramm" />
+    </StandardDirectory>
+    <Feature Id="MainFeature" Title="Konstruktionsprogramm" Level="1">
+      <ComponentGroupRef Id="DesktopFiles" />
+    </Feature>
+  </Package>
+  <Fragment>
+    <DirectoryRef Id="INSTALLFOLDER">
+      <ComponentGroup Id="DesktopFiles">
+        <Files Include="$(var.PublishDir)\**" />
+      </ComponentGroup>
+    </DirectoryRef>
+  </Fragment>
+</Wix>

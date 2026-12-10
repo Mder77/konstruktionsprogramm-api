@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
+  <Bundle
+    Name="Konstruktionsprogramm"
+    Manufacturer="Konstruktionsprogramm"
+    Version="$(var.ProductVersion).0"
+    UpgradeCode="A2EAD1D2-AB5D-4F13-96E5-BB6D6C7A1901">
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense" LicenseUrl="" />
+    </BootstrapperApplication>
+    <Chain>
+      <MsiPackage SourceFile="$(var.ProductMsi)" Vital="yes" DisplayInternalUI="no" />
+    </Chain>
+  </Bundle>
+</Wix>
