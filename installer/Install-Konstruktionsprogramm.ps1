@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
-  [Parameter(Mandatory = $true)][string]$PackageRoot,
-  [Parameter(Mandatory = $true)][string]$InstallRoot
+  [string]$PackageRoot = $PSScriptRoot,
+  [string]$InstallRoot = (Join-Path $env:LOCALAPPDATA "Konstruktionsprogramm")
 )
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName PresentationFramework

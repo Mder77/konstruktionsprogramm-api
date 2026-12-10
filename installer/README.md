@@ -2,7 +2,7 @@
 
 ## Bedienung
 
-Nur die Datei **Install-Konstruktionsprogramm.cmd** per Doppelklick starten. Der Anwender muss keine PowerShell- oder CMD-Befehle eingeben. Der Assistent prüft Ollama, aktualisiert es bei Bedarf, richtet `qwen3:14b` ein, erkennt verfügbare Hardware und Autodesk-Anwendungen, legt die Standardstruktur an, kopiert Standard- und User-Handbuch, startet den integrierten lokalen PowerShell-HTTP-Server und öffnet anschließend die Anwendung.
+Die Datei **Install-Konstruktionsprogramm.cmd** per Doppelklick starten. Auch ein direkter Doppelklick auf **Install-Konstruktionsprogramm.ps1** verwendet automatisch den Installationsordner im Benutzerprofil und fragt keine Parameter ab. Der Anwender muss keine PowerShell- oder CMD-Befehle eingeben. Der Assistent prüft Ollama, aktualisiert es bei Bedarf, richtet `qwen3:14b` ein, erkennt verfügbare Hardware und Autodesk-Anwendungen, legt die Standardstruktur an, kopiert Standard- und User-Handbuch, startet den integrierten lokalen PowerShell-HTTP-Server und öffnet anschließend die Anwendung.
 
 Das Paket benötigt für die Programmoberfläche keine separate Python-Installation und keinen manuellen Windows-Connector. PowerShell wird ausschließlich intern und verborgen vom Installer verwendet.
 
