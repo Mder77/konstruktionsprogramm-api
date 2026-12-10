@@ -19,7 +19,8 @@ $log = Join-Path $InstallRoot "install.log"
 New-Item -ItemType Directory -Force -Path $InstallRoot | Out-Null
 function Log([string]$Message) { $line = "$(Get-Date -Format o) $Message"; Add-Content -Path $log -Value $line }
 
-$installerWindow = New-Object System.Windows.Window
+$installerWindow = [System.Windows.Window]::new()
+if ($null -eq $installerWindow) { throw "Der WPF-Installationsdialog konnte nicht initialisiert werden." }
 $installerWindow.Title = "Konstruktionsprogramm einrichten"
 $installerWindow.Width = 650
 $installerWindow.Height = 255

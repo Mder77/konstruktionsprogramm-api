@@ -1,8 +1,8 @@
-# Konstruktionsprogramm – Windows-Installer R1.3.2
+# Konstruktionsprogramm – Windows-Installer R1.3.3
 
-**Revision:** R1.3.2 · **Datum:** 2026-12-10 · **Paketstatus:** R1-Teststand mit stabiler WPF-Fensterreferenz und lokaler Browseroberfläche
+**Revision:** R1.3.3 · **Datum:** 2026-12-10 · **Paketstatus:** R1-Teststand mit direkter WPF-Konstruktion und lokaler Browseroberfläche
 
-Diese Revision ersetzt die vorherige Paketfassung. Bitte beim Testen nur das Paket `Konstruktionsprogramm-Windows-R1.3.2.zip` verwenden.
+Diese Revision ersetzt die vorherige Paketfassung. Bitte beim Testen nur das Paket `Konstruktionsprogramm-Windows-R1.3.3.zip` verwenden.
 
 ## Bedienung
 
