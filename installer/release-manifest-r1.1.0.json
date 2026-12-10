@@ -1,0 +1,22 @@
+{
+  "product": "Konstruktionsprogramm",
+  "release": "R1.1.0",
+  "revisionDate": "2026-12-10",
+  "package": "Konstruktionsprogramm-Windows-R1.1.0.zip",
+  "revisionOf": "Konstruktionsprogramm-Windows-R1-Testpaket.zip",
+  "changes": [
+    "Install-Root und PackageRoot erhalten sichere Standardwerte",
+    "Direkter Doppelklick auf die PS1 fragt keine Parameter mehr ab",
+    "Python-Abhängigkeit entfernt",
+    "Lokaler PowerShell-HTTP-Server integriert",
+    "Standardordner, Handbücher und Workspace-Manifest werden automatisch vorbereitet",
+    "Hardware- und Autodesk-Erkennung wird beim Erststart protokolliert"
+  ],
+  "operatorAction": "ZIP entpacken und Install-Konstruktionsprogramm.cmd doppelt anklicken",
+  "manualCommandsRequired": false,
+  "riskLevel": "R1",
+  "knownLimitations": [
+    "Echte Inventor-, AutoCAD- und 3ds-Max-COM-Ausführung muss auf Windows abgenommen werden",
+    "Der Installer ist noch nicht digital signiert und kein R2/R3-Produktionsrelease"
+  ]
+}
