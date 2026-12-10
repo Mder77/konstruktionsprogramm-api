@@ -22,9 +22,28 @@ function Require-Command([string]$Name) {
 
 Require-Command "dotnet"
 Require-Command "wix"
+Require-Command "node"
+Require-Command "pnpm"
 
 New-Item -ItemType Directory -Force -Path $publishDir, $installerDir | Out-Null
 Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $publishDir\*, $installerDir\*
+
+Push-Location $root
+try {
+  & pnpm install --frozen-lockfile
+  if ($LASTEXITCODE -ne 0) { throw "Frontend-Abhängigkeiten konnten nicht installiert werden." }
+  & pnpm exec vite build
+  if ($LASTEXITCODE -ne 0) { throw "Frontend-Produktionsbuild fehlgeschlagen." }
+  $frontendOutput = Join-Path $root "dist\public"
+  if (-not (Test-Path (Join-Path $frontendOutput "index.html"))) { throw "Frontend-Produktionsausgabe fehlt: $frontendOutput" }
+  $wwwroot = Join-Path $root "desktop\Konstruktionsprogramm.Desktop\wwwroot"
+  New-Item -ItemType Directory -Force -Path $wwwroot | Out-Null
+  Remove-Item -Recurse -Force -ErrorAction SilentlyContinue (Join-Path $wwwroot "*")
+  Copy-Item -Path (Join-Path $frontendOutput "*") -Destination $wwwroot -Recurse -Force
+}
+finally {
+  Pop-Location
+}
 
 & dotnet restore $desktopProject
 if ($LASTEXITCODE -ne 0) { throw "dotnet restore fehlgeschlagen." }

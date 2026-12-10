@@ -30,6 +30,16 @@ jobs:
         with:
           dotnet-version: "8.0.x"
 
+      - name: Node.js und pnpm einrichten
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.4.1
+      - name: Node.js einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.x"
+          cache: "pnpm"
+
       - name: WiX Toolset v4 installieren
         shell: pwsh
         run: |
