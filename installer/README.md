@@ -1,12 +1,14 @@
-# Konstruktionsprogramm – Windows-Installer R1.1.6
+# Konstruktionsprogramm – Windows-Installer R1.1.7
 
-**Revision:** R1.1.6 · **Datum:** 2026-12-10 · **Paketstatus:** vereinfachter R1-Teststand mit zwei sichtbaren Startdateien
+**Revision:** R1.1.7 · **Datum:** 2026-12-10 · **Paketstatus:** R1-Teststand mit sichtbarem Fortschrittsdialog und Desktop-Start
 
-Diese Revision ersetzt die vorherige Paketfassung. Bitte beim Testen nur das Paket `Konstruktionsprogramm-Windows-R1.1.6.zip` verwenden.
+Diese Revision ersetzt die vorherige Paketfassung. Bitte beim Testen nur das Paket `Konstruktionsprogramm-Windows-R1.1.7.zip` verwenden.
 
 ## Bedienung
 
 Nach dem Entpacken liegen im obersten Ordner nur die beiden sichtbaren Startdateien **Install-Konstruktionsprogramm.cmd** und **README.md**. Ausschließlich die CMD-Datei per Doppelklick starten. Die internen PowerShell-, KI- und Programmdateien werden automatisch aus dem Runtime-Unterordner verwendet; sie müssen nicht manuell geöffnet werden. Der Anwender muss keine PowerShell- oder CMD-Befehle eingeben. Der Assistent prüft Ollama, aktualisiert es bei Bedarf, richtet `qwen3:14b` ein, erkennt verfügbare Hardware und Autodesk-Anwendungen, legt die Standardstruktur an, kopiert Standard- und User-Handbuch, startet den integrierten lokalen PowerShell-HTTP-Server und öffnet anschließend die Anwendung.
+
+Während der Installation zeigt ein sichtbarer Fortschrittsdialog den aktuellen Schritt, den Prozentstand, mögliche Fehler und den nächsten Bedienhinweis. Nach Abschluss werden Installationspfad und Programmname angezeigt; zusätzlich wird auf dem Desktop die Verknüpfung **Konstruktionsprogramm** angelegt. Die CMD-Shell bleibt nicht als Bedienfenster geöffnet.
 
 Das Paket benötigt für die Programmoberfläche keine separate Python-Installation und keinen manuellen Windows-Connector. PowerShell wird ausschließlich intern und verborgen vom Installer verwendet.
 

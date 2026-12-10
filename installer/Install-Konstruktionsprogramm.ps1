@@ -9,9 +9,67 @@ $PackageRoot = [System.IO.Path]::GetFullPath(([string]$PackageRoot).Trim().Trim(
 $InstallRoot = [System.IO.Path]::GetFullPath(([string]$InstallRoot).Trim().Trim('"'))
 $log = Join-Path $InstallRoot "install.log"
 New-Item -ItemType Directory -Force -Path $InstallRoot | Out-Null
-function Log([string]$Message) { $line = "$(Get-Date -Format o) $Message"; Add-Content -Path $log -Value $line; }
-function Show([string]$Message, [string]$Title = "Konstruktionsprogramm") { [System.Windows.MessageBox]::Show($Message, $Title, "OK", "Information") | Out-Null }
-function Fail([string]$Message) { Log "FEHLER: $Message"; [System.Windows.MessageBox]::Show("$Message`n`nDetails: $log", "Installation nicht abgeschlossen", "OK", "Error") | Out-Null; exit 1 }
+function Log([string]$Message) { $line = "$(Get-Date -Format o) $Message"; Add-Content -Path $log -Value $line }
+
+$window = New-Object System.Windows.Window
+$window.Title = "Konstruktionsprogramm einrichten"
+$window.Width = 650
+$window.Height = 255
+$window.ResizeMode = "NoResize"
+$window.WindowStartupLocation = "CenterScreen"
+$window.Topmost = $true
+$panel = New-Object System.Windows.Controls.StackPanel
+$panel.Margin = New-Object System.Windows.Thickness(28)
+$heading = New-Object System.Windows.Controls.TextBlock
+$heading.Text = "Konstruktionsprogramm wird eingerichtet"
+$heading.FontSize = 21
+$heading.FontWeight = "SemiBold"
+$heading.Foreground = "#18364A"
+$status = New-Object System.Windows.Controls.TextBlock
+$status.Margin = New-Object System.Windows.Thickness(0, 18, 0, 8)
+$status.FontSize = 14
+$status.TextWrapping = "Wrap"
+$progress = New-Object System.Windows.Controls.ProgressBar
+$progress.Height = 22
+$progress.Minimum = 0
+$progress.Maximum = 100
+$hint = New-Object System.Windows.Controls.TextBlock
+$hint.Margin = New-Object System.Windows.Thickness(0, 10, 0, 0)
+$hint.Foreground = "#687985"
+$hint.Text = "Bitte nichts schließen. Die nächsten Schritte werden automatisch ausgeführt."
+$closeButton = New-Object System.Windows.Controls.Button
+$closeButton.Content = "Schließen"
+$closeButton.Width = 110
+$closeButton.HorizontalAlignment = "Right"
+$closeButton.Margin = New-Object System.Windows.Thickness(0, 16, 0, 0)
+$closeButton.IsEnabled = $false
+$closeButton.Add_Click({ $window.Close() })
+[void]$panel.Children.Add($heading)
+[void]$panel.Children.Add($status)
+[void]$panel.Children.Add($progress)
+[void]$panel.Children.Add($hint)
+[void]$panel.Children.Add($closeButton)
+$window.Content = $panel
+$window.Show()
+
+function Update-Progress([int]$Percent, [string]$Message, [string]$Hint = "Bitte nichts schließen. Die nächsten Schritte werden automatisch ausgeführt.") {
+  Log $Message
+  $status.Text = $Message
+  $progress.Value = $Percent
+  $hint.Text = $Hint
+  $window.Dispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::Render)
+  Start-Sleep -Milliseconds 120
+}
+function Finish-Error([string]$Message) {
+  Log "FEHLER: $Message"
+  $progress.Foreground = "#B24D45"
+  $status.Foreground = "#A23D36"
+  $status.Text = "Installation nicht abgeschlossen: $Message"
+  $hint.Text = "Details stehen in: $log"
+  $closeButton.IsEnabled = $true
+  $window.ShowDialog() | Out-Null
+  exit 1
+}
 function Detect-Applications {
   $result = @()
   $autodeskRoot = Join-Path ([string]$env:ProgramFiles) "Autodesk"
@@ -31,9 +89,7 @@ function Get-HardwareSnapshot {
   try {
     $computer = Get-CimInstance Win32_ComputerSystem -ErrorAction Stop
     $memoryGB = [Math]::Round(([double]$computer.TotalPhysicalMemory / 1GB), 1)
-    $gpus = @(Get-CimInstance Win32_VideoController -ErrorAction Stop | ForEach-Object {
-      [ordered]@{ name = [string]$_.Name; adapterRamGB = if ($_.AdapterRAM) { [Math]::Round(([double]$_.AdapterRAM / 1GB), 1) } else { $null } }
-    })
+    $gpus = @(Get-CimInstance Win32_VideoController -ErrorAction Stop | ForEach-Object { [ordered]@{ name = [string]$_.Name; adapterRamGB = if ($_.AdapterRAM) { [Math]::Round(([double]$_.AdapterRAM / 1GB), 1) } else { $null } } })
   } catch { Log "Hardware-Erkennung eingeschränkt: $($_.Exception.Message)" }
   return [ordered]@{ memoryGB = $memoryGB; gpus = $gpus }
 }
@@ -41,14 +97,7 @@ function New-Workspace {
   $publicRoot = Join-Path ([Environment]::GetFolderPath("CommonApplicationData")) "Konstruktionsprogramm"
   $userRoot = Join-Path $env:LOCALAPPDATA "Konstruktionsprogramm"
   $projectRoot = Join-Path (Join-Path $userRoot "Projekte") "Neues_Projekt"
-  $paths = @(
-    (Join-Path $publicRoot "Bibliotheken"), (Join-Path $publicRoot "Kaufteile"),
-    (Join-Path $publicRoot "Vorlagen"), (Join-Path $publicRoot "Projekte"),
-    (Join-Path $publicRoot "Handbuecher"), $projectRoot,
-    (Join-Path $projectRoot "_automation"), (Join-Path $projectRoot "_visualization"),
-    (Join-Path $projectRoot "_project"), (Join-Path $projectRoot "_automation\logs"),
-    (Join-Path $userRoot "Handbuecher"), (Join-Path $userRoot "Wissen"), (Join-Path $userRoot "Logs")
-  )
+  $paths = @((Join-Path $publicRoot "Bibliotheken"), (Join-Path $publicRoot "Kaufteile"), (Join-Path $publicRoot "Vorlagen"), (Join-Path $publicRoot "Projekte"), (Join-Path $publicRoot "Handbuecher"), $projectRoot, (Join-Path $projectRoot "_automation"), (Join-Path $projectRoot "_visualization"), (Join-Path $projectRoot "_project"), (Join-Path $projectRoot "_automation\logs"), (Join-Path $userRoot "Handbuecher"), (Join-Path $userRoot "Wissen"), (Join-Path $userRoot "Logs"))
   foreach ($path in $paths) { New-Item -ItemType Directory -Force -Path $path | Out-Null }
   $standardSource = Join-Path $PackageRoot "handbooks\standard-konstruktionshandbuch.md"
   $userSource = Join-Path $PackageRoot "handbooks\user-konstruktionshandbuch-template.md"
@@ -56,39 +105,60 @@ function New-Workspace {
   $userTarget = Join-Path $userRoot "Handbuecher\user-konstruktionshandbuch.md"
   if ((Test-Path $standardSource) -and -not (Test-Path $standardTarget)) { Copy-Item $standardSource $standardTarget }
   if ((Test-Path $userSource) -and -not (Test-Path $userTarget)) { Copy-Item $userSource $userTarget }
-  $workspace = [ordered]@{
-    format = "konstruktionsprogramm.installed-workspace.v1"
-    generatedAt = (Get-Date).ToUniversalTime().ToString("o")
-    paths = [ordered]@{ publicRoot = $publicRoot; userRoot = $userRoot; projectRoot = $projectRoot; standardHandbook = $standardTarget; userHandbook = $userTarget }
-    applications = @(Detect-Applications)
-    hardware = Get-HardwareSnapshot
-    policy = [ordered]@{ pathsEditableOnlyInSettings = $true; networkDefault = "off"; humanApprovalRequired = $true; originalFilesProtected = $true }
-  }
+  $workspace = [ordered]@{ format = "konstruktionsprogramm.installed-workspace.v1"; generatedAt = (Get-Date).ToUniversalTime().ToString("o"); paths = [ordered]@{ publicRoot = $publicRoot; userRoot = $userRoot; projectRoot = $projectRoot; standardHandbook = $standardTarget; userHandbook = $userTarget }; applications = @(Detect-Applications); hardware = Get-HardwareSnapshot; policy = [ordered]@{ pathsEditableOnlyInSettings = $true; networkDefault = "off"; humanApprovalRequired = $true; originalFilesProtected = $true } }
   $workspace | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $InstallRoot "workspace-detection.json") -Encoding UTF8
-  Log "Standardorte, Handbücher, Projektordner und Workspace-Manifest vorbereitet."
 }
+
+
+function New-DesktopShortcut([string]$ServerPath, [string]$AppRoot) {
+  $launcher = Join-Path $InstallRoot "Start-Konstruktionsprogramm.vbs"
+  $serverEscaped = $ServerPath.Replace('"', '""')
+  $appEscaped = $AppRoot.Replace('"', '""')
+  $launcherContent = @"
+Set shell = CreateObject("WScript.Shell")
+shell.Run "powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""$serverEscaped"" -Root ""$appEscaped""", 0, False
+WScript.Sleep 2000
+shell.Run "http://127.0.0.1:8787/", 1, False
+"@
+  Set-Content -LiteralPath $launcher -Value $launcherContent -Encoding ASCII
+  $desktop = [Environment]::GetFolderPath("Desktop")
+  $shortcutPath = Join-Path $desktop "Konstruktionsprogramm.lnk"
+  $shell = New-Object -ComObject WScript.Shell
+  $shortcut = $shell.CreateShortcut($shortcutPath)
+  $shortcut.TargetPath = Join-Path $env:WINDIR "System32\wscript.exe"
+  $shortcut.Arguments = "`"$launcher`""
+  $shortcut.WorkingDirectory = $InstallRoot
+  $shortcut.Description = "Konstruktionsprogramm lokal starten"
+  $shortcut.IconLocation = Join-Path $env:WINDIR "System32\shell32.dll,21"
+  $shortcut.Save()
+  return [ordered]@{ launcher = $launcher; shortcut = $shortcutPath }
+}
+
 try {
-  Log "Installation gestartet. Plug-and-Play-Modus.";
-  Log "PackageRoot: $PackageRoot";
-  Log "InstallRoot: $InstallRoot";
-  Show "Willkommen. Der Assistent prüft jetzt Ollama, das lokale Qwen-Modell, Hardware und installierte CAD-Anwendungen. Standardordner und Handbücher werden automatisch vorbereitet. Es sind keine manuellen PowerShell- oder CMD-Schritte erforderlich." "Konstruktionsprogramm einrichten"
+  Update-Progress 5 "Installation gestartet. Installationsordner wird geprüft."
+  if (-not (Test-Path -LiteralPath $PackageRoot -PathType Container)) { Finish-Error "Der interne Runtime-Ordner wurde nicht gefunden." }
+  Update-Progress 15 "Prüfe die interne KI-Installationskomponente."
   $internalAi = Join-Path $PackageRoot "install-local-ai.ps1"
-  if (-not (Test-Path $internalAi)) { Fail "Die interne KI-Installationskomponente fehlt im Paket." }
-  Log "Prüfe und richte Ollama und qwen3:14b ein.";
+  if (-not (Test-Path $internalAi)) { Finish-Error "Die interne KI-Installationskomponente fehlt im Paket." }
+  Update-Progress 25 "Prüfe Ollama und richte das erforderliche Modell qwen3:14b ein." "Je nach Internet- und Rechnerleistung kann dieser Schritt einige Minuten dauern."
   & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File $internalAi -UpdateIfInstalled -InstallModel -Model "qwen3:14b" *>> $log
-  if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { Fail "Ollama oder das erforderliche Modell konnte nicht eingerichtet werden." }
-  Log "Ollama-/Modellprüfung abgeschlossen.";
+  if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { Finish-Error "Ollama oder das erforderliche Modell konnte nicht eingerichtet werden." }
+  Update-Progress 55 "Ollama und das lokale KI-Modell sind geprüft. Hardware und Autodesk-Anwendungen werden erkannt."
   try { New-Workspace } catch { Log "WARNUNG: Workspace-Erstbereitstellung übersprungen: $($_.Exception.Message)" }
+  Update-Progress 70 "Standardordner, Handbücher und der erste Projektarbeitsbereich werden vorbereitet."
   $localApp = Join-Path $PackageRoot "local-app"
   $server = Join-Path $PackageRoot "local-server.ps1"
-  if (-not (Test-Path (Join-Path $localApp "index.html")) -or -not (Test-Path $server)) { Fail "Die lokale Programmoberfläche ist im Paket unvollständig." }
+  if (-not (Test-Path (Join-Path $localApp "index.html")) -or -not (Test-Path $server)) { Finish-Error "Die lokale Programmoberfläche ist im Paket unvollständig." }
+  Remove-Item -Recurse -Force -ErrorAction SilentlyContinue -LiteralPath (Join-Path $InstallRoot "local-app")
   Copy-Item -Recurse -Force -LiteralPath $localApp -Destination (Join-Path $InstallRoot "local-app")
   Copy-Item -Force -LiteralPath $server -Destination (Join-Path $InstallRoot "local-server.ps1")
-  Log "Lokale Programmdateien installiert.";
+  Update-Progress 88 "Programmdateien wurden installiert. Lokale Oberfläche wird gestartet."
   $serverPath = Join-Path $InstallRoot "local-server.ps1"
   Start-Process -FilePath "powershell.exe" -ArgumentList "-NoLogo -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$serverPath`" -Root `"$(Join-Path $InstallRoot 'local-app')`"" -WorkingDirectory $InstallRoot -WindowStyle Hidden
   Start-Sleep -Seconds 2
   Start-Process "http://127.0.0.1:8787/"
-  Log "Programm gestartet: http://127.0.0.1:8787/";
-  Show "Die Einrichtung ist abgeschlossen. Standardordner, Handbücher und die Konstruktionsoberfläche wurden vorbereitet." "Konstruktionsprogramm bereit"
-} catch { Fail $_.Exception.Message }
+  $desktopInfo = New-DesktopShortcut $serverPath (Join-Path $InstallRoot "local-app")
+  Update-Progress 100 "Installation abgeschlossen. Das Programm wurde im Browser geöffnet." "Desktop-Verknüpfung: Konstruktionsprogramm`nInstallationspfad: $InstallRoot`nVerknüpfung: $($desktopInfo.shortcut)"
+  $closeButton.IsEnabled = $true
+  $window.ShowDialog() | Out-Null
+} catch { Finish-Error $_.Exception.Message }
