@@ -44,12 +44,16 @@ $wix = New-Object System.Text.StringBuilder
 [void]$wix.AppendLine('  <Fragment>')
 [void]$wix.AppendLine('    <ComponentGroup Id="ApplicationFiles" Directory="INSTALLFOLDER">')
 $index = 0
+$md5 = [System.Security.Cryptography.MD5]::Create()
 foreach ($file in $files) {
   $index++
   $componentId = "cmp$index"
   $fileId = "fil$index"
   $source = XmlEscape $file.FullName
-  [void]$wix.AppendLine(('      <Component Id="{0}" Guid="*">' -f $componentId))
+  $relativePath = [System.IO.Path]::GetRelativePath($publishDir, $file.FullName).Replace('\', '/')
+  $guidBytes = $md5.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($relativePath))
+  $componentGuid = ([System.Guid]::new($guidBytes)).ToString().ToUpperInvariant()
+  [void]$wix.AppendLine(('      <Component Id="{0}" Guid="{1}">' -f $componentId, $componentGuid))
   [void]$wix.AppendLine(('        <File Id="{0}" Source="{1}" />' -f $fileId, $source))
   [void]$wix.AppendLine('      </Component>')
 }
