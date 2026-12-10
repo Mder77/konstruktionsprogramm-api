@@ -20,5 +20,6 @@ Jede Änderung an Quellcode, Installer, Buildquelle, produktwirksamer Dokumentat
 | R1.4.9 | 2026-12-10 | WiX-GUID-Buildkorrektur | Für jede Datei werden stabile, aus dem relativen Installationspfad abgeleitete Component-GUIDs erzeugt, damit gleichnamige lokalisierte Ressourcen-DLLs keine doppelten GUIDs mehr erhalten. |
 | R1.4.10 | 2026-12-10 | WiX-Burn-Buildkorrektur | Die WiX-Bal-Erweiterung wird im GitHub-Windows-Runner vor dem Bootstrapper-Build explizit installiert. |
 | R1.4.11 | 2026-12-10 | WiX-Burn-Buildkorrektur | Die Bal-Erweiterung wird global in den WiX-Erweiterungscache installiert, damit der Bootstrapper sie unabhängig vom Arbeitsverzeichnis findet. |
+| R1.4.12 | 2026-12-10 | WiX-Burn-Buildkorrektur | Die Bal-Erweiterung wird passend zur vom Windows-Runner aufgelösten WiX-Version 7.0.1 explizit gepinnt. |
 
-Die nächste Änderung erhält mindestens R1.4.12. Eine fertige Windows-Setup-Datei erhält zusätzlich eine eigene Artefaktbezeichnung und eine Prüfsumme.
+Die nächste Änderung erhält mindestens R1.4.13. Eine fertige Windows-Setup-Datei erhält zusätzlich eine eigene Artefaktbezeichnung und eine Prüfsumme.
