@@ -1,25 +1,12 @@
 
-## 9. Neuer Meilenstein: CAD-Verarbeitungs- und Kopierprozessor
+## 10. Neuer Meilenstein: Standardorte, Handbücher und Erststart
 
-Der bisherige Kopierjournal-Ansatz wird zu einem allgemeinen Datei- und CAD-Verarbeitungsprozessor erweitert. Der Benutzer kann Dateien auswählen und je Datei zwischen reiner Variantenkopie, PDF-/2D-Neuaufbau, Fremd-CAD-/STEP-Neuaufbau, IPT/IAM→IDW, IDW→PDF und IAM→Excel-Stückliste wählen.
+Der Projektarbeitsbereich verwendet jetzt ein Workspace-Manifest v2. Es beschreibt neben Projekt-, Automatisierungs- und Visualisierungspfaden auch gemeinsame Bibliotheken, Kaufteile, Templates, öffentliche Projekte, Standardhandbuch sowie den benutzerbezogenen Bereich für Projekte, User-Handbuch, persönliches Wissen und Logs.
 
-Das neue Journal protokolliert Zielname, erwartete Ausgaben, Referenzstrategie und Status. Drei Referenzstrategien sind vorgesehen: vollständige unabhängige Kopie, Wiederverwendung freigegebener Norm-/Kaufteile und Erhalt ausdrücklich freigegebener Stammreferenzen. Backup und Rollback werden bereits beim Plan erzeugt.
+Die Produktentscheidung lautet: Erststart automatisch, Pfadänderung nur in Einstellungen. Der normale KI-Dialog soll direkt mit der Konstruktion beginnen und keine Dateipfade abfragen. Die WPF-/Windows-Laufzeit muss das Manifest später in tatsächliche Ordner- und Inventor-.ipj-Erstellung umsetzen. Der Webprototyp zeigt und exportiert den Plan; er besitzt in der Linux-Sandbox keinen Zugriff auf Windows-Dateisystem oder Inventor.
 
-Die Oberfläche und die Planungslogik sind implementiert. Die eigentliche Dateiverarbeitung bleibt wie alle CAD-Ausführungen ein freigegebenes Windows-Agentenmanifes. Der Agent muss auf dem Ziel-PC gegen Inventor-Version, Autodesk-Vault-Umgebung, lokale Dateirechte und Projektpfade geprüft werden.
+Das Standard-Konstruktionshandbuch liegt versioniert unter `handbooks/standard-konstruktionshandbuch.md`. Die Vorlage für persönliche Regeln liegt unter `handbooks/user-konstruktionshandbuch-template.md`. Ein persönliches Handbuch darf durch die KI nur als Kandidat erweitert werden. Der Standard bleibt unverändert; Firmen-, User- und Projektregeln werden getrennt angewendet.
 
-### Traceability dieses Meilensteins
+### Architekturentscheidung zur Serverablage
 
-| Anforderung | Artefakt/Nachweis |
-|---|---|
-| Ordner-/Dateiauswahl | `client/src/pages/ProcessingJournal.tsx` |
-| Aufgaben pro Datei | `client/src/lib/processingJournal.ts` |
-| PDF/2D → IPT/IAM/IDW | Prozessoraufgabe `pdf_to_inventor_rebuild` |
-| IPT/IAM → IDW | Prozessoraufgabe `inventor_to_idw` |
-| IDW → PDF | Prozessoraufgabe `idw_to_pdf` |
-| IAM → Excel-Stückliste | Prozessoraufgabe `iam_to_excel_bom` |
-| Variantenkopie | `copy_variant` und `independent_copy` |
-| Stammreferenzen erhalten | `preserve_external_reference` |
-| Backup/Rollback | Journalfelder `backupPath` und `rollbackManifest` |
-| Freigabe vor Ausführung | `humanReviewRequired=true`, Status `ready_for_approval` |
-
-Der aktuelle Nachweis ist ein R1-Planungs- und UI-Nachweis. Echte IPT/IAM/IDW/PDF/Excel-Erzeugung und Inventor-Referaturreparatur sind noch auf dem Windows-PC abzunehmen.
+Gemeinsame Bibliotheken, freigegebene Kaufteile, Templates, Standardhandbuch und öffentliche Projekte werden im Serverbetrieb in einem kontrollierten Firmenbereich abgelegt. Benutzer-Handbuch, persönliche Dialoge und persönliche Projekte werden unter einer Benutzer-ID getrennt. Eine öffentliche Projektfreigabe veröffentlicht niemals automatisch persönliches Handbuchwissen.
