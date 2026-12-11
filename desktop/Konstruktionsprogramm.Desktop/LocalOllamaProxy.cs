@@ -49,9 +49,9 @@ public sealed class LocalOllamaProxy : IDisposable
         object? sender,
         CoreWebView2WebResourceRequestedEventArgs eventArgs)
     {
-        if (!eventArgs.Request.Uri.StartsWith(
-                $"{MainWindow.LocalOrigin}{ProxyPrefix}/",
-                StringComparison.OrdinalIgnoreCase))
+        if (!Uri.TryCreate(eventArgs.Request.Uri, UriKind.Absolute, out var requestUri)
+            || !IsKnownLocalHost(requestUri.Host)
+            || !requestUri.AbsolutePath.StartsWith($"{ProxyPrefix}/", StringComparison.OrdinalIgnoreCase))
         {
             return;
         }
@@ -275,6 +275,10 @@ public sealed class LocalOllamaProxy : IDisposable
 
         return null;
     }
+
+    private static bool IsKnownLocalHost(string host) =>
+        host.Equals("app.konstruktionsprogramm.local", StringComparison.OrdinalIgnoreCase)
+        || host.Equals("appassets.example", StringComparison.OrdinalIgnoreCase);
 
     private static CoreWebView2WebResourceResponse CreateJsonResponse(
         CoreWebView2Environment environment,
