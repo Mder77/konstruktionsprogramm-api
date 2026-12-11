@@ -12,21 +12,8 @@
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="Konstruktionsprogramm" />
     </StandardDirectory>
-    <StandardDirectory Id="ProgramMenuFolder">
-      <Directory Id="ApplicationProgramsFolder" Name="Konstruktionsprogramm" />
-    </StandardDirectory>
-    <StandardDirectory Id="DesktopFolder" />
-    <DirectoryRef Id="INSTALLFOLDER">
-      <Component Id="ApplicationShortcuts" Guid="9C8C5E3D-8E35-4DA1-9C1D-3E835BCE0D90">
-        <Shortcut Id="StartMenuShortcut" Directory="ApplicationProgramsFolder" Name="Konstruktionsprogramm" Target="[INSTALLFOLDER]Konstruktionsprogramm.exe" WorkingDirectory="INSTALLFOLDER" />
-        <Shortcut Id="DesktopShortcut" Directory="DesktopFolder" Name="Konstruktionsprogramm" Target="[INSTALLFOLDER]Konstruktionsprogramm.exe" WorkingDirectory="INSTALLFOLDER" />
-        <RemoveFolder Id="ApplicationProgramsFolder" On="uninstall" />
-        <RegistryValue Root="HKLM" Key="Software\Konstruktionsprogramm" Name="ShortcutsCreated" Type="integer" Value="1" KeyPath="yes" />
-      </Component>
-    </DirectoryRef>
     <Feature Id="MainFeature" Title="Konstruktionsprogramm" Level="1">
       <ComponentGroupRef Id="ApplicationFiles" />
-      <ComponentRef Id="ApplicationShortcuts" />
     </Feature>
   </Package>
 </Wix>
