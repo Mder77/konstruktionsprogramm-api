@@ -67,7 +67,10 @@ public partial class MainWindow : Window
             Frontend.CoreWebView2.NavigationStarting += OnNavigationStarting;
             Frontend.CoreWebView2.NavigationCompleted += OnNavigationCompleted;
             Frontend.CoreWebView2.NewWindowRequested += OnNewWindowRequested;
-            Frontend.Source = new Uri($"{LocalOrigin}/index.html");
+            // Die React-Router-Anwendung erwartet die Root-Route. Der direkte
+            // Aufruf von /index.html würde wouter als unbekannte Fachroute
+            // behandeln und deshalb die sichtbare 404-Seite anzeigen.
+            Frontend.Source = new Uri($"{LocalOrigin}/");
             ConnectionStatus.Text = "Native Desktop-Oberfläche bereit";
         }
         catch (Exception exception)

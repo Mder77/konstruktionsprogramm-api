@@ -39,6 +39,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={ConstructionWorkbench} />
+      <Route path="/index.html" component={ConstructionWorkbench} />
       <Route path="/kopierjournal" component={Home} />
       <Route path="/verarbeitungsjournal" component={ProcessingJournal} />
       <Route path="/compliance-audit" component={ComplianceAudit} />
