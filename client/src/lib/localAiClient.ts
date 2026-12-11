@@ -34,7 +34,15 @@ export async function testOllama(settings: LocalAiSettings): Promise<ConnectionR
     const response = await fetch(`${settings.ollamaUrl.replace(/\/$/, "")}/api/tags`, {
       headers: { Accept: "application/json" },
     });
-    if (!response.ok) return { ok: false, message: `Ollama antwortet mit HTTP ${response.status}.` };
+    if (!response.ok) {
+      const detail = await response.text().catch(() => "");
+      try {
+        const payload = JSON.parse(detail) as { error?: string };
+        return { ok: false, message: payload.error || `Ollama antwortet mit HTTP ${response.status}.` };
+      } catch {
+        return { ok: false, message: `Ollama antwortet mit HTTP ${response.status}.` };
+      }
+    }
     const payload = await response.json() as { models?: Array<{ name?: string }> };
     const available = payload.models?.some(model => model.name === settings.model || model.name?.startsWith(`${settings.model}:`));
     return available

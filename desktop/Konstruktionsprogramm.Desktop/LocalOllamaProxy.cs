@@ -29,7 +29,7 @@ public sealed class LocalOllamaProxy : IDisposable
         Timeout = TimeSpan.FromSeconds(120),
     };
     private readonly SemaphoreSlim _ollamaStartLock = new(1, 1);
-    private bool _ollamaStartChecked;
+    private Process? _ollamaProcess;
     private string? _ollamaExecutable;
 
     public void Register(CoreWebView2 webView)
@@ -89,10 +89,7 @@ public sealed class LocalOllamaProxy : IDisposable
 
         try
         {
-            if (relativePath == "/api/tags")
-            {
-                await EnsureOllamaProcessAsync();
-            }
+            await EnsureOllamaProcessAsync();
 
             using var outgoing = new HttpRequestMessage(
                 new HttpMethod(request.Method),
@@ -139,32 +136,65 @@ public sealed class LocalOllamaProxy : IDisposable
         await _ollamaStartLock.WaitAsync();
         try
         {
-            if (_ollamaStartChecked) return;
-            _ollamaStartChecked = true;
+            if (await IsOllamaReachableAsync()) return;
+
             _ollamaExecutable = FindOllamaExecutable();
             if (_ollamaExecutable is null) return;
 
             // Nur die bekannte, lokale Ollama-Anwendung darf gestartet werden;
             // es wird keine Shell und kein frei formulierter Befehl verwendet.
-            var startInfo = new ProcessStartInfo
+            if (_ollamaProcess is null || _ollamaProcess.HasExited)
             {
-                FileName = _ollamaExecutable,
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                WindowStyle = ProcessWindowStyle.Hidden,
-                WorkingDirectory = Path.GetDirectoryName(_ollamaExecutable) ?? AppContext.BaseDirectory,
-            };
-            startInfo.ArgumentList.Add("serve");
-            using var process = Process.Start(startInfo);
-            await Task.Delay(TimeSpan.FromSeconds(2));
+                var startInfo = new ProcessStartInfo
+                {
+                    FileName = _ollamaExecutable,
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    WindowStyle = ProcessWindowStyle.Hidden,
+                    WorkingDirectory = Path.GetDirectoryName(_ollamaExecutable) ?? AppContext.BaseDirectory,
+                };
+                startInfo.ArgumentList.Add("serve");
+                startInfo.Environment["OLLAMA_HOST"] = "127.0.0.1:11434";
+                _ollamaProcess = Process.Start(startInfo);
+            }
+
+            // Der Dienst kann beim ersten Start mehrere Sekunden benötigen.
+            // Es wird ausschließlich der feste Loopback-Endpunkt geprüft.
+            for (var attempt = 0; attempt < 15; attempt++)
+            {
+                if (await IsOllamaReachableAsync()) return;
+                await Task.Delay(TimeSpan.FromSeconds(1));
+            }
         }
         catch (Exception exception) when (exception is InvalidOperationException or System.ComponentModel.Win32Exception or UnauthorizedAccessException)
         {
             _ollamaExecutable = null;
+            _ollamaProcess = null;
         }
         finally
         {
             _ollamaStartLock.Release();
+        }
+    }
+
+    private async Task<bool> IsOllamaReachableAsync()
+    {
+        using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+        try
+        {
+            using var response = await _httpClient.GetAsync(
+                $"{LoopbackBaseUrl}/api/tags",
+                HttpCompletionOption.ResponseHeadersRead,
+                cancellation.Token);
+            return true;
+        }
+        catch (HttpRequestException)
+        {
+            return false;
+        }
+        catch (TaskCanceledException)
+        {
+            return false;
         }
     }
 
