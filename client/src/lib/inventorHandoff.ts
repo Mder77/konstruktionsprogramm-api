@@ -6,7 +6,7 @@ export type InventorHandoffManifest = {
   projectName: string;
   description: string;
   createdAt: string;
-  status: "prepared";
+  status: "prepared" | "approved";
   mainSkeleton: string;
   mainCoordinateSystem: "WCS";
   modules: Array<SpatialPlannerModule & { suggestedFileName: string; inventorAction: "create_skeleton" | "insert_finished_part" }>;

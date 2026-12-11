@@ -21,6 +21,8 @@ public sealed class LocalOllamaProxy : IDisposable
 {
     public const string ProxyPrefix = "/api/local-ai/ollama";
     private const string LoopbackBaseUrl = "http://127.0.0.1:11434";
+    private const string WhisperLoopbackBaseUrl = "http://127.0.0.1:8178";
+    private const int MaxWhisperAudioBytes = 16 * 1024 * 1024;
     private readonly HttpClient _httpClient = new(new SocketsHttpHandler
     {
         ConnectTimeout = TimeSpan.FromSeconds(3),
@@ -43,42 +45,115 @@ public sealed class LocalOllamaProxy : IDisposable
 
     private async void OnWebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs eventArgs)
     {
+        string? requestId = null;
+        var responseType = "local-ai-response";
         try
         {
             using var document = JsonDocument.Parse(eventArgs.WebMessageAsJson);
             var root = document.RootElement;
-            if (!root.TryGetProperty("type", out var type)
-                || !string.Equals(type.GetString(), "local-ai-request", StringComparison.Ordinal)) return;
+            if (!root.TryGetProperty("type", out var type)) return;
+            var requestType = type.GetString();
+            if (string.Equals(requestType, "local-whisper-request", StringComparison.Ordinal))
+            {
+                responseType = "local-whisper-response";
+            }
+            else if (!string.Equals(requestType, "local-ai-request", StringComparison.Ordinal)) return;
 
-            var id = root.TryGetProperty("id", out var idElement) ? idElement.GetString() : null;
+            requestId = root.TryGetProperty("id", out var idElement) ? idElement.GetString() : null;
             var method = root.TryGetProperty("method", out var methodElement) ? methodElement.GetString() : null;
             var path = root.TryGetProperty("path", out var pathElement) ? pathElement.GetString() : null;
             var body = root.TryGetProperty("body", out var bodyElement) && bodyElement.ValueKind != JsonValueKind.Null
                 ? bodyElement.GetRawText()
                 : null;
-            var result = await HandleRequestAsync(method ?? string.Empty, path ?? string.Empty, body);
-            PostResponse(id, result.StatusCode, result.Body);
+            var result = responseType == "local-whisper-response"
+                ? await HandleWhisperRequestAsync(body)
+                : await HandleRequestAsync(method ?? string.Empty, path ?? string.Empty, body);
+            PostResponse(responseType, requestId, result.StatusCode, result.Body);
         }
         catch (JsonException exception)
         {
-            PostResponse(null, (int)HttpStatusCode.BadRequest, JsonSerializer.Serialize(new { error = $"Ungültige lokale KI-Anfrage: {exception.Message}" }));
+            PostResponse(responseType, requestId, (int)HttpStatusCode.BadRequest, JsonSerializer.Serialize(new { error = $"Ungültige lokale KI-Anfrage: {exception.Message}" }));
         }
         catch (Exception exception) when (exception is InvalidOperationException or ObjectDisposedException)
         {
-            PostResponse(null, (int)HttpStatusCode.InternalServerError, JsonSerializer.Serialize(new { error = $"Die lokale KI-Brücke konnte die Anfrage nicht verarbeiten: {exception.Message}" }));
+            PostResponse(responseType, requestId, (int)HttpStatusCode.InternalServerError, JsonSerializer.Serialize(new { error = $"Die lokale KI-Brücke konnte die Anfrage nicht verarbeiten: {exception.Message}" }));
+        }
+        catch (Exception exception)
+        {
+            // Jede gültige Anfrage erhält eine Antwort mit derselben ID. Ohne
+            // diese Korrelation wartet der React-Client bis zu seinem Timeout,
+            // obwohl die native Bridge den Fehler bereits kennt.
+            PostResponse(responseType, requestId, (int)HttpStatusCode.InternalServerError, JsonSerializer.Serialize(new { error = $"Unerwarteter Fehler der lokalen KI-Brücke: {exception.Message}" }));
         }
     }
 
-    private void PostResponse(string? id, int statusCode, string body)
+    private void PostResponse(string responseType, string? id, int statusCode, string body)
     {
         _webView?.PostWebMessageAsJson(JsonSerializer.Serialize(new
         {
-            type = "local-ai-response",
+            type = responseType,
             id,
             statusCode,
             ok = statusCode is >= 200 and < 300,
             body,
         }));
+    }
+
+    private async Task<BridgeResult> HandleWhisperRequestAsync(string? body)
+    {
+        if (string.IsNullOrWhiteSpace(body)) return Error(HttpStatusCode.BadRequest, "Die Whisper-Anfrage enthält keine Audiodaten.");
+
+        try
+        {
+            using var document = JsonDocument.Parse(body);
+            var root = document.RootElement;
+            var encodedAudio = root.TryGetProperty("audioBase64", out var audioElement)
+                ? audioElement.GetString()
+                : null;
+            if (string.IsNullOrWhiteSpace(encodedAudio)) return Error(HttpStatusCode.BadRequest, "Die Whisper-Anfrage enthält keine Base64-Audiodaten.");
+
+            byte[] audio;
+            try
+            {
+                audio = Convert.FromBase64String(encodedAudio);
+            }
+            catch (FormatException)
+            {
+                return Error(HttpStatusCode.BadRequest, "Die Whisper-Audiodaten sind nicht gültig codiert.");
+            }
+
+            if (audio.Length == 0) return Error(HttpStatusCode.BadRequest, "Die Whisper-Audiodatei ist leer.");
+            if (audio.Length > MaxWhisperAudioBytes) return Error(HttpStatusCode.RequestEntityTooLarge, "Die Whisper-Audiodatei ist größer als 16 MB.");
+
+            var language = root.TryGetProperty("language", out var languageElement)
+                ? languageElement.GetString()
+                : "de";
+            using var form = new MultipartFormDataContent();
+            using var audioContent = new ByteArrayContent(audio);
+            audioContent.Headers.ContentType = new MediaTypeHeaderValue("audio/webm");
+            form.Add(audioContent, "file", "konstruktionsauftrag.webm");
+            form.Add(new StringContent(string.IsNullOrWhiteSpace(language) ? "de" : language), "language");
+
+            using var request = new HttpRequestMessage(HttpMethod.Post, $"{WhisperLoopbackBaseUrl}/transcribe")
+            {
+                Content = form,
+            };
+            using var response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+            var responseBody = await response.Content.ReadAsStringAsync();
+            return new BridgeResult((int)response.StatusCode, responseBody);
+        }
+        catch (JsonException exception)
+        {
+            return Error(HttpStatusCode.BadRequest, $"Ungültige Whisper-Anfrage: {exception.Message}");
+        }
+        catch (TaskCanceledException)
+        {
+            return Error(HttpStatusCode.GatewayTimeout, "Der lokale Whisper-Dienst hat innerhalb des Zeitlimits nicht geantwortet. Ziel: 127.0.0.1:8178.");
+        }
+        catch (HttpRequestException exception)
+        {
+            return Error(HttpStatusCode.BadGateway, $"Der lokale Whisper-Dienst ist nicht erreichbar. Technischer Grund: {exception.Message}");
+        }
     }
 
     private async Task<BridgeResult> HandleRequestAsync(string method, string path, string? body)

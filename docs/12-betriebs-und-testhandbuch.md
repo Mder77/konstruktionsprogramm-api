@@ -31,3 +31,17 @@ Die empfohlene Reihenfolge lautet:
 Arbeitet der Anwender am nächsten Tag an einem anderen Vorhaben, wird dieses aus der Liste gespeicherter Projekte geöffnet. Beschreibung, Projektchat, Recherche, Annahmen, Entscheidungen und Manifeste bleiben getrennt. Wird die Beschreibung eines bestehenden Projekts erweitert, muss die Anwendung den betroffenen Struktur- und Freigabestand sichtbar als erneut prüfpflichtig markieren.
 
 Die Hauptnavigation verwendet allgemeine Begriffe. „Industrieanlage“, „Dampflok“ und „Gemüsefahrzeug“ sind Projektbeispiele und keine fest eingebauten Arbeitsbereiche.
+
+## 12. Projektchat: Diagnose der lokalen KI-Brücke
+
+Der Button „Mit lokaler KI analysieren“ verwendet ausschließlich die typisierte WebView2-Nachrichtenbrücke. Der Browser sendet eine Korrelations-ID; WPF reicht den freigegebenen Auftrag intern an den lokalen Dienst unter `127.0.0.1:11434` weiter und antwortet mit derselben ID. Direkte Browserzugriffe auf Ollama sind nicht erforderlich.
+
+Beim ersten Aufruf darf die Brücke den lokalen Ollama-Dienst automatisch starten. Der Projektchat wartet deshalb bis zu 150 Sekunden; dieses Zeitfenster liegt über dem nativen Dienst-/HTTP-Limit und verhindert den früheren voreiligen 10-Sekunden-Abbruch. Bei HTTP-Fehlern wird die technische Meldung aus der lokalen Bridge im Projektchat angezeigt. Bleibt eine gültige Nachricht ohne Antwort, ist der native Installerstand beziehungsweise die WebView2-Initialisierung zu prüfen; die Bridge muss auch bei unerwarteten Ausnahmen eine korrelierte Fehlerantwort liefern.
+
+## 13. Windows-PC-Smoke-Test: Inventor erzeugt Bauteile
+
+Dieser Test darf erst nach Installation auf einem Windows-PC mit erkannter Inventor-Version durchgeführt werden. Im Projektarbeitsbereich werden Projektname und Beschreibung gespeichert, die Skeleton-Struktur wird analysiert und anschließend über **Freigeben, Inventor starten und Bauteile erzeugen** ausdrücklich freigegeben. Die native Brücke muss daraufhin Inventor öffnen und in `Dokumente\\Konstruktionsprogramm Projekte\\<Projekt>\\CAD\\Inventor` mindestens das Haupt-Skeleton als `.ipt`, ein `.ipt` je freigegebenem Modul und die Hauptbaugruppe als `.iam` erzeugen.
+
+Nach dem Lauf sind die erzeugten Dateien in Inventor zu öffnen und auf gültige Dokumenttypen, WCS/UCS-Platzierung, erwartete Dateinamen und lesbare Referenzen zu prüfen. Unter `_automation\\inventor\\logs` muss ein Ausführungsprotokoll mit `status=created`, Skeleton-Pfad, Baugruppenpfad und Part-Anzahl liegen. Bei fehlender Freigabe darf die native Brücke keine Inventor-Erzeugung starten. Ein fehlgeschlagener COM-Aufruf ist ein Testfehler und darf nicht als erfolgreiche CAD-Erzeugung angezeigt werden.
+
+Die Sandbox kann diesen Test nicht ersetzen: Sie enthält weder Windows-COM noch Inventor. Vor einer Firmenauslieferung sind deshalb zusätzlich der native .NET-Build, Installer, Erkennung der installierten Inventor-Version, dieser Smoke-Test und die menschliche technische Prüfung zu dokumentieren.

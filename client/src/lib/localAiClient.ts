@@ -12,6 +12,10 @@ export const DEFAULT_LOCAL_AI_SETTINGS: LocalAiSettings = {
   model: "qwen3:14b",
 };
 
+// Der native Host kann Ollama beim ersten Aufruf starten. Das umfasst den
+// Dienststart und bei großen lokalen Modellen zusätzlich die Modellantwort.
+export const LOCAL_AI_BRIDGE_TIMEOUT_MS = 150_000;
+
 export function loadLocalAiSettings(): LocalAiSettings {
   try {
     const saved = JSON.parse(localStorage.getItem("localAiSettings") || "{}") as Partial<LocalAiSettings>;
@@ -21,6 +25,9 @@ export function loadLocalAiSettings(): LocalAiSettings {
       // R1.4.30 keeps Ollama inside the native loopback bridge; arbitrary
       // browser or external URLs must never become a data-transfer target.
       ollamaUrl: DEFAULT_LOCAL_AI_SETTINGS.ollamaUrl,
+      // Whisper is transported by the native bridge as well; the loopback
+      // URL remains an internal WPF target and is never fetched by React.
+      whisperUrl: DEFAULT_LOCAL_AI_SETTINGS.whisperUrl,
     };
   } catch {
     return DEFAULT_LOCAL_AI_SETTINGS;
@@ -30,6 +37,7 @@ export function loadLocalAiSettings(): LocalAiSettings {
 export type ConnectionResult = { ok: boolean; message: string; detail?: string };
 
 type NativeWebView = { postMessage: (message: unknown) => void; addEventListener: (type: "message", listener: (event: MessageEvent) => void) => void; removeEventListener: (type: "message", listener: (event: MessageEvent) => void) => void };
+type NativeResponse = { type?: string; id?: string; statusCode?: number; body?: string };
 
 function nativeWebView(): NativeWebView | null {
   const candidate = (window as Window & { chrome?: { webview?: NativeWebView } }).chrome?.webview;
@@ -41,15 +49,57 @@ async function requestLocalAi(path: "/api/health" | "/api/tags" | "/api/chat", m
   if (!webView) return fetch(`${DEFAULT_LOCAL_AI_SETTINGS.ollamaUrl}${path}`, { method, headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined });
   const id = crypto.randomUUID();
   return new Promise<Response>((resolve, reject) => {
-    const timeout = window.setTimeout(() => { webView.removeEventListener("message", onMessage); reject(new Error("Die native WebView2-Nachrichtenbrücke antwortet nicht innerhalb des Zeitlimits.")); }, 10000);
+    const timeout = window.setTimeout(() => { webView.removeEventListener("message", onMessage); reject(new Error(`Die native WebView2-Nachrichtenbrücke antwortet nicht innerhalb von ${LOCAL_AI_BRIDGE_TIMEOUT_MS / 1000} Sekunden. Bitte prüfen Sie Ollama und das konfigurierte Modell.`)); }, LOCAL_AI_BRIDGE_TIMEOUT_MS);
     const onMessage = (event: MessageEvent) => {
-      const response = event.data as { type?: string; id?: string; statusCode?: number; body?: string };
+      let response: NativeResponse | null;
+      try {
+        response = typeof event.data === "string" ? JSON.parse(event.data) as typeof response : event.data as typeof response;
+      } catch {
+        return;
+      }
+      if (!response || typeof response !== "object") return;
       if (response.type !== "local-ai-response" || response.id !== id) return;
       window.clearTimeout(timeout); webView.removeEventListener("message", onMessage);
       resolve(new Response(response.body || "{}", { status: response.statusCode || 500, headers: { "Content-Type": "application/json" } }));
     };
     webView.addEventListener("message", onMessage);
     webView.postMessage({ type: "local-ai-request", id, method, path, body: body ?? null });
+  });
+}
+
+function audioToBase64(audio: Blob): Promise<string> {
+  return audio.arrayBuffer().then(buffer => {
+    const bytes = new Uint8Array(buffer);
+    let binary = "";
+    const chunkSize = 0x8000;
+    for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+      const end = Math.min(offset + chunkSize, bytes.length);
+      for (let index = offset; index < end; index += 1) binary += String.fromCharCode(bytes[index]);
+    }
+    return btoa(binary);
+  });
+}
+
+async function requestLocalWhisper(audio: Blob, language: string): Promise<Response> {
+  const webView = nativeWebView();
+  if (!webView) throw new Error("Die lokale Whisper-Spracheingabe ist nur in der installierten nativen Desktop-Anwendung verfügbar.");
+  const id = crypto.randomUUID();
+  const audioBase64 = await audioToBase64(audio);
+  return new Promise<Response>((resolve, reject) => {
+    const timeout = window.setTimeout(() => { webView.removeEventListener("message", onMessage); reject(new Error(`Die native Whisper-Brücke antwortet nicht innerhalb von ${LOCAL_AI_BRIDGE_TIMEOUT_MS / 1000} Sekunden.`)); }, LOCAL_AI_BRIDGE_TIMEOUT_MS);
+    const onMessage = (event: MessageEvent) => {
+      let response: NativeResponse | null;
+      try {
+        response = typeof event.data === "string" ? JSON.parse(event.data) as NativeResponse : event.data as NativeResponse;
+      } catch {
+        return;
+      }
+      if (!response || typeof response !== "object" || response.type !== "local-whisper-response" || response.id !== id) return;
+      window.clearTimeout(timeout); webView.removeEventListener("message", onMessage);
+      resolve(new Response(response.body || "{}", { status: response.statusCode || 500, headers: { "Content-Type": "application/json" } }));
+    };
+    webView.addEventListener("message", onMessage);
+    webView.postMessage({ type: "local-whisper-request", id, body: { audioBase64, language } });
   });
 }
 
@@ -78,13 +128,14 @@ export async function testOllama(settings: LocalAiSettings): Promise<ConnectionR
     return available
       ? { ok: true, message: "Ollama erreichbar; Qwen-Modell gefunden." }
       : { ok: false, message: "Ollama erreichbar, aber das konfigurierte Modell wurde nicht gefunden.", detail: "Der Installationsdialog richtet das Modell automatisch ein." };
-  } catch {
+  } catch (error) {
     const runningInNativeShell = window.location.origin === "https://app.konstruktionsprogramm.local";
+    const technicalDetail = error instanceof Error ? error.message : "Unbekannter Fehler der lokalen KI-Brücke.";
     return {
       ok: false,
       message: "Ollama ist lokal nicht erreichbar.",
       detail: runningInNativeShell
-        ? "Die native Anwendung hat Ollama nicht erreicht. Bitte die lokale KI-Prüfung erneut starten."
+        ? technicalDetail
         : "Diese Prüfung funktioniert nur in der installierten nativen Desktop-Anwendung, nicht in einem normalen Browserfenster.",
     };
   }
@@ -93,7 +144,15 @@ export async function testOllama(settings: LocalAiSettings): Promise<ConnectionR
 export async function generateConstructionPlan(settings: LocalAiSettings, prompt: string, knowledge?: KnowledgeStore, projectName?: string): Promise<{ raw: string; parsed: Record<string, unknown> }> {
   const activeKnowledge = knowledge ?? loadKnowledgeStore();
   const response = await requestLocalAi("/api/chat", "POST", { model: settings.model, stream: false, format: "json", options: { temperature: 0.15, num_ctx: 32768 }, messages: [{ role: "system", content: `Antworte ausschließlich mit validem JSON. Plane zuerst Skeletons. Verwende skeletonPolicy required_for_large_assemblies. Wende nur freigegebene Wissensregeln an. Neue Erkenntnisse darfst du als prüfpflichtige Kandidaten vorschlagen, aber nicht selbst freigeben.\n\nFreigegebenes Wissen:\n${buildKnowledgeContext(activeKnowledge, projectName)}` }, { role: "user", content: prompt }] });
-  if (!response.ok) throw new Error(`Ollama-Aufruf fehlgeschlagen (HTTP ${response.status}).`);
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    let errorMessage: string | undefined;
+    try {
+      const payload = JSON.parse(detail) as { error?: string };
+      errorMessage = payload.error;
+    } catch { /* Die native Bridge darf auch eine nicht-JSON-Antwort liefern. */ }
+    throw new Error(errorMessage || `Ollama-Aufruf fehlgeschlagen (HTTP ${response.status}).`);
+  }
   const payload = await response.json() as { message?: { content?: string } };
   const raw = payload.message?.content || "";
   let parsed: Record<string, unknown>;
@@ -102,11 +161,17 @@ export async function generateConstructionPlan(settings: LocalAiSettings, prompt
 }
 
 export async function transcribeLocalWhisper(settings: LocalAiSettings, audio: Blob): Promise<string> {
-  const form = new FormData();
-  form.append("file", audio, "konstruktionsauftrag.webm");
-  form.append("language", "de");
-  const response = await fetch(`${settings.whisperUrl.replace(/\/$/, "")}/transcribe`, { method: "POST", body: form });
-  if (!response.ok) throw new Error(`Whisper-Aufruf fehlgeschlagen (HTTP ${response.status}).`);
+  void settings;
+  const response = await requestLocalWhisper(audio, "de");
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    let errorMessage: string | undefined;
+    try {
+      const payload = JSON.parse(detail) as { error?: string };
+      errorMessage = payload.error;
+    } catch { /* Die native Bridge darf auch eine nicht-JSON-Antwort liefern. */ }
+    throw new Error(errorMessage || `Whisper-Aufruf fehlgeschlagen (HTTP ${response.status}).`);
+  }
   const payload = await response.json() as { text?: string };
   if (!payload.text) throw new Error("Whisper hat keinen Text zurückgegeben.");
   return payload.text;
