@@ -29,6 +29,7 @@
         SourceFile="$(var.WebView2Bootstrapper)"
         Compressed="yes"
         PerMachine="yes"
+        Permanent="yes"
         Vital="yes"
         DetectCondition="WebView2RuntimeMachineVersion OR WebView2RuntimeUserVersion"
         InstallCondition="NOT (REMOVE OR (WebView2RuntimeMachineVersion OR WebView2RuntimeUserVersion))"
