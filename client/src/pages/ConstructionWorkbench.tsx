@@ -6,8 +6,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { AlertCircle, Check, ChevronRight, FileJson, Film, FolderOpen, Loader2, Mic, ShieldCheck, Sparkles, Square, Wrench } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
-import { DEFAULT_LOCAL_AI_SETTINGS, constructionPrompt, generateConstructionPlan, testOllama, transcribeLocalWhisper } from "@/lib/localAiClient";
-import { getActiveProject, loadProjectRegistry, setActiveProject, upsertProject, type ProjectRegistryEntry } from "@/lib/projectRegistry";
+import { DEFAULT_LOCAL_AI_SETTINGS, constructionPrompt, generateConstructionPlan, transcribeLocalWhisper } from "@/lib/localAiClient";
+import { getActiveProject, loadProjectRegistry, setActiveProject, upsertProject, type ProjectDescriptionVersion, type ProjectRegistryEntry } from "@/lib/projectRegistry";
 
 type StepStatus = "offen" | "bereit" | "freigegeben";
 type RecordingTarget = "brief" | "projectName";
@@ -37,6 +37,8 @@ export default function ConstructionWorkbench() {
   const [projects, setProjects] = useState<ProjectRegistryEntry[]>(() => loadProjectRegistry());
   const [projectName, setProjectName] = useState(() => getActiveProject()?.name || "");
   const [brief, setBrief] = useState(() => getActiveProject()?.description || "");
+  const [projectCreated, setProjectCreated] = useState(() => Boolean(getActiveProject()?.name));
+  const [descriptionVersions, setDescriptionVersions] = useState<ProjectDescriptionVersion[]>(() => getActiveProject()?.descriptionVersions || []);
   const [descriptionSaved, setDescriptionSaved] = useState(() => Boolean(getActiveProject()?.description));
   const [structureApproved, setStructureApproved] = useState(false);
   const [plan, setPlan] = useState<Plan | null>(null);
@@ -68,6 +70,8 @@ export default function ConstructionWorkbench() {
     if (!selected || !setActiveProject(id)) return;
     setProjectName(selected.name);
     setBrief(selected.description);
+    setProjectCreated(true);
+    setDescriptionVersions(selected.descriptionVersions || []);
     setDescriptionSaved(Boolean(selected.description));
     setPlan(null);
     setStructureApproved(false);
@@ -77,6 +81,7 @@ export default function ConstructionWorkbench() {
 
   function updateProjectName(value: string) {
     setProjectName(value);
+    setProjectCreated(false);
     setDescriptionSaved(false);
     setStructureApproved(false);
   }
@@ -87,7 +92,29 @@ export default function ConstructionWorkbench() {
     setStructureApproved(false);
   }
 
+  function createProject() {
+    const name = projectName.trim();
+    if (!name) {
+      setError("Bitte zuerst einen Projektnamen eingeben.");
+      return;
+    }
+    const entry = upsertProject({ id: `KP-${Date.now()}`, name, description: "", createdAt: new Date().toISOString(), manifestPaths: [`${name}-gesamtauftrag.json`] });
+    setActiveProject(entry.id);
+    setProjects(loadProjectRegistry());
+    setProjectCreated(true);
+    setDescriptionVersions([]);
+    setDescriptionSaved(false);
+    setPlan(null);
+    setStructureApproved(false);
+    setMessage(`Projekt „${entry.name}“ wurde angelegt. Jetzt kann das projektbezogene Pflichtenheft erfasst werden.`);
+    setError("");
+  }
+
   function saveProjectDescription() {
+    if (!projectCreated) {
+      setError("Bitte zuerst das Projekt anlegen oder ein gespeichertes Projekt öffnen.");
+      return;
+    }
     const name = projectName.trim();
     const description = brief.trim();
     if (!name || !description) {
@@ -95,9 +122,11 @@ export default function ConstructionWorkbench() {
       return;
     }
     const active = getActiveProject();
-    const entry = upsertProject({ id: active?.name === name ? active.id : `KP-${Date.now()}`, name, description, createdAt: active?.createdAt || new Date().toISOString(), manifestPaths: [`${name}-gesamtauftrag.json`] });
+    const version: ProjectDescriptionVersion = { version: (active?.descriptionVersions?.length || 0) + 1, text: description, savedAt: new Date().toISOString() };
+    const entry = upsertProject({ id: active?.id || `KP-${Date.now()}`, name, description, descriptionVersions: [...(active?.descriptionVersions || []), version], createdAt: active?.createdAt || new Date().toISOString(), manifestPaths: active?.manifestPaths || [`${name}-gesamtauftrag.json`] });
     setActiveProject(entry.id);
     setProjects(loadProjectRegistry());
+    setDescriptionVersions(entry.descriptionVersions || []);
     setDescriptionSaved(true);
     setPlan(null);
     setStructureApproved(false);
@@ -129,15 +158,6 @@ export default function ConstructionWorkbench() {
     if (!plan) return;
     setStructureApproved(true);
     setMessage("Skeleton-Struktur, gemeinsame Nullpunkte und Abhängigkeiten wurden vom Anwender für die nächste Stufe freigegeben.");
-  }
-
-  async function checkLocalAi() {
-    setBusy(true);
-    setError("");
-    const result = await testOllama(DEFAULT_LOCAL_AI_SETTINGS);
-    setMessage(result.detail ? `${result.message} ${result.detail}` : result.message);
-    if (!result.ok) setError(result.message);
-    setBusy(false);
   }
 
   async function startRecording(target: RecordingTarget) {
@@ -191,7 +211,7 @@ export default function ConstructionWorkbench() {
 
   const laterDisabled = !structureApproved || busy;
 
-  return <div className="min-h-screen bg-[#f5f7fa] text-[#17202b]"><header className="border-b border-[#dce3ea] bg-white px-6 py-5"><div className="mx-auto max-w-[1100px]"><div className="flex items-center gap-3"><div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#173b57] text-white"><Wrench className="h-4 w-4" /></div><div><p className="text-[11px] font-semibold uppercase tracking-[0.19em] text-[#6b7b89]">Konstruktionsprogramm</p><h1 className="text-[20px] font-semibold">Projekt- und Konstruktionsarbeitsbereich</h1></div></div><p className="mt-3 max-w-3xl text-sm text-[#6c7d89]">Geführte Reihenfolge von oben nach unten: Projekt anlegen, Beschreibung speichern, Struktur prüfen und erst danach CAD-, Fertigungs- und Visualisierungsaufträge vorbereiten.</p></div></header><main className="mx-auto max-w-[1100px] space-y-5 p-6"><WorkflowStep number="1" title="Projekt anlegen oder gespeichertes Projekt öffnen" detail="Name und aktives Vorhaben festlegen" status={projectName.trim() ? "bereit" : "offen"}><div className="space-y-3"><div className="flex flex-wrap gap-2">{projects.map(project => <Button key={project.id} size="sm" variant={project.name === projectName ? "default" : "outline"} onClick={() => selectProject(project.id)}>{project.name}</Button>)}{projects.length === 0 && <span className="text-xs text-muted-foreground">Noch kein Projekt gespeichert.</span>}</div><div className="flex flex-wrap gap-2"><Input className="min-w-[260px] flex-1" value={projectName} onChange={event => updateProjectName(event.target.value)} placeholder="Projektname, z. B. Industrieanlage" /><VoiceButton state={voiceState} activeTarget={recordingTarget} target="projectName" onStart={() => startRecording("projectName")} onStop={stopRecording} /></div></div></WorkflowStep><WorkflowStep number="2" title="Beschreibung dem Projekt zuordnen und speichern" detail="Versionierte Projektbeschreibung als Grundlage der Struktur" status={descriptionSaved ? "bereit" : "offen"}><div className="space-y-3"><Textarea value={brief} onChange={event => updateBrief(event.target.value)} className="min-h-36" placeholder="Beschreiben Sie, was konstruiert, gefertigt oder visualisiert werden soll." /><div className="flex flex-wrap gap-2"><Button onClick={saveProjectDescription} disabled={!projectName.trim() || !brief.trim() || busy} className="bg-[#173b57] hover:bg-[#204c6c]"><FolderOpen className="mr-2 h-4 w-4" />Beschreibung speichern</Button><VoiceButton state={voiceState} activeTarget={recordingTarget} target="brief" onStart={() => startRecording("brief")} onStop={stopRecording} /><Button onClick={() => updateBrief(exampleBrief)} variant="outline" disabled={busy}>Beispiel einsetzen</Button></div>{descriptionSaved && <p className="text-xs text-emerald-800"><Check className="mr-1 inline h-3.5 w-3.5" />Gespeicherte Beschreibung ist die Grundlage der nächsten Stufe.</p>}</div></WorkflowStep><WorkflowStep number="3" title="Struktur und Skeleton-Bauweise ermitteln" detail="Oberbaugruppe, Unterbaugruppen, Nullpunkte, XYZ/UCS und Abhängigkeiten prüfen" status={structureApproved ? "freigegeben" : hasPlan ? "bereit" : "offen"}><div className="space-y-4"><div className="flex flex-wrap gap-2"><Button onClick={analyzeStructure} disabled={!descriptionSaved || busy} className="bg-[#2f7657] hover:bg-[#276448]"><Sparkles className="mr-2 h-4 w-4" />Struktur mit lokaler KI ermitteln</Button><Button onClick={approveStructure} disabled={!hasPlan || busy} variant="outline"><ShieldCheck className="mr-2 h-4 w-4" />Struktur menschlich freigeben</Button><Button onClick={checkLocalAi} disabled={busy} variant="outline"><Sparkles className="mr-2 h-4 w-4" />KI-Verbindung prüfen</Button></div>{!descriptionSaved && <Notice>Diese Stufe wird erst nach dem Speichern von Projekt und Beschreibung aktiv.</Notice>}{hasPlan && <div className="grid gap-4 lg:grid-cols-[1fr_280px]"><pre className="max-h-72 overflow-auto rounded-lg bg-[#102536] p-4 text-xs leading-5 text-[#d8e7ee]">{planJson}</pre><div className="rounded-lg border border-[#d9e6ec] bg-[#f5fafc] p-4 text-xs leading-5 text-[#557281]"><AlertCircle className="mb-2 h-4 w-4 text-[#37758c]" /><p className="font-semibold">Prüfpunkte</p><p className="mt-2">Gemeinsamer Nullpunkt, XYZ-/UCS-Platzierung, Unterbaugruppen und Abhängigkeiten vor jeder Übergabe kontrollieren.</p>{structureApproved && <p className="mt-3 text-emerald-800"><Check className="mr-1 inline h-3.5 w-3.5" />Für die nächste Stufe freigegeben.</p>}</div></div>}</div></WorkflowStep><WorkflowStep number="4" title="CAD, Fertigung, Visualisierung und Audio vorbereiten" detail="Diese Aktionen werden erst nach Strukturfreigabe aktiv" status={structureApproved ? "bereit" : "offen"}><div className="space-y-3"><div className="flex flex-wrap gap-2"><Button onClick={() => navigate("/inventor-dialog")} disabled={laterDisabled} variant="outline"><Wrench className="mr-2 h-4 w-4" />Inventor-/CAD-Dialog</Button><Button onClick={() => navigate("/fertigungsjournal")} disabled={laterDisabled} variant="outline">Fertigungsjournal</Button><Button onClick={() => navigate("/visualisierung")} disabled={laterDisabled} variant="outline"><Film className="mr-2 h-4 w-4" />3ds Max / Video</Button><Button onClick={() => navigate("/audio-studio")} disabled={laterDisabled} variant="outline">Audio / Musik</Button><Button onClick={() => navigate("/projektchat")} disabled={laterDisabled} variant="outline">Projektchat</Button></div><div className="flex flex-wrap gap-2 border-t pt-3"><Button onClick={() => downloadJson(`${projectName}-gesamtauftrag.json`, manifestBase)} disabled={laterDisabled} variant="secondary"><FileJson className="mr-2 h-4 w-4" />Gesamtmanifest speichern</Button><Button onClick={() => navigate("/verarbeitungsjournal")} disabled={laterDisabled} variant="secondary">Datei- und Verarbeitungsjournal</Button></div>{!structureApproved && <Notice>Nach der Strukturfreigabe werden CAD-, Fertigungs- und Visualisierungsaktionen freigeschaltet. Es wird vorher nichts ausgeführt.</Notice>}</div></WorkflowStep>{(message || error || voiceMessage) && <Card className="border-[#dce3ea] bg-white"><CardContent className="space-y-2 p-4">{voiceMessage && <p className="text-sm text-blue-800">{voiceMessage}</p>}{message && <p className="text-sm text-emerald-800"><ShieldCheck className="mr-2 inline h-4 w-4" />{message}</p>}{error && <p className="text-sm text-red-800">{error}</p>}</CardContent></Card>}<div className="flex items-center justify-between border-t pt-2 text-xs text-muted-foreground"><span>Lokale KI · {DEFAULT_LOCAL_AI_SETTINGS.model} · externe Übertragung standardmäßig blockiert</span><span>Keine menschliche CAD-/Fertigungsfreigabe wird ersetzt.</span></div></main></div>;
+  return <div className="min-h-screen bg-[#f5f7fa] text-[#17202b]"><header className="border-b border-[#dce3ea] bg-white px-6 py-5"><div className="mx-auto max-w-[1100px]"><div className="flex items-center gap-3"><div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#173b57] text-white"><Wrench className="h-4 w-4" /></div><div><p className="text-[11px] font-semibold uppercase tracking-[0.19em] text-[#6b7b89]">Konstruktionsprogramm</p><h1 className="text-[20px] font-semibold">Projektsteuerung und Konstruktionsdialog</h1></div></div><p className="mt-3 max-w-3xl text-sm text-[#6c7d89]">Zentrale Projektsteuerung: Beschreibung, Rückfragen, Recherche und Konstruktionsdialog bleiben bei diesem Vorhaben zusammen; erst danach werden CAD-, Fertigungs- und Visualisierungsaufträge vorbereitet.</p></div></header><main className="mx-auto max-w-[1100px] space-y-5 p-6"><WorkflowStep number="1" title="Projekt anlegen oder gespeichertes Projekt öffnen" detail="Name und aktives Vorhaben festlegen" status={projectCreated ? "freigegeben" : "offen"}><div className="space-y-3"><div className="flex flex-wrap gap-2">{projects.map(project => <Button key={project.id} size="sm" variant={project.name === projectName ? "default" : "outline"} onClick={() => selectProject(project.id)}>{project.name}</Button>)}{projects.length === 0 && <span className="text-xs text-muted-foreground">Noch kein Projekt gespeichert.</span>}</div><div className="flex flex-wrap gap-2"><Input className="min-w-[260px] flex-1" value={projectName} onChange={event => updateProjectName(event.target.value)} placeholder="Projektname, z. B. Industrieanlage" /><VoiceButton state={voiceState} activeTarget={recordingTarget} target="projectName" onStart={() => startRecording("projectName")} onStop={stopRecording} /><Button onClick={createProject} disabled={!projectName.trim() || projectCreated || busy} className="bg-[#173b57] hover:bg-[#204c6c]">Projekt anlegen</Button></div></div></WorkflowStep><WorkflowStep number="2" title="Projektbeschreibung und Dialog speichern" detail="Versionierter Projektkontext mit Rückfragen und Konstruktionsgrundlage" status={descriptionSaved ? "bereit" : "offen"}><div className="space-y-3"><Textarea value={brief} onChange={event => updateBrief(event.target.value)} disabled={!projectCreated} className="min-h-36" placeholder="Beschreiben Sie das Vorhaben, offene Fragen, Recherchefakten und was konstruiert, gefertigt oder visualisiert werden soll." /><div className="flex flex-wrap gap-2"><Button onClick={saveProjectDescription} disabled={!projectCreated || !brief.trim() || busy} className="bg-[#173b57] hover:bg-[#204c6c]"><FolderOpen className="mr-2 h-4 w-4" />Projektkontext speichern</Button><VoiceButton state={voiceState} activeTarget={recordingTarget} target="brief" onStart={() => startRecording("brief")} onStop={stopRecording} /><Button onClick={() => updateBrief(exampleBrief)} variant="outline" disabled={!projectCreated || busy}>Beispiel einsetzen</Button></div>{descriptionSaved && <p className="text-xs text-emerald-800"><Check className="mr-1 inline h-3.5 w-3.5" />Gespeicherter Projektkontext ist die Grundlage der nächsten Stufe.</p>}{projectCreated && <div className="rounded-lg border border-[#d9e6ec] bg-[#f7fbfd] p-4"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold text-[#1e3b4e]">Projektpflichtenheft · aktueller Abschnitt 4.1</p><span className="text-xs text-[#557281]">{descriptionVersions.length} Fassung(en)</span></div><p className="mt-1 text-xs text-[#557281]">Baugruppen, Unterbaugruppen, Schnittstellen und offene Punkte können hier jederzeit ergänzt werden. Jede Speicherung erzeugt eine neue Fassung.</p>{descriptionVersions.length > 0 && <div className="mt-3 max-h-28 space-y-1 overflow-auto">{descriptionVersions.slice().reverse().map(version => <div key={version.version} className="flex items-center justify-between rounded border bg-white px-3 py-2 text-xs"><span>Fassung {version.version}</span><span className="text-muted-foreground">{new Date(version.savedAt).toLocaleString()}</span></div>)}</div>}</div>}</div></WorkflowStep><WorkflowStep number="3" title="Struktur und Skeleton-Bauweise ermitteln" detail="Oberbaugruppe, Unterbaugruppen, Nullpunkte, XYZ/UCS und Abhängigkeiten prüfen" status={structureApproved ? "freigegeben" : hasPlan ? "bereit" : "offen"}><div className="space-y-4"><div className="flex flex-wrap gap-2"><Button onClick={analyzeStructure} disabled={!descriptionSaved || busy} className="bg-[#2f7657] hover:bg-[#276448]"><Sparkles className="mr-2 h-4 w-4" />Struktur mit lokaler KI ermitteln</Button><Button onClick={approveStructure} disabled={!hasPlan || busy} variant="outline"><ShieldCheck className="mr-2 h-4 w-4" />Struktur menschlich freigeben</Button></div>{!projectCreated && <Notice>Diese Maske wird erst nach dem Anlegen oder Öffnen eines Projekts aktiv.</Notice>}{projectCreated && !descriptionSaved && <Notice>Das Projekt ist angelegt. Erfassen und speichern Sie jetzt das projektbezogene Pflichtenheft.</Notice>}{hasPlan && <div className="grid gap-4 lg:grid-cols-[1fr_280px]"><pre className="max-h-72 overflow-auto rounded-lg bg-[#102536] p-4 text-xs leading-5 text-[#d8e7ee]">{planJson}</pre><div className="rounded-lg border border-[#d9e6ec] bg-[#f5fafc] p-4 text-xs leading-5 text-[#557281]"><AlertCircle className="mb-2 h-4 w-4 text-[#37758c]" /><p className="font-semibold">Prüfpunkte</p><p className="mt-2">Gemeinsamer Nullpunkt, XYZ-/UCS-Platzierung, Unterbaugruppen und Abhängigkeiten vor jeder Übergabe kontrollieren.</p>{structureApproved && <p className="mt-3 text-emerald-800"><Check className="mr-1 inline h-3.5 w-3.5" />Für die nächste Stufe freigegeben.</p>}</div></div>}</div></WorkflowStep><WorkflowStep number="4" title="CAD, Fertigung, Visualisierung und Audio vorbereiten" detail="Diese Aktionen werden erst nach Strukturfreigabe aktiv" status={structureApproved ? "bereit" : "offen"}><div className="space-y-3"><div className="flex flex-wrap gap-2"><Button onClick={() => navigate("/inventor-dialog")} disabled={laterDisabled} variant="outline"><Wrench className="mr-2 h-4 w-4" />Inventor-/CAD-Dialog</Button><Button onClick={() => navigate("/fertigungsjournal")} disabled={laterDisabled} variant="outline">Fertigungsjournal</Button><Button onClick={() => navigate("/visualisierung")} disabled={laterDisabled} variant="outline"><Film className="mr-2 h-4 w-4" />3ds Max / Video</Button><Button onClick={() => navigate("/audio-studio")} disabled={laterDisabled} variant="outline">Audio / Musik</Button></div><div className="flex flex-wrap gap-2 border-t pt-3"><Button onClick={() => downloadJson(`${projectName}-gesamtauftrag.json`, manifestBase)} disabled={laterDisabled} variant="secondary"><FileJson className="mr-2 h-4 w-4" />Gesamtmanifest speichern</Button><Button onClick={() => navigate("/verarbeitungsjournal")} disabled={laterDisabled} variant="secondary">Datei- und Verarbeitungsjournal</Button></div>{!structureApproved && <Notice>Nach der Strukturfreigabe werden CAD-, Fertigungs- und Visualisierungsaktionen freigeschaltet. Es wird vorher nichts ausgeführt.</Notice>}</div></WorkflowStep>{(message || error || voiceMessage) && <Card className="border-[#dce3ea] bg-white"><CardContent className="space-y-2 p-4">{voiceMessage && <p className="text-sm text-blue-800">{voiceMessage}</p>}{message && <p className="text-sm text-emerald-800"><ShieldCheck className="mr-2 inline h-4 w-4" />{message}</p>}{error && <p className="text-sm text-red-800">{error}</p>}</CardContent></Card>}<div className="flex items-center justify-between border-t pt-2 text-xs text-muted-foreground"><span>Lokale KI · {DEFAULT_LOCAL_AI_SETTINGS.model} · externe Übertragung standardmäßig blockiert</span><span>Keine menschliche CAD-/Fertigungsfreigabe wird ersetzt.</span></div></main></div>;
 }
 
 function WorkflowStep({ number, title, detail, status, children }: { number: string; title: string; detail: string; status: StepStatus; children: React.ReactNode }) {

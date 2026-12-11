@@ -1,7 +1,14 @@
+export type ProjectDescriptionVersion = {
+  version: number;
+  text: string;
+  savedAt: string;
+};
+
 export type ProjectRegistryEntry = {
   id: string;
   name: string;
   description: string;
+  descriptionVersions?: ProjectDescriptionVersion[];
   status: "created" | "active" | "archived";
   createdAt: string;
   manifestPaths: string[];

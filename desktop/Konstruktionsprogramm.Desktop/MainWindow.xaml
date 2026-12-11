@@ -35,18 +35,17 @@
       <Border Grid.Column="0" Background="#E8EEF2" BorderBrush="#D3DEE5" BorderThickness="0,0,1,0" Padding="14,18">
         <DockPanel>
           <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="ARBEITSBEREICHE" Foreground="#607583" FontSize="10" FontWeight="SemiBold" Margin="8,0,0,10" />
-            <Button Content="Startarbeitsbereich" Tag="/" Click="NavigationButton_Click" Style="{StaticResource NativeNavigationButton}" />
-            <Button Content="Projektchat" Tag="/projektchat" Click="NavigationButton_Click" Style="{StaticResource NativeNavigationButton}" />
-            <Button Content="Lokale KI verbinden" Tag="/lokale-ki/verbinden" Click="NavigationButton_Click" Style="{StaticResource NativeNavigationButton}" />
-            <Button Content="Skeleton / Industrieanlage" Tag="/skeleton-planer" Click="NavigationButton_Click" Style="{StaticResource NativeNavigationButton}" />
-            <Button Content="Projektarbeitsbereich" Tag="/projektarbeitsbereich" Click="NavigationButton_Click" Style="{StaticResource NativeNavigationButton}" />
+            <TextBlock Text="PROJEKTABLAUF" Foreground="#607583" FontSize="10" FontWeight="SemiBold" Margin="8,0,0,10" />
+            <Button Content="Projekt anlegen und strukturieren" Tag="/" Click="NavigationButton_Click" Style="{StaticResource NativeNavigationButton}" />
+            <TextBlock Text="AUFTRÄGE UND DATEIEN" Foreground="#607583" FontSize="10" FontWeight="SemiBold" Margin="8,22,0,10" />
             <Button Content="Datei- und Verarbeitungsjournal" Tag="/verarbeitungsjournal" Click="NavigationButton_Click" Style="{StaticResource NativeNavigationButton}" />
-            <Button Content="Kopierjournal" Tag="/kopierjournal" Click="NavigationButton_Click" Style="{StaticResource NativeNavigationButton}" />
-            <TextBlock Text="FACHMODULE" Foreground="#607583" FontSize="10" FontWeight="SemiBold" Margin="8,22,0,10" />
-            <Button Content="Inventor-Dialog" Tag="/inventor-dialog" Click="NavigationButton_Click" Style="{StaticResource NativeNavigationButton}" />
-            <Button Content="Remote-Aufträge" Tag="/remote-queue" Click="NavigationButton_Click" Style="{StaticResource NativeNavigationButton}" />
-            <Button Content="Referenz-Neuaufbau" Tag="/referenz-neuaufbau" Click="NavigationButton_Click" Style="{StaticResource NativeNavigationButton}" />
+            <Button Content="Kopieren und Referenzen" Tag="/kopierjournal" Click="NavigationButton_Click" Style="{StaticResource NativeNavigationButton}" />
+            <TextBlock Text="SCHNITTSTELLEN" Foreground="#607583" FontSize="10" FontWeight="SemiBold" Margin="8,22,0,10" />
+            <Button Content="Inventor und CAD" Tag="/inventor-dialog" Click="NavigationButton_Click" Style="{StaticResource NativeNavigationButton}" />
+            <Button Content="Visualisierung und Video" Tag="/visualisierung" Click="NavigationButton_Click" Style="{StaticResource NativeNavigationButton}" />
+            <Button Content="Fertigung und Zeichnungen" Tag="/fertigungsjournal" Click="NavigationButton_Click" Style="{StaticResource NativeNavigationButton}" />
+            <TextBlock Text="SYSTEM UND ZUGRIFF" Foreground="#607583" FontSize="10" FontWeight="SemiBold" Margin="8,22,0,10" />
+            <Button Content="Lokale KI und Whisper" Tag="/lokale-ki/verbinden" Click="NavigationButton_Click" Style="{StaticResource NativeNavigationButton}" />
           </StackPanel>
           <Border DockPanel.Dock="Bottom" Background="#D6E8E2" CornerRadius="8" Padding="10" Margin="0,16,0,0">
             <StackPanel>
