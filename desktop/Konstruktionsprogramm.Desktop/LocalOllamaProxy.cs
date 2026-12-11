@@ -5,6 +5,7 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Web.WebView2.Core;
@@ -13,8 +14,8 @@ using Microsoft.Win32;
 namespace Konstruktionsprogramm.Desktop;
 
 /// <summary>
-/// Durchgereicht werden ausschließlich die beiden für den lokalen KI-Dialog
-/// benötigten Ollama-Endpunkte. Der Zielhost ist fest auf Loopback begrenzt.
+/// Lokale Ollama-Kommunikation über die typisierte WebView2-Nachrichtenbrücke.
+/// Es werden ausschließlich die freigegebenen lokalen Endpunkte weitergereicht.
 /// </summary>
 public sealed class LocalOllamaProxy : IDisposable
 {
@@ -37,117 +38,89 @@ public sealed class LocalOllamaProxy : IDisposable
     public void Register(CoreWebView2 webView)
     {
         _webView = webView;
-        // Nur die beiden bekannten lokalen virtuellen Hosts werden registriert.
-        // Der Pfad wird bewusst nicht in den WebView2-Filter eingebaut, weil
-        // unterschiedliche Runtimeversionen Pfad-Wildcards unterschiedlich
-        // behandeln. ForwardAsync erzwingt danach weiterhin den exakten
-        // Ollama-Prefix und ausschließlich die drei Allowlist-Routen.
-        webView.AddWebResourceRequestedFilter(
-            $"{MainWindow.LocalOrigin}/*",
-            CoreWebView2WebResourceContext.All);
-        webView.AddWebResourceRequestedFilter(
-            "https://appassets.example/*",
-            CoreWebView2WebResourceContext.All);
-        webView.WebResourceRequested += OnWebResourceRequested;
+        webView.WebMessageReceived += OnWebMessageReceived;
     }
 
-    private async void OnWebResourceRequested(
-        object? sender,
-        CoreWebView2WebResourceRequestedEventArgs eventArgs)
+    private async void OnWebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs eventArgs)
     {
-        if (!Uri.TryCreate(eventArgs.Request.Uri, UriKind.Absolute, out var requestUri)
-            || !IsKnownLocalHost(requestUri.Host)
-            || !requestUri.AbsolutePath.StartsWith($"{ProxyPrefix}/", StringComparison.OrdinalIgnoreCase))
+        try
         {
-            return;
-        }
+            using var document = JsonDocument.Parse(eventArgs.WebMessageAsJson);
+            var root = document.RootElement;
+            if (!root.TryGetProperty("type", out var type)
+                || !string.Equals(type.GetString(), "local-ai-request", StringComparison.Ordinal)) return;
 
-        var environment = _webView?.Environment;
-        if (environment is null)
+            var id = root.TryGetProperty("id", out var idElement) ? idElement.GetString() : null;
+            var method = root.TryGetProperty("method", out var methodElement) ? methodElement.GetString() : null;
+            var path = root.TryGetProperty("path", out var pathElement) ? pathElement.GetString() : null;
+            var body = root.TryGetProperty("body", out var bodyElement) && bodyElement.ValueKind != JsonValueKind.Null
+                ? bodyElement.GetRawText()
+                : null;
+            var result = await HandleRequestAsync(method ?? string.Empty, path ?? string.Empty, body);
+            PostResponse(id, result.StatusCode, result.Body);
+        }
+        catch (JsonException exception)
         {
-            return;
+            PostResponse(null, (int)HttpStatusCode.BadRequest, JsonSerializer.Serialize(new { error = $"Ungültige lokale KI-Anfrage: {exception.Message}" }));
         }
-
-        using var deferral = eventArgs.GetDeferral();
-        eventArgs.Response = await ForwardAsync(environment, eventArgs.Request);
+        catch (Exception exception) when (exception is InvalidOperationException or ObjectDisposedException)
+        {
+            PostResponse(null, (int)HttpStatusCode.InternalServerError, JsonSerializer.Serialize(new { error = $"Die lokale KI-Brücke konnte die Anfrage nicht verarbeiten: {exception.Message}" }));
+        }
     }
 
-    private async Task<CoreWebView2WebResourceResponse> ForwardAsync(
-        CoreWebView2Environment environment,
-        CoreWebView2WebResourceRequest request)
+    private void PostResponse(string? id, int statusCode, string body)
     {
-        if (request.Method.Equals("OPTIONS", StringComparison.OrdinalIgnoreCase))
+        _webView?.PostWebMessageAsJson(JsonSerializer.Serialize(new
         {
-            return CreateResponse(environment, Array.Empty<byte>(), HttpStatusCode.NoContent, "No Content");
-        }
+            type = "local-ai-response",
+            id,
+            statusCode,
+            ok = statusCode is >= 200 and < 300,
+            body,
+        }));
+    }
 
-        var uri = new Uri(request.Uri);
-        var relativePath = uri.AbsolutePath[ProxyPrefix.Length..];
-        if (relativePath is not "/api/health" and not "/api/tags" and not "/api/chat")
-        {
-            return CreateJsonResponse(environment, HttpStatusCode.NotFound, "Der lokale KI-Endpunkt ist nicht freigegeben.");
-        }
+    private async Task<BridgeResult> HandleRequestAsync(string method, string path, string? body)
+    {
+        if (path is not "/api/health" and not "/api/tags" and not "/api/chat")
+            return Error(HttpStatusCode.NotFound, "Der lokale KI-Endpunkt ist nicht freigegeben.");
+        if ((path is "/api/health" or "/api/tags") && !method.Equals("GET", StringComparison.OrdinalIgnoreCase))
+            return Error(HttpStatusCode.MethodNotAllowed, "Für diesen lokalen KI-Endpunkt ist nur GET erlaubt.");
+        if (path == "/api/chat" && !method.Equals("POST", StringComparison.OrdinalIgnoreCase))
+            return Error(HttpStatusCode.MethodNotAllowed, "Für den lokalen Chat ist nur POST erlaubt.");
 
-        if ((relativePath is "/api/health" or "/api/tags") && !request.Method.Equals("GET", StringComparison.OrdinalIgnoreCase))
-        {
-            return CreateJsonResponse(environment, HttpStatusCode.MethodNotAllowed, "Für den lokalen Gesundheitscheck und die Modellliste ist nur GET erlaubt.");
-        }
-
-        if (relativePath == "/api/chat" && !request.Method.Equals("POST", StringComparison.OrdinalIgnoreCase))
-        {
-            return CreateJsonResponse(environment, HttpStatusCode.MethodNotAllowed, "Für den lokalen Chat ist nur POST erlaubt.");
-        }
+        if (path == "/api/health")
+            return Json(HttpStatusCode.OK, new { bridge = true, transport = "webview2-message", target = "127.0.0.1:11434" });
 
         try
         {
-            if (relativePath == "/api/health")
-            {
-                return CreateResponse(
-                    environment,
-                    Encoding.UTF8.GetBytes("{\"bridge\":true,\"target\":\"127.0.0.1:11434\"}"),
-                    HttpStatusCode.OK,
-                    "Bridge OK");
-            }
-
             await EnsureOllamaProcessAsync();
-
-            using var outgoing = new HttpRequestMessage(
-                new HttpMethod(request.Method),
-                $"{LoopbackBaseUrl}{relativePath}");
-
-            if (relativePath == "/api/chat")
+            using var outgoing = new HttpRequestMessage(new HttpMethod(method), $"{LoopbackBaseUrl}{path}");
+            if (path == "/api/chat")
             {
-                if (request.Content is null)
-                {
-                    return CreateJsonResponse(environment, HttpStatusCode.BadRequest, "Die Chat-Anfrage enthält keinen Inhalt.");
-                }
-
-                outgoing.Content = new StreamContent(request.Content);
-                outgoing.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+                if (string.IsNullOrWhiteSpace(body)) return Error(HttpStatusCode.BadRequest, "Die Chat-Anfrage enthält keinen Inhalt.");
+                outgoing.Content = new StringContent(body, Encoding.UTF8, "application/json");
             }
 
-            using var response = await _httpClient.SendAsync(
-                outgoing,
-                HttpCompletionOption.ResponseHeadersRead);
-            var body = await response.Content.ReadAsByteArrayAsync();
-            var contentType = response.Content.Headers.ContentType?.ToString()
-                ?? "application/json; charset=utf-8";
-            return CreateResponse(environment, body, response.StatusCode, response.ReasonPhrase ?? "Ollama", contentType);
+            using var response = await _httpClient.SendAsync(outgoing, HttpCompletionOption.ResponseHeadersRead);
+            var responseBody = await response.Content.ReadAsStringAsync();
+            return new BridgeResult((int)response.StatusCode, responseBody);
         }
         catch (TaskCanceledException)
         {
-            return CreateJsonResponse(environment, HttpStatusCode.GatewayTimeout, "Ollama hat innerhalb des Zeitlimits nicht geantwortet. Ziel: 127.0.0.1:11434.");
+            return Error(HttpStatusCode.GatewayTimeout, "Ollama hat innerhalb des Zeitlimits nicht geantwortet. Ziel: 127.0.0.1:11434.");
         }
         catch (HttpRequestException exception)
         {
             var message = _ollamaExecutable is null
                 ? "Ollama ist auf diesem Rechner nicht installiert oder wurde vom Installer nicht erkannt."
-                : $"Ollama ist installiert, aber der lokale Dienst antwortet noch nicht. Technischer Grund: {exception.Message}";
-            return CreateJsonResponse(environment, HttpStatusCode.BadGateway, message);
+                : $"Ollama ist installiert, aber der lokale Dienst antwortet nicht. Technischer Grund: {exception.Message}";
+            return Error(HttpStatusCode.BadGateway, message);
         }
         catch (IOException exception)
         {
-            return CreateJsonResponse(environment, HttpStatusCode.BadGateway, $"Die lokale Ollama-Anfrage konnte nicht gelesen werden. Technischer Grund: {exception.Message}");
+            return Error(HttpStatusCode.BadGateway, $"Die lokale Ollama-Antwort konnte nicht gelesen werden. Technischer Grund: {exception.Message}");
         }
     }
 
@@ -157,12 +130,9 @@ public sealed class LocalOllamaProxy : IDisposable
         try
         {
             if (await IsOllamaReachableAsync()) return;
-
             _ollamaExecutable = FindOllamaExecutable();
             if (_ollamaExecutable is null) return;
 
-            // Nur die bekannte, lokale Ollama-Anwendung darf gestartet werden;
-            // es wird keine Shell und kein frei formulierter Befehl verwendet.
             if (_ollamaProcess is null || _ollamaProcess.HasExited)
             {
                 var startInfo = new ProcessStartInfo
@@ -178,8 +148,6 @@ public sealed class LocalOllamaProxy : IDisposable
                 _ollamaProcess = Process.Start(startInfo);
             }
 
-            // Der Dienst kann beim ersten Start mehrere Sekunden benötigen.
-            // Es wird ausschließlich der feste Loopback-Endpunkt geprüft.
             for (var attempt = 0; attempt < 15; attempt++)
             {
                 if (await IsOllamaReachableAsync()) return;
@@ -202,20 +170,11 @@ public sealed class LocalOllamaProxy : IDisposable
         using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(2));
         try
         {
-            using var response = await _httpClient.GetAsync(
-                $"{LoopbackBaseUrl}/api/tags",
-                HttpCompletionOption.ResponseHeadersRead,
-                cancellation.Token);
-            return true;
+            using var response = await _httpClient.GetAsync($"{LoopbackBaseUrl}/api/tags", HttpCompletionOption.ResponseHeadersRead, cancellation.Token);
+            return response.IsSuccessStatusCode;
         }
-        catch (HttpRequestException)
-        {
-            return false;
-        }
-        catch (TaskCanceledException)
-        {
-            return false;
-        }
+        catch (HttpRequestException) { return false; }
+        catch (TaskCanceledException) { return false; }
     }
 
     private static string? FindOllamaExecutable()
@@ -227,14 +186,8 @@ public sealed class LocalOllamaProxy : IDisposable
                 var runningPath = process.MainModule?.FileName;
                 if (!string.IsNullOrWhiteSpace(runningPath) && File.Exists(runningPath)) return runningPath;
             }
-            catch (System.ComponentModel.Win32Exception)
-            {
-                // Der Pfad eines Prozesses kann ohne erhöhte Rechte nicht lesbar sein.
-            }
-            finally
-            {
-                process.Dispose();
-            }
+            catch (System.ComponentModel.Win32Exception) { }
+            finally { process.Dispose(); }
         }
 
         var candidates = new[]
@@ -244,10 +197,7 @@ public sealed class LocalOllamaProxy : IDisposable
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Ollama", "ollama.exe"),
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Ollama", "ollama.exe"),
         };
-        foreach (var candidate in candidates)
-        {
-            if (File.Exists(candidate)) return candidate;
-        }
+        foreach (var candidate in candidates) if (File.Exists(candidate)) return candidate;
 
         var path = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
         foreach (var directory in path.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
@@ -265,71 +215,33 @@ public sealed class LocalOllamaProxy : IDisposable
         {
             if (uninstallRoot is null) continue;
             using (uninstallRoot)
+            foreach (var keyName in uninstallRoot.GetSubKeyNames())
             {
-                foreach (var keyName in uninstallRoot.GetSubKeyNames())
-                {
-                    using var key = uninstallRoot.OpenSubKey(keyName);
-                    var displayName = key?.GetValue("DisplayName") as string;
-                    if (displayName?.Contains("Ollama", StringComparison.OrdinalIgnoreCase) != true) continue;
-                    var installLocation = key.GetValue("InstallLocation") as string;
-                    if (string.IsNullOrWhiteSpace(installLocation)) continue;
-                    var candidate = Path.Combine(installLocation, "ollama.exe");
-                    if (File.Exists(candidate)) return candidate;
-                }
+                using var key = uninstallRoot.OpenSubKey(keyName);
+                var displayName = key?.GetValue("DisplayName") as string;
+                if (displayName?.Contains("Ollama", StringComparison.OrdinalIgnoreCase) != true) continue;
+                var installLocation = key?.GetValue("InstallLocation") as string;
+                if (string.IsNullOrWhiteSpace(installLocation)) continue;
+                var candidate = Path.Combine(installLocation, "ollama.exe");
+                if (File.Exists(candidate)) return candidate;
             }
         }
-
         return null;
     }
 
-    private static bool IsKnownLocalHost(string host) =>
-        host.Equals("app.konstruktionsprogramm.local", StringComparison.OrdinalIgnoreCase)
-        || host.Equals("appassets.example", StringComparison.OrdinalIgnoreCase);
+    private static BridgeResult Error(HttpStatusCode status, string message) =>
+        new((int)status, JsonSerializer.Serialize(new { error = message }));
 
-    private static CoreWebView2WebResourceResponse CreateJsonResponse(
-        CoreWebView2Environment environment,
-        HttpStatusCode statusCode,
-        string message)
-    {
-        var json = $"{{\"error\":{System.Text.Json.JsonSerializer.Serialize(message)}}}";
-        return CreateResponse(
-            environment,
-            Encoding.UTF8.GetBytes(json),
-            statusCode,
-            statusCode.ToString(),
-            "application/json; charset=utf-8");
-    }
-
-    private static CoreWebView2WebResourceResponse CreateResponse(
-        CoreWebView2Environment environment,
-        byte[] body,
-        HttpStatusCode statusCode,
-        string reasonPhrase,
-        string contentType = "application/json; charset=utf-8")
-    {
-        var headers = string.Join(
-            "\r\n",
-            $"Content-Type: {contentType}",
-            // Die Bridge akzeptiert ausschließlich die beiden bekannten lokalen
-            // WebView2-Hosts. Ein Wildcard-Origin ist hier auf diesen lokalen,
-            // nicht credential-basierten Proxy begrenzt und verhindert, dass ein
-            // historischer Host-Mismatch eine gültige lokale Antwort als
-            // Browser-Netzwerkfehler erscheinen lässt.
-            "Access-Control-Allow-Origin: *",
-            "Access-Control-Allow-Methods: GET, POST, OPTIONS",
-            "Access-Control-Allow-Headers: Content-Type",
-            "Cache-Control: no-store",
-            "Vary: Origin");
-        return environment.CreateWebResourceResponse(
-            new MemoryStream(body),
-            (int)statusCode,
-            reasonPhrase,
-            headers);
-    }
+    private static BridgeResult Json(HttpStatusCode status, object value) =>
+        new((int)status, JsonSerializer.Serialize(value));
 
     public void Dispose()
     {
+        if (_webView is not null) _webView.WebMessageReceived -= OnWebMessageReceived;
         _httpClient.Dispose();
         _ollamaStartLock.Dispose();
+        _ollamaProcess?.Dispose();
     }
+
+    private sealed record BridgeResult(int StatusCode, string Body);
 }

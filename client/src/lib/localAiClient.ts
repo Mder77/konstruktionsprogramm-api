@@ -29,10 +29,33 @@ export function loadLocalAiSettings(): LocalAiSettings {
 
 export type ConnectionResult = { ok: boolean; message: string; detail?: string };
 
+type NativeWebView = { postMessage: (message: unknown) => void; addEventListener: (type: "message", listener: (event: MessageEvent) => void) => void; removeEventListener: (type: "message", listener: (event: MessageEvent) => void) => void };
+
+function nativeWebView(): NativeWebView | null {
+  const candidate = (window as Window & { chrome?: { webview?: NativeWebView } }).chrome?.webview;
+  return candidate ?? null;
+}
+
+async function requestLocalAi(path: "/api/health" | "/api/tags" | "/api/chat", method: "GET" | "POST", body?: unknown): Promise<Response> {
+  const webView = nativeWebView();
+  if (!webView) return fetch(`${DEFAULT_LOCAL_AI_SETTINGS.ollamaUrl}${path}`, { method, headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined });
+  const id = crypto.randomUUID();
+  return new Promise<Response>((resolve, reject) => {
+    const timeout = window.setTimeout(() => { webView.removeEventListener("message", onMessage); reject(new Error("Die native WebView2-Nachrichtenbrücke antwortet nicht innerhalb des Zeitlimits.")); }, 10000);
+    const onMessage = (event: MessageEvent) => {
+      const response = event.data as { type?: string; id?: string; statusCode?: number; body?: string };
+      if (response.type !== "local-ai-response" || response.id !== id) return;
+      window.clearTimeout(timeout); webView.removeEventListener("message", onMessage);
+      resolve(new Response(response.body || "{}", { status: response.statusCode || 500, headers: { "Content-Type": "application/json" } }));
+    };
+    webView.addEventListener("message", onMessage);
+    webView.postMessage({ type: "local-ai-request", id, method, path, body: body ?? null });
+  });
+}
+
 export async function testOllama(settings: LocalAiSettings): Promise<ConnectionResult> {
   try {
-    const baseUrl = settings.ollamaUrl.replace(/\/$/, "");
-    const health = await fetch(`${baseUrl}/api/health`, { headers: { Accept: "application/json" } });
+    const health = await requestLocalAi("/api/health", "GET");
     if (!health.ok) {
       return {
         ok: false,
@@ -40,9 +63,7 @@ export async function testOllama(settings: LocalAiSettings): Promise<ConnectionR
         detail: `Bridge-Gesundheitscheck antwortet mit HTTP ${health.status}. Bitte den aktuellen Installer verwenden.`,
       };
     }
-    const response = await fetch(`${baseUrl}/api/tags`, {
-      headers: { Accept: "application/json" },
-    });
+    const response = await requestLocalAi("/api/tags", "GET");
     if (!response.ok) {
       const detail = await response.text().catch(() => "");
       try {
@@ -71,11 +92,7 @@ export async function testOllama(settings: LocalAiSettings): Promise<ConnectionR
 
 export async function generateConstructionPlan(settings: LocalAiSettings, prompt: string, knowledge?: KnowledgeStore, projectName?: string): Promise<{ raw: string; parsed: Record<string, unknown> }> {
   const activeKnowledge = knowledge ?? loadKnowledgeStore();
-  const response = await fetch(`${settings.ollamaUrl.replace(/\/$/, "")}/api/chat`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model: settings.model, stream: false, format: "json", options: { temperature: 0.15, num_ctx: 32768 }, messages: [{ role: "system", content: `Antworte ausschließlich mit validem JSON. Plane zuerst Skeletons. Verwende skeletonPolicy required_for_large_assemblies. Wende nur freigegebene Wissensregeln an. Neue Erkenntnisse darfst du als prüfpflichtige Kandidaten vorschlagen, aber nicht selbst freigeben.\n\nFreigegebenes Wissen:\n${buildKnowledgeContext(activeKnowledge, projectName)}` }, { role: "user", content: prompt }] }),
-  });
+  const response = await requestLocalAi("/api/chat", "POST", { model: settings.model, stream: false, format: "json", options: { temperature: 0.15, num_ctx: 32768 }, messages: [{ role: "system", content: `Antworte ausschließlich mit validem JSON. Plane zuerst Skeletons. Verwende skeletonPolicy required_for_large_assemblies. Wende nur freigegebene Wissensregeln an. Neue Erkenntnisse darfst du als prüfpflichtige Kandidaten vorschlagen, aber nicht selbst freigeben.\n\nFreigegebenes Wissen:\n${buildKnowledgeContext(activeKnowledge, projectName)}` }, { role: "user", content: prompt }] });
   if (!response.ok) throw new Error(`Ollama-Aufruf fehlgeschlagen (HTTP ${response.status}).`);
   const payload = await response.json() as { message?: { content?: string } };
   const raw = payload.message?.content || "";
