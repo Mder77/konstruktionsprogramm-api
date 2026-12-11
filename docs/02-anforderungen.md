@@ -11,5 +11,6 @@
 | REQ-007 | Fertigung unterstützen | Eigenfertigung erzeugt Zeichnungs-/Arbeitsauftragsbedarf; Einkauf erzeugt Spezifikationsbedarf | Fertigungsjournal-Tests |
 | REQ-008 | Menschliche Freigabe | Keine automatische Inventor-Ausführung ohne explizite Freigabe und Audit-Eintrag | Integrationsprüfung |
 | REQ-009 | Kontextbezogen in Inventor weiterbauen | Bei geöffneter Skizze, ausgewähltem Bauteil, Unterbaugruppe oder Oberbaugruppe kann der Anwender einen sprachlichen/textlichen Auftrag erteilen; der Kontext-Snapshot enthält Dokument, Auswahlhierarchie und Abhängigkeiten, und die Ausführung erfolgt ausschließlich über freigegebenes Manifest | Inventor-Kontext-Integrationstest, manueller PC-Test |
+| REQ-010 | Durchgängige lokale Spracheingabe und Projektanlage | Projektname und Konstruktionsbeschreibung können per lokaler Whisper-Spracheingabe übernommen werden; ein neuer Projektentwurf wird über die Oberfläche lokal mit Prüfstatus gespeichert; der Inventor-/CAD-Dialog übernimmt ein Transkript in den Anwendungsfall; keine automatische CAD-Freigabe | TypeScript-Prüfung, Vitest-Suite, Produktionsbuild, dokumentierter Windows-PC-Smoke-Test über Installer und native Oberfläche |
 
 Neue Anforderungen erhalten eine ID und einen Test- oder manuellen Prüfverweis, bevor sie als erledigt gelten.
