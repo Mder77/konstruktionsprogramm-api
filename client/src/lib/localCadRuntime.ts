@@ -41,3 +41,20 @@ export function launchThreeDsMaxManifest(projectName: string, manifest: unknown)
     webView.postMessage({ type: "three-ds-max-launch", id, projectName, manifest });
   });
 }
+
+export function launchInventorExecutionManifest(projectName: string, manifest: unknown): Promise<{ ok: boolean; message: string; manifestPath?: string }> {
+  const webView = (window as Window & { chrome?: { webview?: NativeWebView } }).chrome?.webview;
+  if (!webView) return Promise.resolve({ ok: false, message: "Die Inventor-Übergabe ist nur in der installierten nativen Anwendung verfügbar." });
+  const id = crypto.randomUUID();
+  return new Promise(resolve => {
+    const timeout = window.setTimeout(() => { webView.removeEventListener("message", onMessage); resolve({ ok: false, message: "Die native Inventor-Brücke antwortet nicht innerhalb des Zeitlimits." }); }, 15000);
+    const onMessage = (event: MessageEvent) => {
+      const response = event.data as { type?: string; id?: string; ok?: boolean; message?: string; manifestPath?: string };
+      if (response.type !== "inventor-launch-response" || response.id !== id) return;
+      window.clearTimeout(timeout); webView.removeEventListener("message", onMessage);
+      resolve({ ok: Boolean(response.ok), message: response.message || "Keine Inventor-Rückmeldung.", manifestPath: response.manifestPath });
+    };
+    webView.addEventListener("message", onMessage);
+    webView.postMessage({ type: "inventor-launch", id, projectName, manifest });
+  });
+}
