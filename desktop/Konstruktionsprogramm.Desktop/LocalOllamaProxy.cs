@@ -33,9 +33,13 @@ public sealed class LocalOllamaProxy : IDisposable
         Timeout = TimeSpan.FromSeconds(120),
     };
     private readonly SemaphoreSlim _ollamaStartLock = new(1, 1);
+    private readonly SemaphoreSlim _whisperStartLock = new(1, 1);
     private CoreWebView2? _webView;
     private Process? _ollamaProcess;
     private string? _ollamaExecutable;
+    private Process? _whisperProcess;
+    private string? _whisperExecutable;
+    private bool _whisperModelMissing;
 
     public void Register(CoreWebView2 webView)
     {
@@ -134,13 +138,21 @@ public sealed class LocalOllamaProxy : IDisposable
             form.Add(audioContent, "file", "konstruktionsauftrag.webm");
             form.Add(new StringContent(string.IsNullOrWhiteSpace(language) ? "de" : language), "language");
 
-            using var request = new HttpRequestMessage(HttpMethod.Post, $"{WhisperLoopbackBaseUrl}/transcribe")
+            await EnsureWhisperProcessAsync();
+            var response = await SendWhisperRequestAsync("/transcribe", form);
+            if (response.StatusCode == (int)HttpStatusCode.NotFound && _whisperExecutable is not null)
             {
-                Content = form,
-            };
-            using var response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
-            var responseBody = await response.Content.ReadAsStringAsync();
-            return new BridgeResult((int)response.StatusCode, responseBody);
+                // whisper.cpp uses /inference while the packaged Whisper host uses
+                // /transcribe. Both are local-only and use the same multipart file.
+                form.Dispose();
+                using var fallbackForm = new MultipartFormDataContent();
+                using var fallbackAudio = new ByteArrayContent(audio);
+                fallbackAudio.Headers.ContentType = new MediaTypeHeaderValue("audio/webm");
+                fallbackForm.Add(fallbackAudio, "file", "konstruktionsauftrag.webm");
+                fallbackForm.Add(new StringContent(string.IsNullOrWhiteSpace(language) ? "de" : language), "language");
+                response = await SendWhisperRequestAsync("/inference", fallbackForm);
+            }
+            return response;
         }
         catch (JsonException exception)
         {
@@ -152,8 +164,129 @@ public sealed class LocalOllamaProxy : IDisposable
         }
         catch (HttpRequestException exception)
         {
-            return Error(HttpStatusCode.BadGateway, $"Der lokale Whisper-Dienst ist nicht erreichbar. Technischer Grund: {exception.Message}");
+            var reason = _whisperExecutable is null
+                ? "Keine erlaubte lokale Whisper-Runtime wurde gefunden. Der Installer erwartet whisper-server.exe, whisper.cpp.exe oder den mitgelieferten Konstruktionsprogramm-Whisper-Host."
+                : _whisperModelMissing
+                    ? "Die erkannte Whisper-Runtime hat kein lokales Modell im vorgesehenen Modelleordner."
+                : $"Die erkannte Whisper-Runtime antwortet nicht. Technischer Grund: {exception.Message}";
+            return Error(HttpStatusCode.BadGateway, $"Der lokale Whisper-Dienst ist nicht erreichbar. {reason} Ziel: 127.0.0.1:8178.");
         }
+    }
+
+    private async Task<BridgeResult> SendWhisperRequestAsync(string endpoint, MultipartFormDataContent form)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"{WhisperLoopbackBaseUrl}{endpoint}") { Content = form };
+        using var response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+        var responseBody = await response.Content.ReadAsStringAsync();
+        return new BridgeResult((int)response.StatusCode, responseBody);
+    }
+
+    private async Task EnsureWhisperProcessAsync()
+    {
+        await _whisperStartLock.WaitAsync();
+        try
+        {
+            if (await IsWhisperReachableAsync()) return;
+            _whisperExecutable = FindWhisperExecutable();
+            if (_whisperExecutable is null) return;
+            var model = FindWhisperModel(_whisperExecutable);
+            _whisperModelMissing = model is null && !Path.GetFileName(_whisperExecutable).Equals("Konstruktionsprogramm.WhisperHost.exe", StringComparison.OrdinalIgnoreCase);
+            if (_whisperModelMissing) return;
+
+            if (_whisperProcess is null || _whisperProcess.HasExited)
+            {
+                var startInfo = new ProcessStartInfo
+                {
+                    FileName = _whisperExecutable,
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    WindowStyle = ProcessWindowStyle.Hidden,
+                    WorkingDirectory = Path.GetDirectoryName(_whisperExecutable) ?? AppContext.BaseDirectory,
+                };
+                // Only fixed, allowlisted arguments are used. A model must already
+                // exist locally; no network download and no arbitrary command is run.
+                startInfo.ArgumentList.Add("--host");
+                startInfo.ArgumentList.Add("127.0.0.1");
+                startInfo.ArgumentList.Add("--port");
+                startInfo.ArgumentList.Add("8178");
+                if (model is not null)
+                {
+                    startInfo.ArgumentList.Add("--model");
+                    startInfo.ArgumentList.Add(model);
+                }
+                _whisperProcess = Process.Start(startInfo);
+            }
+
+            for (var attempt = 0; attempt < 15; attempt++)
+            {
+                if (await IsWhisperReachableAsync()) return;
+                await Task.Delay(TimeSpan.FromSeconds(1));
+            }
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or System.ComponentModel.Win32Exception or UnauthorizedAccessException)
+        {
+            _whisperExecutable = null;
+            _whisperProcess = null;
+        }
+        finally
+        {
+            _whisperStartLock.Release();
+        }
+    }
+
+    private async Task<bool> IsWhisperReachableAsync()
+    {
+        using var cancellation = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+        try
+        {
+            using var response = await _httpClient.GetAsync($"{WhisperLoopbackBaseUrl}/health", HttpCompletionOption.ResponseHeadersRead, cancellation.Token);
+            return response.IsSuccessStatusCode;
+        }
+        catch (HttpRequestException) { return false; }
+        catch (TaskCanceledException) { return false; }
+    }
+
+    private static string? FindWhisperExecutable()
+    {
+        foreach (var processName in new[] { "Konstruktionsprogramm.WhisperHost", "whisper-server", "whisper.cpp", "whisper" })
+        {
+            foreach (var process in Process.GetProcessesByName(processName))
+            {
+                try
+                {
+                    var runningPath = process.MainModule?.FileName;
+                    if (!string.IsNullOrWhiteSpace(runningPath) && File.Exists(runningPath)) return runningPath;
+                }
+                catch (System.ComponentModel.Win32Exception) { }
+                finally { process.Dispose(); }
+            }
+        }
+
+        var roots = new[]
+        {
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Konstruktionsprogramm", "Whisper"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Konstruktionsprogramm", "Whisper"),
+            Path.Combine(AppContext.BaseDirectory, "whisper"),
+        };
+        var names = new[] { "Konstruktionsprogramm.WhisperHost.exe", "whisper-server.exe", "whisper.cpp.exe" };
+        foreach (var root in roots)
+        foreach (var name in names)
+        {
+            var candidate = Path.Combine(root, name);
+            if (File.Exists(candidate)) return candidate;
+        }
+        return null;
+    }
+
+    private static string? FindWhisperModel(string executable)
+    {
+        var root = Path.GetDirectoryName(executable) ?? AppContext.BaseDirectory;
+        foreach (var name in new[] { "ggml-medium.bin", "ggml-small.bin", "medium.bin" })
+        {
+            var candidate = Path.Combine(root, "models", name);
+            if (File.Exists(candidate)) return candidate;
+        }
+        return null;
     }
 
     private async Task<BridgeResult> HandleRequestAsync(string method, string path, string? body)
@@ -315,7 +448,9 @@ public sealed class LocalOllamaProxy : IDisposable
         if (_webView is not null) _webView.WebMessageReceived -= OnWebMessageReceived;
         _httpClient.Dispose();
         _ollamaStartLock.Dispose();
+        _whisperStartLock.Dispose();
         _ollamaProcess?.Dispose();
+        _whisperProcess?.Dispose();
     }
 
     private sealed record BridgeResult(int StatusCode, string Body);

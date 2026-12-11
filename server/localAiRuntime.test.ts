@@ -15,6 +15,10 @@ describe("local AI runtime", () => {
     expect(LOCAL_INSTALL_STEPS).toHaveLength(4);
     expect(LOCAL_INSTALL_STEPS[2]?.command).toContain("ollama pull");
     expect(LOCAL_WHISPER_PROFILE.language).toBe("de");
+    expect(LOCAL_WHISPER_PROFILE.autoStart).toBe(true);
+    expect(LOCAL_WHISPER_PROFILE.listenAddress).toBe("127.0.0.1:8178");
+    expect(LOCAL_WHISPER_PROFILE.endpoint).toContain("/transcribe");
+    expect(LOCAL_WHISPER_PROFILE.allowedExecutables).toContain("whisper-server.exe");
     expect(CAD_BENCHMARK_PROMPT).toContain("24 wiederholbaren Servereinheiten");
   });
 

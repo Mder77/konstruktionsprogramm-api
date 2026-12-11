@@ -45,3 +45,22 @@ Dieser Test darf erst nach Installation auf einem Windows-PC mit erkannter Inven
 Nach dem Lauf sind die erzeugten Dateien in Inventor zu öffnen und auf gültige Dokumenttypen, WCS/UCS-Platzierung, erwartete Dateinamen und lesbare Referenzen zu prüfen. Unter `_automation\\inventor\\logs` muss ein Ausführungsprotokoll mit `status=created`, Skeleton-Pfad, Baugruppenpfad und Part-Anzahl liegen. Bei fehlender Freigabe darf die native Brücke keine Inventor-Erzeugung starten. Ein fehlgeschlagener COM-Aufruf ist ein Testfehler und darf nicht als erfolgreiche CAD-Erzeugung angezeigt werden.
 
 Die Sandbox kann diesen Test nicht ersetzen: Sie enthält weder Windows-COM noch Inventor. Vor einer Firmenauslieferung sind deshalb zusätzlich der native .NET-Build, Installer, Erkennung der installierten Inventor-Version, dieser Smoke-Test und die menschliche technische Prüfung zu dokumentieren.
+
+
+## 14. Lokale Whisper-Spracheingabe ab R1.4.50
+
+Die native WPF-/WebView2-Bridge verarbeitet Sprache ausschließlich lokal. Bei einer Aufnahme wird zuerst `127.0.0.1:8178` geprüft. Ist der Dienst nicht erreichbar, sucht die Bridge nur in den festgelegten lokalen Installationsorten nach `Konstruktionsprogramm.WhisperHost.exe`, `whisper-server.exe` oder `whisper.cpp.exe` und startet ausschließlich die erkannte erlaubte Anwendung mit den festen Argumenten `--host 127.0.0.1 --port 8178`. Eine beliebige Shell, ein frei eingegebener Pfad oder ein externer Upload wird nicht verwendet. Für whisper.cpp muss ein lokales Modell im Unterordner `models` vorhanden sein; ein Download wird nicht im Hintergrund ausgelöst.
+
+Der bevorzugte HTTP-Vertrag ist `POST /transcribe` mit den Multipart-Feldern `file` und `language`. Für eine erkannte whisper.cpp-Runtime wird kontrolliert zusätzlich `POST /inference` unterstützt. Fehlende Runtime, fehlendes Modell, Startfehler und ein nicht antwortender Dienst werden als getrennte Bridge-Diagnosen an die Oberfläche zurückgegeben.
+
+### Verbindlicher Windows-PC-Smoke-Test
+
+1. R1.4.50-Setup per Doppelklick installieren und die native Anwendung über die Desktopverknüpfung öffnen.
+2. In der lokalen KI-Einrichtung prüfen, dass die Whisper-Komponente und das lokale deutsche Modell erkannt werden.
+3. Im Projekt- oder Inventor-Dialog Aufnahme starten; das aktive Mikrofon-Signal muss sichtbar sein.
+4. Aufnahme beenden; die Oberfläche muss sichtbar auf lokale Verarbeitung wechseln.
+5. Falls Whisper vorher beendet wurde, muss die Bridge die erlaubte Runtime automatisch starten. Das Transkript muss danach in das aktive Feld übernommen werden.
+6. Für den Fehlerfall Runtime und Modell kontrolliert deaktivieren. Die Oberfläche muss eine konkrete Diagnose ausgeben und darf weder einen erfolgreichen Lauf vortäuschen noch auf eine manuelle PowerShell-/CMD-Eingabe verweisen.
+7. Aufnahme, Startentscheidung, Runtimepfad, Modellstatus, Ergebnis und Fehler müssen in der lokalen Projektakte beziehungsweise im nativen Ausführungslog nachvollziehbar sein.
+
+Die Sandbox kann diesen Windows-/Whisper-Prozess nicht ausführen. Der Test ist deshalb vor einer produktiven Firmenfreigabe auf einem Windows-PC mit installierter, lizenzrechtlich geprüfter Whisper-Runtime zu dokumentieren.

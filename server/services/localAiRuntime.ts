@@ -15,7 +15,12 @@ export const LOCAL_AI_RUNTIME_PROFILE = {
 export const LOCAL_WHISPER_PROFILE = {
   model: "whisper-medium",
   language: "de",
-  runtime: "whisper.cpp oder faster-whisper",
+  runtime: "whisper.cpp oder freigegebener Konstruktionsprogramm-Whisper-Host",
+  endpoint: "/transcribe (Fallback: /inference für whisper.cpp)",
+  listenAddress: "127.0.0.1:8178",
+  autoStart: true,
+  allowedExecutables: ["Konstruktionsprogramm.WhisperHost.exe", "whisper-server.exe", "whisper.cpp.exe"] as const,
+  modelMustExistLocally: true,
   localOnly: true,
   supportedFormats: ["wav", "webm", "m4a", "mp3"] as const,
 };
