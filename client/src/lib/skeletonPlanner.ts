@@ -42,8 +42,8 @@ export function suggestModules(description: string): PlannerModule[] {
       description: candidate.description,
       effort,
       skeletonUse: effort === "high" ? "recommended" : "reserved",
-      decision: effort === "high" ? "skeleton" : "finished_part",
-      rationale: effort === "high" ? "Viele Schnittstellen oder eigene Leitgeometrie erkannt." : "Skeleton wird reserviert; Fertigteil bleibt möglich.",
+      decision: "skeleton",
+      rationale: effort === "high" ? "Viele Schnittstellen oder eigene Leitgeometrie erkannt." : "Keine freigegebene Fertigteilquelle hinterlegt; daher eigene Konstruktion.",
     });
   }
   return modules.length ? modules : [{

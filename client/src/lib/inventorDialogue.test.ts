@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addSemanticFileNames, analyzeInventorDialogue, buildInventorDialogueManifest } from "./inventorDialogue";
+import { buildInventorHandoff } from "./inventorHandoff";
 
 describe("inventor dialogue", () => {
   it("asks for missing required data", () => {
@@ -19,5 +20,9 @@ describe("inventor dialogue", () => {
     const result = buildInventorDialogueManifest(answers);
     expect(result.status).toBe("ready");
     if (result.status === "ready") expect(addSemanticFileNames(result.manifest, ["AP-0537_abstandsblech_links_duenn.ipt"]).semanticFileNames).toHaveLength(1);
+  });
+  it("does not insert an unverified finished part", () => {
+    const handoff = buildInventorHandoff("Demo", "Anlage", [{ id: 1, name: "Rahmen", kind: "subassembly", quantity: 1, description: "Eigenkonstruktion", effort: "low", skeletonUse: "reserved", decision: "finished_part", rationale: "keine Quelle" }]);
+    expect(handoff.modules[0].inventorAction).toBe("create_skeleton");
   });
 });

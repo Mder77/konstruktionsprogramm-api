@@ -16,6 +16,7 @@ public partial class MainWindow : Window
     private string _pendingRoute = "/";
     private bool _frontendReady;
     private LocalOllamaProxy? _localOllamaProxy;
+    private LocalCadBridge? _localCadBridge;
 
     private static readonly IReadOnlyDictionary<string, string> ModuleNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
@@ -68,6 +69,8 @@ public partial class MainWindow : Window
                 CoreWebView2HostResourceAccessKind.Allow);
             _localOllamaProxy = new LocalOllamaProxy();
             _localOllamaProxy.Register(Frontend.CoreWebView2);
+            _localCadBridge = new LocalCadBridge();
+            _localCadBridge.Register(Frontend.CoreWebView2);
             Frontend.CoreWebView2.NavigationStarting += OnNavigationStarting;
             Frontend.CoreWebView2.NavigationCompleted += OnNavigationCompleted;
             Frontend.CoreWebView2.NewWindowRequested += OnNewWindowRequested;
@@ -151,6 +154,7 @@ public partial class MainWindow : Window
     private void OnClosed(object? sender, EventArgs e)
     {
         _localOllamaProxy?.Dispose();
+        _localCadBridge?.Dispose();
         Frontend.Dispose();
     }
 }

@@ -145,3 +145,9 @@ Nach einer Prüfinstallation ist der automatisierte IT-Prüflauf verbindlich aus
 ## 14. Fortlaufende Revisionen
 
 Jede Änderung an Quellcode, Installer, Buildquelle, Dokumentation mit Produktwirkung oder ausgeliefertem Paket erhält eine neue, eindeutig höhere Revision. Bereits verwendete Revisionsnummern dürfen nicht wiederverwendet werden. Eine Revision wird vor dem Ausgeben des Artefakts in Release-Manifest, Dateinamen, Prüfsumme und Projektakte aktualisiert. Buildquellen, Testpakete und fertige Windows-Installer erhalten jeweils eigene, nachvollziehbare Artefaktnamen. Ein Paket darf nicht als fertiger Installer bezeichnet werden, wenn keine entsprechende `.exe` oder `.msi` enthalten ist.
+
+## 15. Fertigteil- und Recherchequellenregel
+
+Ein Modul darf nur dann als Fertigteil eingesetzt werden, wenn eine konkrete Quelle recherchiert, frei verfügbar beziehungsweise rechtlich nutzbar und im Projektmanifest dokumentiert ist. Die Quelle, Lizenz- oder Nutzungsgrundlage, Recherchezeit, Übernahmeentscheidung und gegebenenfalls die technische Spezifikation werden in der Projektakte abgelegt.
+
+Wurde kein solches Fertigteil recherchiert und freigegeben, wird das Modul automatisch als Eigenkonstruktion beziehungsweise Skeleton-Konstruktion geplant. Die KI darf kein Fertigteil allein aufgrund einer allgemeinen Vermutung, eines Namens oder eines Internetbildes einsetzen. Bilder und Recherchetreffer sind zunächst nur Referenzen und ersetzen keine freigegebene Fertigteilquelle.

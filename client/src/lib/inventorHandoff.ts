@@ -28,7 +28,11 @@ export function buildInventorHandoff(projectName: string, description: string, m
     modules: spatialModules.map(module => ({
       ...module,
       suggestedFileName: `${safeProject}_${module.name.replace(/\s+/g, "_")}.ipt`,
-      inventorAction: module.decision === "finished_part" ? "insert_finished_part" : "create_skeleton",
+      // Ein Fertigteil darf erst eingesetzt werden, wenn eine konkrete,
+      // freigegebene Recherchequelle im Manifest hinterlegt ist. Da der
+      // Planer aktuell keine solche Quelle übergibt, wird jedes Modul sicher
+      // als eigene Konstruktion an Inventor übergeben.
+      inventorAction: "create_skeleton",
     })),
     nextStep: "Lokaler Inventor-Connector muss zuerst WCS/UCS-Platzierungen und Abhängigkeiten prüfen; danach werden Dateien in der vorgesehenen räumlichen Lage erzeugt.",
   };

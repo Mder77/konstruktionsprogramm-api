@@ -57,4 +57,10 @@ Nach der gesprochenen Projektanlage darf die lokale KI aus der Beschreibung eine
 
 Der Inventor-/CAD-Dialog muss sichtbare Aktionen **Spracheingabe starten** und **Aufnahme stoppen** bereitstellen. Das fertige Transkript wird in das zentrale Feld für den Anwendungsfall übernommen, ohne bestehende Antworten ungeprüft freizugeben. Mikrofonfehler, fehlender lokaler Whisper-Dienst und Transkriptionsfehler werden verständlich angezeigt. Die endgültige CAD-, Fertigungs- und sicherheitsrelevante Freigabe bleibt beim Menschen.
 
+## 27. Fertigteil- und Recherchequellenregel
+
+Ein Fertigteil darf nur eingesetzt werden, wenn eine konkrete, frei verfügbare beziehungsweise rechtlich nutzbare Quelle recherchiert, technisch zugeordnet und im Projektmanifest dokumentiert wurde. Quelle, Lizenz- oder Nutzungsgrundlage, Recherchezeitpunkt, technische Spezifikation und menschliche Übernahmeentscheidung werden in der Projektakte versioniert abgelegt. Internetbilder und allgemeine Suchtreffer sind lediglich Referenzen.
+
+Wenn kein recherchiertes und freigegebenes Fertigteil vorliegt, muss das Programm das betroffene Modul als Eigenkonstruktion beziehungsweise Skeleton-Konstruktion planen. Eine KI darf ohne dokumentierte Quelle kein Fertigteil vorschlagen oder einsetzen. Diese Regel gilt für Inventor-, Visualisierungs-, Einkaufs- und Fertigungsaufträge.
+
 Die Abnahmekriterien umfassen: gesprochener Projektname wird übernommen, gesprochene Projektbeschreibung wird übernommen, neuer Projektentwurf wird lokal gespeichert, Inventor-/CAD-Spracheingabe ist sichtbar und übernimmt das Transkript, und kein Schritt startet ohne die jeweils erforderliche menschliche Prüfung. Der verbindliche manuelle Nachweis erfolgt über den Windows-Installer und die native Programmoberfläche; manuelle PowerShell- oder CMD-Schritte sind kein Bestandteil des Anwender-Workflows.
