@@ -24,3 +24,20 @@ export function launchInventorManifest(manifest: InventorHandoffManifest): Promi
     webView.postMessage({ type: "inventor-launch", id, projectName: manifest.projectName, manifest });
   });
 }
+
+export function launchThreeDsMaxManifest(projectName: string, manifest: unknown): Promise<{ ok: boolean; message: string; manifestPath?: string }> {
+  const webView = (window as Window & { chrome?: { webview?: NativeWebView } }).chrome?.webview;
+  if (!webView) return Promise.resolve({ ok: false, message: "Die 3ds-Max-Übergabe ist nur in der installierten nativen Anwendung verfügbar." });
+  const id = crypto.randomUUID();
+  return new Promise(resolve => {
+    const timeout = window.setTimeout(() => { webView.removeEventListener("message", onMessage); resolve({ ok: false, message: "Die native 3ds-Max-Brücke antwortet nicht innerhalb des Zeitlimits." }); }, 15000);
+    const onMessage = (event: MessageEvent) => {
+      const response = event.data as { type?: string; id?: string; ok?: boolean; message?: string; manifestPath?: string };
+      if (response.type !== "three-ds-max-launch-response" || response.id !== id) return;
+      window.clearTimeout(timeout); webView.removeEventListener("message", onMessage);
+      resolve({ ok: Boolean(response.ok), message: response.message || "Keine 3ds-Max-Rückmeldung.", manifestPath: response.manifestPath });
+    };
+    webView.addEventListener("message", onMessage);
+    webView.postMessage({ type: "three-ds-max-launch", id, projectName, manifest });
+  });
+}
