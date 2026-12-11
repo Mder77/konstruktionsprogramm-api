@@ -77,14 +77,14 @@ public sealed class LocalOllamaProxy : IDisposable
 
         var uri = new Uri(request.Uri);
         var relativePath = uri.AbsolutePath[ProxyPrefix.Length..];
-        if (relativePath is not "/api/tags" and not "/api/chat")
+        if (relativePath is not "/api/health" and not "/api/tags" and not "/api/chat")
         {
             return CreateJsonResponse(environment, HttpStatusCode.NotFound, "Der lokale KI-Endpunkt ist nicht freigegeben.");
         }
 
-        if (relativePath == "/api/tags" && !request.Method.Equals("GET", StringComparison.OrdinalIgnoreCase))
+        if ((relativePath is "/api/health" or "/api/tags") && !request.Method.Equals("GET", StringComparison.OrdinalIgnoreCase))
         {
-            return CreateJsonResponse(environment, HttpStatusCode.MethodNotAllowed, "Für die Modellliste ist nur GET erlaubt.");
+            return CreateJsonResponse(environment, HttpStatusCode.MethodNotAllowed, "Für den lokalen Gesundheitscheck und die Modellliste ist nur GET erlaubt.");
         }
 
         if (relativePath == "/api/chat" && !request.Method.Equals("POST", StringComparison.OrdinalIgnoreCase))
@@ -94,6 +94,15 @@ public sealed class LocalOllamaProxy : IDisposable
 
         try
         {
+            if (relativePath == "/api/health")
+            {
+                return CreateResponse(
+                    environment,
+                    Encoding.UTF8.GetBytes("{\"bridge\":true,\"target\":\"127.0.0.1:11434\"}"),
+                    HttpStatusCode.OK,
+                    "Bridge OK");
+            }
+
             await EnsureOllamaProcessAsync();
 
             using var outgoing = new HttpRequestMessage(

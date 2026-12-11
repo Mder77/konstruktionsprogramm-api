@@ -31,7 +31,16 @@ export type ConnectionResult = { ok: boolean; message: string; detail?: string }
 
 export async function testOllama(settings: LocalAiSettings): Promise<ConnectionResult> {
   try {
-    const response = await fetch(`${settings.ollamaUrl.replace(/\/$/, "")}/api/tags`, {
+    const baseUrl = settings.ollamaUrl.replace(/\/$/, "");
+    const health = await fetch(`${baseUrl}/api/health`, { headers: { Accept: "application/json" } });
+    if (!health.ok) {
+      return {
+        ok: false,
+        message: "Die native lokale KI-Bridge ist nicht erreichbar.",
+        detail: `Bridge-Gesundheitscheck antwortet mit HTTP ${health.status}. Bitte den aktuellen Installer verwenden.`,
+      };
+    }
+    const response = await fetch(`${baseUrl}/api/tags`, {
       headers: { Accept: "application/json" },
     });
     if (!response.ok) {
