@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Web.WebView2.Core;
+using Microsoft.Win32;
 
 namespace Konstruktionsprogramm.Desktop;
 
@@ -200,9 +201,27 @@ public sealed class LocalOllamaProxy : IDisposable
 
     private static string? FindOllamaExecutable()
     {
+        foreach (var process in Process.GetProcessesByName("ollama"))
+        {
+            try
+            {
+                var runningPath = process.MainModule?.FileName;
+                if (!string.IsNullOrWhiteSpace(runningPath) && File.Exists(runningPath)) return runningPath;
+            }
+            catch (System.ComponentModel.Win32Exception)
+            {
+                // Der Pfad eines Prozesses kann ohne erhöhte Rechte nicht lesbar sein.
+            }
+            finally
+            {
+                process.Dispose();
+            }
+        }
+
         var candidates = new[]
         {
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Ollama", "ollama.exe"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Ollama", "ollama.exe"),
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Ollama", "ollama.exe"),
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Ollama", "ollama.exe"),
         };
@@ -217,6 +236,30 @@ public sealed class LocalOllamaProxy : IDisposable
             var candidate = Path.Combine(directory.Trim(), "ollama.exe");
             if (File.Exists(candidate)) return candidate;
         }
+
+        foreach (var uninstallRoot in new[]
+        {
+            Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall"),
+            Registry.LocalMachine.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall"),
+            Registry.LocalMachine.OpenSubKey(@"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"),
+        })
+        {
+            if (uninstallRoot is null) continue;
+            using (uninstallRoot)
+            {
+                foreach (var keyName in uninstallRoot.GetSubKeyNames())
+                {
+                    using var key = uninstallRoot.OpenSubKey(keyName);
+                    var displayName = key?.GetValue("DisplayName") as string;
+                    if (displayName?.Contains("Ollama", StringComparison.OrdinalIgnoreCase) != true) continue;
+                    var installLocation = key.GetValue("InstallLocation") as string;
+                    if (string.IsNullOrWhiteSpace(installLocation)) continue;
+                    var candidate = Path.Combine(installLocation, "ollama.exe");
+                    if (File.Exists(candidate)) return candidate;
+                }
+            }
+        }
+
         return null;
     }
 
