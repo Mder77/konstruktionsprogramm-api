@@ -9,12 +9,19 @@
       <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense" LicenseUrl="" />
     </BootstrapperApplication>
     <util:RegistrySearch
-      Id="WebView2RuntimeVersion"
+      Id="WebView2RuntimeMachineVersion"
       Root="HKLM"
       Key="SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
       Value="pv"
-      Variable="WebView2RuntimeVersion"
-      Win64="no" />
+      Variable="WebView2RuntimeMachineVersion"
+      Bitness="always32" />
+    <util:RegistrySearch
+      Id="WebView2RuntimeUserVersion"
+      Root="HKCU"
+      Key="Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+      Value="pv"
+      Variable="WebView2RuntimeUserVersion"
+      Bitness="always32" />
     <Chain>
       <ExePackage
         Id="WebView2Runtime"
@@ -23,8 +30,9 @@
         Compressed="yes"
         PerMachine="yes"
         Vital="yes"
-        InstallCondition="NOT (WebView2RuntimeVersion)"
-        InstallCommand="/silent /install" />
+        DetectCondition="WebView2RuntimeMachineVersion OR WebView2RuntimeUserVersion"
+        InstallCondition="NOT (REMOVE OR (WebView2RuntimeMachineVersion OR WebView2RuntimeUserVersion))"
+        InstallArguments="/silent /install" />
       <MsiPackage SourceFile="$(var.ProductMsi)" Vital="yes" />
     </Chain>
   </Bundle>
