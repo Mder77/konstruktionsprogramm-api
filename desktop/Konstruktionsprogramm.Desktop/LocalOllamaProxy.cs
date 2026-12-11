@@ -30,14 +30,18 @@ public sealed class LocalOllamaProxy : IDisposable
         Timeout = TimeSpan.FromSeconds(120),
     };
     private readonly SemaphoreSlim _ollamaStartLock = new(1, 1);
+    private CoreWebView2? _webView;
     private Process? _ollamaProcess;
     private string? _ollamaExecutable;
 
     public void Register(CoreWebView2 webView)
     {
-        webView.AddWebResourceRequestedFilter(
-            $"{MainWindow.LocalOrigin}{ProxyPrefix}/*",
-            CoreWebView2WebResourceContext.All);
+        _webView = webView;
+        // WebView2 kann URL-Filter mit benutzerdefinierten HTTPS-Hosts je nach
+        // Runtimeversion unterschiedlich behandeln. Der breite lokale Filter
+        // stellt sicher, dass die Anfrage ankommt; ForwardAsync erlaubt danach
+        // ausschließlich den festen Ollama-Pfad und die zwei Allowlist-Routen.
+        webView.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All);
         webView.WebResourceRequested += OnWebResourceRequested;
     }
 
@@ -52,7 +56,7 @@ public sealed class LocalOllamaProxy : IDisposable
             return;
         }
 
-        var environment = (sender as CoreWebView2)?.Environment;
+        var environment = _webView?.Environment;
         if (environment is null)
         {
             return;
