@@ -11,7 +11,11 @@ namespace Konstruktionsprogramm.Desktop;
 
 public partial class MainWindow : Window
 {
-    private const string LocalOrigin = "https://app.konstruktionsprogramm.local";
+    // .local kann von Windows/WebView2 als lokale Namensauflösung behandelt
+    // werden und führt dann trotz Folder-Mapping zu ERR_ACCESS_DENIED. Der
+    // reservierte Beispieldomain-Host ist für virtuelle WebView2-Hosts geeignet.
+    private const string VirtualHostName = "appassets.example";
+    private const string LocalOrigin = "https://appassets.example";
     private string _pendingRoute = "/";
     private bool _frontendReady;
 
@@ -61,7 +65,7 @@ public partial class MainWindow : Window
             var environment = await CoreWebView2Environment.CreateAsync(null, userDataFolder);
             await Frontend.EnsureCoreWebView2Async(environment);
             Frontend.CoreWebView2.SetVirtualHostNameToFolderMapping(
-                "app.konstruktionsprogramm.local",
+                VirtualHostName,
                 webRoot,
                 CoreWebView2HostResourceAccessKind.Allow);
             Frontend.CoreWebView2.NavigationStarting += OnNavigationStarting;
