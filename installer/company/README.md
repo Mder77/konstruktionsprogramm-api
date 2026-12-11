@@ -15,3 +15,11 @@ powershell.exe -ExecutionPolicy Bypass -File installer\company\Build-Firmeninsta
 Für eine Firmenfreigabe müssen das erzeugte EXE und die MSI-Datei signiert werden. WebView2, Ollama, Whisper und Autodesk werden über die nativen Capability- und Installationsadapter angebunden. Der Installer darf vorhandene Komponenten nur nach sichtbarer Prüfung und Bestätigung aktualisieren.
 
 Der Firmeninstaller startet die native WPF-Anwendung. Firefox und eine externe Browser-Registerkarte gehören nicht zum Zielpfad. Die vorhandene React-/TypeScript-Oberfläche wird innerhalb der WPF-Anwendung über WebView2 geladen.
+
+Nach erfolgreicher Installation ist die Anwendung ohne Shell- oder PowerShell-Kenntnisse erreichbar:
+
+- Startmenü: **Konstruktionsprogramm** → **Konstruktionsprogramm**
+- Desktop: Verknüpfung **Konstruktionsprogramm**
+- Installationsordner: `C:\Program Files\Konstruktionsprogramm\Konstruktionsprogramm.exe`
+
+Die beiden Verknüpfungen werden durch die MSI-Komponente `ApplicationShortcuts` angelegt und bei der Deinstallation entfernt. Der Abschluss des Installers gilt erst dann als praktisch geprüft, wenn mindestens die Startmenüverknüpfung sichtbar ist und die native Anwendung darüber geöffnet werden kann.
