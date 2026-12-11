@@ -130,18 +130,18 @@ public sealed class LocalOllamaProxy : IDisposable
         }
         catch (TaskCanceledException)
         {
-            return CreateJsonResponse(environment, HttpStatusCode.GatewayTimeout, "Ollama hat innerhalb des Zeitlimits nicht geantwortet.");
+            return CreateJsonResponse(environment, HttpStatusCode.GatewayTimeout, "Ollama hat innerhalb des Zeitlimits nicht geantwortet. Ziel: 127.0.0.1:11434.");
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException exception)
         {
             var message = _ollamaExecutable is null
                 ? "Ollama ist auf diesem Rechner nicht installiert oder wurde vom Installer nicht erkannt."
-                : "Ollama ist installiert, aber der lokale Dienst antwortet noch nicht. Bitte die lokale KI-Prüfung erneut starten.";
+                : $"Ollama ist installiert, aber der lokale Dienst antwortet noch nicht. Technischer Grund: {exception.Message}";
             return CreateJsonResponse(environment, HttpStatusCode.BadGateway, message);
         }
-        catch (IOException)
+        catch (IOException exception)
         {
-            return CreateJsonResponse(environment, HttpStatusCode.BadGateway, "Die lokale Ollama-Anfrage konnte nicht gelesen werden.");
+            return CreateJsonResponse(environment, HttpStatusCode.BadGateway, $"Die lokale Ollama-Anfrage konnte nicht gelesen werden. Technischer Grund: {exception.Message}");
         }
     }
 
@@ -304,7 +304,12 @@ public sealed class LocalOllamaProxy : IDisposable
         var headers = string.Join(
             "\r\n",
             $"Content-Type: {contentType}",
-            $"Access-Control-Allow-Origin: {MainWindow.LocalOrigin}",
+            // Die Bridge akzeptiert ausschließlich die beiden bekannten lokalen
+            // WebView2-Hosts. Ein Wildcard-Origin ist hier auf diesen lokalen,
+            // nicht credential-basierten Proxy begrenzt und verhindert, dass ein
+            // historischer Host-Mismatch eine gültige lokale Antwort als
+            // Browser-Netzwerkfehler erscheinen lässt.
+            "Access-Control-Allow-Origin: *",
             "Access-Control-Allow-Methods: GET, POST, OPTIONS",
             "Access-Control-Allow-Headers: Content-Type",
             "Cache-Control: no-store",
