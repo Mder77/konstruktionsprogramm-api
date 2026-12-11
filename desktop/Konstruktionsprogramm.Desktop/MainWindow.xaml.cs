@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 using Microsoft.Web.WebView2.Core;
 
 namespace Konstruktionsprogramm.Desktop;
@@ -9,6 +12,22 @@ namespace Konstruktionsprogramm.Desktop;
 public partial class MainWindow : Window
 {
     private const string LocalOrigin = "https://app.konstruktionsprogramm.local";
+    private string _pendingRoute = "/";
+    private bool _frontendReady;
+
+    private static readonly IReadOnlyDictionary<string, string> ModuleNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["/"] = "Startarbeitsbereich",
+        ["/projektchat"] = "Projektchat",
+        ["/lokale-ki/verbinden"] = "Lokale KI verbinden",
+        ["/skeleton-planer"] = "Skeleton / Industrieanlage",
+        ["/projektarbeitsbereich"] = "Projektarbeitsbereich",
+        ["/verarbeitungsjournal"] = "Datei- und Verarbeitungsjournal",
+        ["/kopierjournal"] = "Kopierjournal",
+        ["/inventor-dialog"] = "Inventor-Dialog",
+        ["/remote-queue"] = "Remote-Aufträge",
+        ["/referenz-neuaufbau"] = "Referenz-Neuaufbau",
+    };
 
     public MainWindow()
     {
@@ -21,7 +40,10 @@ public partial class MainWindow : Window
     {
         try
         {
-            var userDataFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Konstruktionsprogramm", "WebView2");
+            var userDataFolder = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Konstruktionsprogramm",
+                "WebView2");
             var environment = await CoreWebView2Environment.CreateAsync(null, userDataFolder);
             await Frontend.EnsureCoreWebView2Async(environment);
             Frontend.CoreWebView2.SetVirtualHostNameToFolderMapping(
@@ -29,15 +51,46 @@ public partial class MainWindow : Window
                 Path.Combine(AppContext.BaseDirectory, "wwwroot"),
                 CoreWebView2HostResourceAccessKind.Allow);
             Frontend.CoreWebView2.NavigationStarting += OnNavigationStarting;
+            Frontend.CoreWebView2.NavigationCompleted += OnNavigationCompleted;
             Frontend.CoreWebView2.NewWindowRequested += OnNewWindowRequested;
             Frontend.Source = new Uri($"{LocalOrigin}/index.html");
-            ConnectionStatus.Text = "Lokale Desktop-Shell bereit";
+            ConnectionStatus.Text = "Native Desktop-Oberfläche bereit";
         }
         catch (Exception exception)
         {
-            ConnectionStatus.Text = "Frontend konnte nicht geladen werden";
-            MessageBox.Show($"Die Desktop-Oberfläche konnte nicht gestartet werden.\n\n{exception.Message}", "Konstruktionsprogramm", MessageBoxButton.OK, MessageBoxImage.Error);
+            ConnectionStatus.Text = "Lokale Module konnten nicht geladen werden";
+            NativeLoadingOverlay.Visibility = Visibility.Visible;
+            MessageBox.Show(
+                $"Die native Desktop-Oberfläche konnte nicht gestartet werden.\n\n{exception.Message}",
+                "Konstruktionsprogramm",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
         }
+    }
+
+    private void NavigationButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button || button.Tag is not string route) return;
+        NavigateTo(route);
+    }
+
+    private async void NavigateTo(string route)
+    {
+        _pendingRoute = string.IsNullOrWhiteSpace(route) ? "/" : route;
+        ActiveModuleStatus.Text = ModuleNames.TryGetValue(_pendingRoute, out var moduleName)
+            ? moduleName
+            : "Lokales Modul";
+        ConnectionStatus.Text = $"Öffne {ActiveModuleStatus.Text} …";
+
+        if (!_frontendReady || Frontend.CoreWebView2 is null)
+        {
+            return;
+        }
+
+        var safeRoute = JsonSerializer.Serialize(_pendingRoute);
+        await Frontend.CoreWebView2.ExecuteScriptAsync(
+            $"window.history.pushState({{}}, '', {safeRoute}); window.dispatchEvent(new PopStateEvent('popstate')); ");
+        ConnectionStatus.Text = "Native Navigation bereit";
     }
 
     private void OnNavigationStarting(object? sender, CoreWebView2NavigationStartingEventArgs e)
@@ -47,10 +100,32 @@ public partial class MainWindow : Window
         ConnectionStatus.Text = "Externe Navigation blockiert";
     }
 
+    private void OnNavigationCompleted(object? sender, CoreWebView2NavigationCompletedEventArgs e)
+    {
+        if (!e.IsSuccess)
+        {
+            ConnectionStatus.Text = "Lokales Modul konnte nicht geladen werden";
+            return;
+        }
+
+        _frontendReady = true;
+        NativeLoadingOverlay.Visibility = Visibility.Collapsed;
+        ConnectionStatus.Text = "Native Desktop-Oberfläche bereit";
+        if (_pendingRoute != "/")
+        {
+            NavigateTo(_pendingRoute);
+        }
+    }
+
     private void OnNewWindowRequested(object? sender, CoreWebView2NewWindowRequestedEventArgs e)
     {
         e.Handled = true;
         ConnectionStatus.Text = "Neues Fenster blockiert – Freigabe erforderlich";
+    }
+
+    private void ExitButton_Click(object sender, RoutedEventArgs e)
+    {
+        Close();
     }
 
     private void OnClosed(object? sender, EventArgs e)
