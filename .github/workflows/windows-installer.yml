@@ -74,10 +74,21 @@ jobs:
           @{ product = "Konstruktionsprogramm"; revision = "R$version"; artifactType = "signed-company-installer-candidate"; exe = (Split-Path $bundle -Leaf); msi = (Split-Path $msi -Leaf); sha256 = $hash; status = "windows-build-output-awaiting-smoke-test-and-signing" } | ConvertTo-Json | Set-Content (Join-Path $dir "release-manifest-R$version.json") -Encoding utf8
           "$hash  $(Split-Path $bundle -Leaf)" | Set-Content (Join-Path $dir "Konstruktionsprogramm-Setup-$version.exe.sha256") -Encoding ascii
 
-      - name: Fertige Buildartefakte hochladen
+      - name: Setup-EXE als eigenes Artefakt hochladen
         uses: actions/upload-artifact@v4
         with:
-          name: Konstruktionsprogramm-Windows-R${{ steps.version.outputs.version }}
-          path: artifacts/company/installer/
+          name: Konstruktionsprogramm-Setup-R${{ steps.version.outputs.version }}
+          path: artifacts/company/installer/Konstruktionsprogramm-Setup-${{ steps.version.outputs.version }}.exe
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: MSI und Prüfnachweise als eigenes Artefakt hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: Konstruktionsprogramm-MSI-Nachweise-R${{ steps.version.outputs.version }}
+          path: |
+            artifacts/company/installer/Konstruktionsprogramm-${{ steps.version.outputs.version }}.msi
+            artifacts/company/installer/release-manifest-R${{ steps.version.outputs.version }}.json
+            artifacts/company/installer/Konstruktionsprogramm-Setup-${{ steps.version.outputs.version }}.exe.sha256
           if-no-files-found: error
           retention-days: 14
