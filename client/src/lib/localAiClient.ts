@@ -18,7 +18,7 @@ export function loadLocalAiSettings(): LocalAiSettings {
     return {
       ...DEFAULT_LOCAL_AI_SETTINGS,
       ...saved,
-      // R1.4.29 keeps Ollama inside the native loopback bridge; arbitrary
+      // R1.4.30 keeps Ollama inside the native loopback bridge; arbitrary
       // browser or external URLs must never become a data-transfer target.
       ollamaUrl: DEFAULT_LOCAL_AI_SETTINGS.ollamaUrl,
     };
@@ -41,10 +41,13 @@ export async function testOllama(settings: LocalAiSettings): Promise<ConnectionR
       ? { ok: true, message: "Ollama erreichbar; Qwen-Modell gefunden." }
       : { ok: false, message: "Ollama erreichbar, aber das konfigurierte Modell wurde nicht gefunden.", detail: "Der Installationsdialog richtet das Modell automatisch ein." };
   } catch {
+    const runningInNativeShell = window.location.origin === "https://app.konstruktionsprogramm.local";
     return {
       ok: false,
       message: "Ollama ist lokal nicht erreichbar.",
-      detail: "Bitte im Konstruktionsprogramm unter Lokale KI einrichten prüfen.",
+      detail: runningInNativeShell
+        ? "Die native Anwendung hat Ollama nicht erreicht. Bitte die lokale KI-Prüfung erneut starten."
+        : "Diese Prüfung funktioniert nur in der installierten nativen Desktop-Anwendung, nicht in einem normalen Browserfenster.",
     };
   }
 }

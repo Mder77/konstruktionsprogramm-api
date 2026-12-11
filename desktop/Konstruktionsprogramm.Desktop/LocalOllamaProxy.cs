@@ -1,9 +1,11 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Web.WebView2.Core;
 
@@ -26,6 +28,9 @@ public sealed class LocalOllamaProxy : IDisposable
     {
         Timeout = TimeSpan.FromSeconds(120),
     };
+    private readonly SemaphoreSlim _ollamaStartLock = new(1, 1);
+    private bool _ollamaStartChecked;
+    private string? _ollamaExecutable;
 
     public void Register(CoreWebView2 webView)
     {
@@ -84,6 +89,11 @@ public sealed class LocalOllamaProxy : IDisposable
 
         try
         {
+            if (relativePath == "/api/tags")
+            {
+                await EnsureOllamaProcessAsync();
+            }
+
             using var outgoing = new HttpRequestMessage(
                 new HttpMethod(request.Method),
                 $"{LoopbackBaseUrl}{relativePath}");
@@ -113,12 +123,71 @@ public sealed class LocalOllamaProxy : IDisposable
         }
         catch (HttpRequestException)
         {
-            return CreateJsonResponse(environment, HttpStatusCode.BadGateway, "Ollama ist lokal nicht erreichbar. Bitte Ollama über den Installationsdialog prüfen.");
+            var message = _ollamaExecutable is null
+                ? "Ollama ist auf diesem Rechner nicht installiert oder wurde vom Installer nicht erkannt."
+                : "Ollama ist installiert, aber der lokale Dienst antwortet noch nicht. Bitte die lokale KI-Prüfung erneut starten.";
+            return CreateJsonResponse(environment, HttpStatusCode.BadGateway, message);
         }
         catch (IOException)
         {
             return CreateJsonResponse(environment, HttpStatusCode.BadGateway, "Die lokale Ollama-Anfrage konnte nicht gelesen werden.");
         }
+    }
+
+    private async Task EnsureOllamaProcessAsync()
+    {
+        await _ollamaStartLock.WaitAsync();
+        try
+        {
+            if (_ollamaStartChecked) return;
+            _ollamaStartChecked = true;
+            _ollamaExecutable = FindOllamaExecutable();
+            if (_ollamaExecutable is null) return;
+
+            // Nur die bekannte, lokale Ollama-Anwendung darf gestartet werden;
+            // es wird keine Shell und kein frei formulierter Befehl verwendet.
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = _ollamaExecutable,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WindowStyle = ProcessWindowStyle.Hidden,
+                WorkingDirectory = Path.GetDirectoryName(_ollamaExecutable) ?? AppContext.BaseDirectory,
+            };
+            startInfo.ArgumentList.Add("serve");
+            using var process = Process.Start(startInfo);
+            await Task.Delay(TimeSpan.FromSeconds(2));
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or System.ComponentModel.Win32Exception or UnauthorizedAccessException)
+        {
+            _ollamaExecutable = null;
+        }
+        finally
+        {
+            _ollamaStartLock.Release();
+        }
+    }
+
+    private static string? FindOllamaExecutable()
+    {
+        var candidates = new[]
+        {
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Ollama", "ollama.exe"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Ollama", "ollama.exe"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Ollama", "ollama.exe"),
+        };
+        foreach (var candidate in candidates)
+        {
+            if (File.Exists(candidate)) return candidate;
+        }
+
+        var path = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+        foreach (var directory in path.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var candidate = Path.Combine(directory.Trim(), "ollama.exe");
+            if (File.Exists(candidate)) return candidate;
+        }
+        return null;
     }
 
     private static CoreWebView2WebResourceResponse CreateJsonResponse(
@@ -160,5 +229,6 @@ public sealed class LocalOllamaProxy : IDisposable
     public void Dispose()
     {
         _httpClient.Dispose();
+        _ollamaStartLock.Dispose();
     }
 }
