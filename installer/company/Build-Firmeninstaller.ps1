@@ -62,20 +62,66 @@ $wix = New-Object System.Text.StringBuilder
 [void]$wix.AppendLine('<?xml version="1.0" encoding="utf-8"?>')
 [void]$wix.AppendLine('<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">')
 [void]$wix.AppendLine('  <Fragment>')
-[void]$wix.AppendLine('    <ComponentGroup Id="ApplicationFiles" Directory="INSTALLFOLDER">')
+
 $index = 0
 $md5 = [System.Security.Cryptography.MD5]::Create()
+$directoryNodes = @{}
+$directoryNodes[""] = @{ Id = "INSTALLFOLDER"; Name = ""; Children = [ordered]@{}; Files = @() }
+$componentRecords = @()
 foreach ($file in $files) {
   $index++
   $componentId = "cmp$index"
   $fileId = "fil$index"
   $source = XmlEscape $file.FullName
   $relativePath = [System.IO.Path]::GetRelativePath($publishDir, $file.FullName).Replace('\', '/')
+  $relativeDirectory = [System.IO.Path]::GetDirectoryName($relativePath)
+  if ([string]::IsNullOrEmpty($relativeDirectory) -or $relativeDirectory -eq ".") {
+    $relativeDirectory = ""
+  } else {
+    $relativeDirectory = $relativeDirectory.Replace('\', '/')
+  }
+  $directoryParts = @()
+  if (-not [string]::IsNullOrWhiteSpace($relativeDirectory)) { $directoryParts = $relativeDirectory.Split('/') }
+  $currentKey = ""
+  foreach ($directoryPart in $directoryParts) {
+    $nextKey = if ($currentKey) { "$currentKey/$directoryPart" } else { $directoryPart }
+    if (-not $directoryNodes.ContainsKey($nextKey)) {
+      $directoryHash = $md5.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($nextKey))
+      $directoryId = "dir" + ([System.BitConverter]::ToString($directoryHash).Replace('-', '').Substring(0, 16))
+      $directoryNodes[$nextKey] = @{ Id = $directoryId; Name = $directoryPart; Children = [ordered]@{}; Files = @() }
+      $directoryNodes[$currentKey].Children[$directoryPart] = $nextKey
+    }
+    $currentKey = $nextKey
+  }
   $guidBytes = $md5.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($relativePath))
   $componentGuid = ([System.Guid]::new($guidBytes)).ToString().ToUpperInvariant()
-  [void]$wix.AppendLine(('      <Component Id="{0}" Guid="{1}">' -f $componentId, $componentGuid))
-  [void]$wix.AppendLine(('        <File Id="{0}" Source="{1}" />' -f $fileId, $source))
-  [void]$wix.AppendLine('      </Component>')
+  $record = @{ ComponentId = $componentId; FileId = $fileId; Source = $source; Guid = $componentGuid }
+  $directoryNodes[$currentKey].Files += $record
+  $componentRecords += $record
+}
+
+function Append-DirectoryNode([System.Text.StringBuilder]$Builder, [hashtable]$Nodes, [string]$Key, [int]$Indent) {
+  $node = $Nodes[$Key]
+  $padding = (' ' * $Indent)
+  foreach ($file in $node.Files) {
+    [void]$Builder.AppendLine(('{0}<Component Id="{1}" Guid="{2}">' -f $padding, $file.ComponentId, $file.Guid))
+    [void]$Builder.AppendLine(('{0}  <File Id="{1}" Source="{2}" />' -f $padding, $file.FileId, $file.Source))
+    [void]$Builder.AppendLine(('{0}</Component>' -f $padding))
+  }
+  foreach ($child in $node.Children.GetEnumerator()) {
+    $childNode = $Nodes[$child.Value]
+    [void]$Builder.AppendLine(('{0}<Directory Id="{1}" Name="{2}">' -f $padding, $childNode.Id, (XmlEscape $childNode.Name)))
+    Append-DirectoryNode -Builder $Builder -Nodes $Nodes -Key $child.Value -Indent ($Indent + 2)
+    [void]$Builder.AppendLine(('{0}</Directory>' -f $padding))
+  }
+}
+
+[void]$wix.AppendLine('    <DirectoryRef Id="INSTALLFOLDER">')
+Append-DirectoryNode -Builder $wix -Nodes $directoryNodes -Key "" -Indent 6
+[void]$wix.AppendLine('    </DirectoryRef>')
+[void]$wix.AppendLine('    <ComponentGroup Id="ApplicationFiles">')
+foreach ($component in $componentRecords) {
+  [void]$wix.AppendLine(('      <ComponentRef Id="{0}" />' -f $component.ComponentId))
 }
 [void]$wix.AppendLine('    </ComponentGroup>')
 [void]$wix.AppendLine('  </Fragment>')
