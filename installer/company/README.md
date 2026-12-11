@@ -23,3 +23,5 @@ Nach erfolgreicher Installation ist die Anwendung ohne Shell- oder PowerShell-Ke
 - Installationsordner: `C:\Program Files\Konstruktionsprogramm\Konstruktionsprogramm.exe`
 
 Die beiden Verknüpfungen werden durch die MSI-Komponente `ApplicationShortcuts` angelegt und bei der Deinstallation entfernt. Der Abschluss des Installers gilt erst dann als praktisch geprüft, wenn mindestens die Startmenüverknüpfung sichtbar ist und die native Anwendung darüber geöffnet werden kann.
+
+Der Bootstrapper prüft vor der MSI-Installation die Microsoft Edge WebView2 Evergreen Runtime. Fehlt sie, wird der offizielle Microsoft-Bootstrapper im sichtbaren Installationsablauf automatisch ausgeführt. Die native Anwendung prüft beim Start zusätzlich Runtime und `wwwroot/index.html`; bei einem fehlenden Pfad erscheint eine konkrete Reparaturmeldung statt eines unverständlichen Abbruchs.

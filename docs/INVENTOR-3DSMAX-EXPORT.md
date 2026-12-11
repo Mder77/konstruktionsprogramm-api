@@ -32,10 +32,15 @@ Das Manifest hält Projekt-ID, Inventor-Datei, Revision, Einheiten, Format, Ziel
 
 Der geschützte Endpunkt `visualizationExport.createPlan` erstellt zunächst nur den Auftrag. Er kopiert oder exportiert noch keine CAD-Datei. Die tatsächliche Ausführung gehört in den lokalen Agenten, der Inventor und 3ds Max auf dem Windows-Arbeitsplatz ansteuert. Dadurch bleiben CAD-Dateien im vorgesehenen Speicherort und die Webanwendung bleibt von Autodesk-Installationen unabhängig.
 
+## Interaktiver Inventor-Kontext
+
+Für das Weiterbauen während der Sichtprüfung wird ein separater Kontext-Snapshot benötigt. Der Adapter muss aktives Dokument, Auswahlhierarchie, Skizze beziehungsweise Bauteil oder Unterbaugruppe, Einheiten, relevante Parameter und Referenzen erfassen. Die KI darf daraus einen Änderungsplan erstellen, aber keine direkte unbestätigte Änderung senden. Vor Ausführung vergleicht der lokale Agent den Snapshot mit dem weiterhin geöffneten Inventor-Kontext; bei einer geänderten Auswahl, Revision oder Datei wird der Auftrag angehalten und erneut zur Freigabe vorgelegt.
+
 ## Nächste Integrationsstufe
 
 1. Lokalen Agenten als Windows-Dienst oder Tray-Anwendung definieren.
-2. Inventor-API/iLogic-Exportregel für FBX und die weiteren Formate implementieren.
-3. 3ds-Max-Python- beziehungsweise MAXScript-Importskript ergänzen.
-4. Export- und Importprüfungen mit Hash, Revision und Einheiten zurückmelden.
-5. Danach Szenenaufbau, Materialzuweisung, Kamerafahrten und Renderauftrag anbinden.
+2. Inventor-Kontextadapter für aktives Dokument und Auswahlhierarchie implementieren.
+3. Inventor-API/iLogic-Exportregel für FBX und die weiteren Formate implementieren.
+4. 3ds-Max-Python- beziehungsweise MAXScript-Importskript ergänzen.
+5. Export- und Importprüfungen mit Hash, Revision und Einheiten zurückmelden.
+6. Danach Szenenaufbau, Materialzuweisung, Kamerafahrten und Renderauftrag anbinden.

@@ -11,6 +11,7 @@ $desktopProject = Join-Path $root "desktop\Konstruktionsprogramm.Desktop\Konstru
 $publishDir = Join-Path $root "artifacts\company\desktop"
 $installerDir = Join-Path $root "artifacts\company\installer"
 $generatedWix = Join-Path $installerDir "GeneratedFiles.wxs"
+$webView2Bootstrapper = Join-Path $installerDir "MicrosoftEdgeWebview2Setup.exe"
 $msi = Join-Path $installerDir "Konstruktionsprogramm-$Version.msi"
 $bundle = Join-Path $installerDir "Konstruktionsprogramm-Setup-$Version.exe"
 
@@ -84,7 +85,13 @@ Set-Content -LiteralPath $generatedWix -Value $wix.ToString() -Encoding UTF8
 & wix build (Join-Path $PSScriptRoot "Product.wxs") $generatedWix -arch x64 -d ProductVersion=$Version -o $msi
 if ($LASTEXITCODE -ne 0) { throw "WiX-MSI-Build fehlgeschlagen." }
 
-& wix build (Join-Path $PSScriptRoot "Bundle.wxs") -arch x64 -ext WixToolset.Bal.wixext -d ProductMsi=$msi -d ProductVersion=$Version -o $bundle
+Write-Host "WebView2 Evergreen Bootstrapper wird für den Plug-and-Play-Installer geladen."
+Invoke-WebRequest -Uri "https://go.microsoft.com/fwlink/p/?LinkId=2124703" -OutFile $webView2Bootstrapper -UseBasicParsing
+if (-not (Test-Path $webView2Bootstrapper) -or (Get-Item $webView2Bootstrapper).Length -lt 500000) {
+  throw "Der WebView2-Bootstrapper wurde nicht vollständig geladen."
+}
+
+& wix build (Join-Path $PSScriptRoot "Bundle.wxs") -arch x64 -ext WixToolset.Bal.wixext -ext WixToolset.Util.wixext -d ProductMsi=$msi -d WebView2Bootstrapper=$webView2Bootstrapper -d ProductVersion=$Version -o $bundle
 if ($LASTEXITCODE -ne 0) { throw "WiX-Bootstrapper-Build fehlgeschlagen." }
 
 if (-not (Test-Path $bundle)) { throw "Das Firmeninstaller-EXE wurde nicht erzeugt." }

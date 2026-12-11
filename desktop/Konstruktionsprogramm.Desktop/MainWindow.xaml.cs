@@ -40,6 +40,20 @@ public partial class MainWindow : Window
     {
         try
         {
+            var webRoot = Path.Combine(AppContext.BaseDirectory, "wwwroot");
+            if (!Directory.Exists(webRoot) || !File.Exists(Path.Combine(webRoot, "index.html")))
+            {
+                throw new DirectoryNotFoundException(
+                    $"Die lokale Programmoberfläche wurde nicht gefunden. Erwarteter Pfad: {webRoot}");
+            }
+
+            var webViewVersion = CoreWebView2Environment.GetAvailableBrowserVersionString();
+            if (string.IsNullOrWhiteSpace(webViewVersion))
+            {
+                throw new InvalidOperationException(
+                    "Microsoft Edge WebView2 Runtime ist nicht installiert. Bitte den Konstruktionsprogramm-Installer erneut ausführen oder die Reparatur starten.");
+            }
+
             var userDataFolder = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "Konstruktionsprogramm",
@@ -48,7 +62,7 @@ public partial class MainWindow : Window
             await Frontend.EnsureCoreWebView2Async(environment);
             Frontend.CoreWebView2.SetVirtualHostNameToFolderMapping(
                 "app.konstruktionsprogramm.local",
-                Path.Combine(AppContext.BaseDirectory, "wwwroot"),
+                webRoot,
                 CoreWebView2HostResourceAccessKind.Allow);
             Frontend.CoreWebView2.NavigationStarting += OnNavigationStarting;
             Frontend.CoreWebView2.NavigationCompleted += OnNavigationCompleted;
@@ -61,7 +75,7 @@ public partial class MainWindow : Window
             ConnectionStatus.Text = "Lokale Module konnten nicht geladen werden";
             NativeLoadingOverlay.Visibility = Visibility.Visible;
             MessageBox.Show(
-                $"Die native Desktop-Oberfläche konnte nicht gestartet werden.\n\n{exception.Message}",
+                $"Die native Desktop-Oberfläche konnte nicht gestartet werden.\n\n{exception.Message}\n\nBitte den Installer reparieren oder die fehlende Komponente nachinstallieren.",
                 "Konstruktionsprogramm",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);

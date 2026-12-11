@@ -10,5 +10,6 @@
 | REQ-006 | CAD-Änderungen nachvollziehen | Umbenennen, Kopieren und Referenzreparatur erzeugen einen prüfbaren Plan und blockieren bei Konflikten | Workflow-Tests |
 | REQ-007 | Fertigung unterstützen | Eigenfertigung erzeugt Zeichnungs-/Arbeitsauftragsbedarf; Einkauf erzeugt Spezifikationsbedarf | Fertigungsjournal-Tests |
 | REQ-008 | Menschliche Freigabe | Keine automatische Inventor-Ausführung ohne explizite Freigabe und Audit-Eintrag | Integrationsprüfung |
+| REQ-009 | Kontextbezogen in Inventor weiterbauen | Bei geöffneter Skizze, ausgewähltem Bauteil, Unterbaugruppe oder Oberbaugruppe kann der Anwender einen sprachlichen/textlichen Auftrag erteilen; der Kontext-Snapshot enthält Dokument, Auswahlhierarchie und Abhängigkeiten, und die Ausführung erfolgt ausschließlich über freigegebenes Manifest | Inventor-Kontext-Integrationstest, manueller PC-Test |
 
 Neue Anforderungen erhalten eine ID und einen Test- oder manuellen Prüfverweis, bevor sie als erledigt gelten.
