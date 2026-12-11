@@ -37,11 +37,12 @@ public sealed class LocalOllamaProxy : IDisposable
     public void Register(CoreWebView2 webView)
     {
         _webView = webView;
-        // WebView2 kann URL-Filter mit benutzerdefinierten HTTPS-Hosts je nach
-        // Runtimeversion unterschiedlich behandeln. Der breite lokale Filter
-        // stellt sicher, dass die Anfrage ankommt; ForwardAsync erlaubt danach
-        // ausschließlich den festen Ollama-Pfad und die zwei Allowlist-Routen.
-        webView.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All);
+        // WebView2 erwartet für einen globalen URL-Filter ein gültiges
+        // URI-Wildcardmuster. Ein einzelnes "*" passt nicht zuverlässig auf
+        // HTTPS-Ressourcen und ließ die Bridge-Anfragen am Handler vorbeilaufen.
+        // ForwardAsync erlaubt danach ausschließlich den festen Ollama-Pfad
+        // und die drei Allowlist-Routen.
+        webView.AddWebResourceRequestedFilter("*://*/*", CoreWebView2WebResourceContext.All);
         webView.WebResourceRequested += OnWebResourceRequested;
     }
 
