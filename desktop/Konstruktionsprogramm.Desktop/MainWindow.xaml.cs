@@ -11,11 +11,8 @@ namespace Konstruktionsprogramm.Desktop;
 
 public partial class MainWindow : Window
 {
-    // .local kann von Windows/WebView2 als lokale Namensauflösung behandelt
-    // werden und führt dann trotz Folder-Mapping zu ERR_ACCESS_DENIED. Der
-    // reservierte Beispieldomain-Host ist für virtuelle WebView2-Hosts geeignet.
-    private const string VirtualHostName = "appassets.example";
-    private const string LocalOrigin = "https://appassets.example";
+    private const string VirtualHostName = "app.konstruktionsprogramm.local";
+    private const string LocalOrigin = "https://app.konstruktionsprogramm.local";
     private string _pendingRoute = "/";
     private bool _frontendReady;
 
@@ -71,10 +68,9 @@ public partial class MainWindow : Window
             Frontend.CoreWebView2.NavigationStarting += OnNavigationStarting;
             Frontend.CoreWebView2.NavigationCompleted += OnNavigationCompleted;
             Frontend.CoreWebView2.NewWindowRequested += OnNewWindowRequested;
-            // Die React-Router-Anwendung erwartet die Root-Route. Der direkte
-            // Aufruf von /index.html würde wouter als unbekannte Fachroute
-            // behandeln und deshalb die sichtbare 404-Seite anzeigen.
-            Frontend.Source = new Uri($"{LocalOrigin}/");
+            // WebView2-Folder-Mapping liefert die konkrete index.html sicher;
+            // der React-Router besitzt dafür eine kompatible Start-Fallback-Route.
+            Frontend.Source = new Uri($"{LocalOrigin}/index.html");
             ConnectionStatus.Text = "Native Desktop-Oberfläche bereit";
         }
         catch (Exception exception)
