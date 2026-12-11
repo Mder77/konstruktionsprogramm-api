@@ -10,6 +10,8 @@
 ## Vertrauensgrenzen
 Browser/Webserver, lokaler KI-Endpunkt, CAD-Anwendung und Dateisystem sind getrennte Vertrauensbereiche. Direkte lokale Zugriffe erfolgen nur über den vorgesehenen lokalen Laufzeitpfad und nach Nutzeraktion.
 
+Die WPF-/WebView2-Shell stellt für Ollama eine eng begrenzte lokale Bridge unter `/api/local-ai/ollama` bereit. Sie leitet ausschließlich `GET /api/tags` und `POST /api/chat` an `http://127.0.0.1:11434` weiter. Andere Hosts, Pfade und Methoden werden abgewiesen. Dadurch benötigt der Anwender keine `OLLAMA_ORIGINS`-Änderung, keinen CMD-Befehl und keinen separaten Windows-Connector; die CAD- und KI-Daten bleiben auf der Workstation.
+
 ## Datenfluss
 Sprache/Datei → lokale Analyse → strukturierter Plan → Review/Journale → explizite Freigabe → lokale CAD-Ausführung → Audit/Projektakte.
 
@@ -21,6 +23,8 @@ Der Kontext-Snapshot wird zusammen mit dem KI-Auftrag versioniert. Die KI erzeug
 
 ## Sicherheitsprinzipien
 Keine Secrets im Frontend oder Repository. Keine impliziten externen Uploads. Projektwissen bleibt vom globalen Herstellerwissen getrennt. CAD-Dateien werden vor Änderungen gesichert und Referenzreparaturen protokolliert.
+
+Die Bridge verwendet keinen System-Proxy, keine externen Ziele und keine beliebige Shell. Zeitüberschreitungen und nicht erreichbares Ollama werden als lokaler Verbindungsfehler angezeigt. Ein lokaler Windows-PC-Test bleibt erforderlich, weil die Linux-Sandbox die WPF-/WebView2-Kompilierung nicht ausführen kann.
 
 ## Änderungsregel
 Jede Änderung erhält Zweck, Tests, Dokumentation und einen wiederherstellbaren Checkpoint.

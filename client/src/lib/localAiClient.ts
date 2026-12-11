@@ -7,21 +7,46 @@ export type LocalAiSettings = {
 };
 
 export const DEFAULT_LOCAL_AI_SETTINGS: LocalAiSettings = {
-  ollamaUrl: "http://127.0.0.1:11434",
+  ollamaUrl: "/api/local-ai/ollama",
   whisperUrl: "http://127.0.0.1:8178",
   model: "qwen3:14b",
 };
+
+export function loadLocalAiSettings(): LocalAiSettings {
+  try {
+    const saved = JSON.parse(localStorage.getItem("localAiSettings") || "{}") as Partial<LocalAiSettings>;
+    return {
+      ...DEFAULT_LOCAL_AI_SETTINGS,
+      ...saved,
+      // R1.4.29 keeps Ollama inside the native loopback bridge; arbitrary
+      // browser or external URLs must never become a data-transfer target.
+      ollamaUrl: DEFAULT_LOCAL_AI_SETTINGS.ollamaUrl,
+    };
+  } catch {
+    return DEFAULT_LOCAL_AI_SETTINGS;
+  }
+}
 
 export type ConnectionResult = { ok: boolean; message: string; detail?: string };
 
 export async function testOllama(settings: LocalAiSettings): Promise<ConnectionResult> {
   try {
-    const response = await fetch(`${settings.ollamaUrl.replace(/\/$/, "")}/api/tags`);
+    const response = await fetch(`${settings.ollamaUrl.replace(/\/$/, "")}/api/tags`, {
+      headers: { Accept: "application/json" },
+    });
     if (!response.ok) return { ok: false, message: `Ollama antwortet mit HTTP ${response.status}.` };
     const payload = await response.json() as { models?: Array<{ name?: string }> };
     const available = payload.models?.some(model => model.name === settings.model || model.name?.startsWith(`${settings.model}:`));
-    return available ? { ok: true, message: "Ollama erreichbar; Qwen-Modell gefunden." } : { ok: false, message: "Ollama erreichbar, aber das konfigurierte Modell wurde nicht gefunden.", detail: `Bitte lokal ausführen: ollama pull ${settings.model}` };
-  } catch { return { ok: false, message: "Ollama nicht erreichbar oder Browserzugriff blockiert.", detail: "Prüfen Sie zuerst in CMD: ollama list. Wenn Ollama läuft, führen Sie configure-ollama-browser-access.cmd aus und testen Sie erneut." }; }
+    return available
+      ? { ok: true, message: "Ollama erreichbar; Qwen-Modell gefunden." }
+      : { ok: false, message: "Ollama erreichbar, aber das konfigurierte Modell wurde nicht gefunden.", detail: "Der Installationsdialog richtet das Modell automatisch ein." };
+  } catch {
+    return {
+      ok: false,
+      message: "Ollama ist lokal nicht erreichbar.",
+      detail: "Bitte im Konstruktionsprogramm unter Lokale KI einrichten prüfen.",
+    };
+  }
 }
 
 export async function generateConstructionPlan(settings: LocalAiSettings, prompt: string, knowledge?: KnowledgeStore, projectName?: string): Promise<{ raw: string; parsed: Record<string, unknown> }> {

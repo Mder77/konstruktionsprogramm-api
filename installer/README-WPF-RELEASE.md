@@ -16,6 +16,7 @@ Vor der Einstufung als R2 oder R3 müssen auf Windows folgende Punkte nachgewies
 - Installation auf einem sauberen Windows-System,
 - vorhandene, fehlende und veraltete Ollama-Installation,
 - Modellprüfung und lokaler Ollama-Test,
+- Ollama-Aufruf aus der WPF-/WebView2-Shell über die lokale Bridge `/api/local-ai/ollama`, ohne CMD- oder `OLLAMA_ORIGINS`-Schritt,
 - Whisper-Erkennung,
 - GPU-/VRAM-/RAM-Erkennung,
 - Inventor-, AutoCAD- und 3ds-Max-Erkennung,
