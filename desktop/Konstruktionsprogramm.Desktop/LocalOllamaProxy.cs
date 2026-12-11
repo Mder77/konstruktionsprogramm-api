@@ -37,15 +37,16 @@ public sealed class LocalOllamaProxy : IDisposable
     public void Register(CoreWebView2 webView)
     {
         _webView = webView;
-        // Nur die beiden bekannten lokalen Bridge-URLs werden registriert.
-        // Dadurch hängt die Erreichbarkeit nicht von der Interpretation eines
-        // globalen WebView2-Wildcard-Filters ab. ForwardAsync erlaubt danach
-        // zusätzlich ausschließlich die drei Allowlist-Routen.
+        // Nur die beiden bekannten lokalen virtuellen Hosts werden registriert.
+        // Der Pfad wird bewusst nicht in den WebView2-Filter eingebaut, weil
+        // unterschiedliche Runtimeversionen Pfad-Wildcards unterschiedlich
+        // behandeln. ForwardAsync erzwingt danach weiterhin den exakten
+        // Ollama-Prefix und ausschließlich die drei Allowlist-Routen.
         webView.AddWebResourceRequestedFilter(
-            $"{MainWindow.LocalOrigin}{ProxyPrefix}/*",
+            $"{MainWindow.LocalOrigin}/*",
             CoreWebView2WebResourceContext.All);
         webView.AddWebResourceRequestedFilter(
-            $"https://appassets.example{ProxyPrefix}/*",
+            "https://appassets.example/*",
             CoreWebView2WebResourceContext.All);
         webView.WebResourceRequested += OnWebResourceRequested;
     }
