@@ -64,3 +64,16 @@ Ein Fertigteil darf nur eingesetzt werden, wenn eine konkrete, frei verfügbare 
 Wenn kein recherchiertes und freigegebenes Fertigteil vorliegt, muss das Programm das betroffene Modul als Eigenkonstruktion beziehungsweise Skeleton-Konstruktion planen. Eine KI darf ohne dokumentierte Quelle kein Fertigteil vorschlagen oder einsetzen. Diese Regel gilt für Inventor-, Visualisierungs-, Einkaufs- und Fertigungsaufträge.
 
 Die Abnahmekriterien umfassen: gesprochener Projektname wird übernommen, gesprochene Projektbeschreibung wird übernommen, neuer Projektentwurf wird lokal gespeichert, Inventor-/CAD-Spracheingabe ist sichtbar und übernimmt das Transkript, und kein Schritt startet ohne die jeweils erforderliche menschliche Prüfung. Der verbindliche manuelle Nachweis erfolgt über den Windows-Installer und die native Programmoberfläche; manuelle PowerShell- oder CMD-Schritte sind kein Bestandteil des Anwender-Workflows.
+
+## 28. Geführter Projekt- und Strukturablauf
+
+Der zentrale Arbeitsablauf ist projektbezogen und in einer festen, nachvollziehbaren Reihenfolge zu führen:
+
+1. Der Anwender legt ein Vorhaben mit eindeutiger Projekt-ID und Namen an oder öffnet ein bereits gespeichertes Vorhaben.
+2. Im Projektbeschreibungsbereich wird der technische, fertigungstechnische oder visuelle Zweck beschrieben. Die Beschreibung kann später erweitert, korrigiert und versioniert werden; ältere Fassungen bleiben in der Projektakte erhalten.
+3. Die Beschreibung ist dem aktiven Projekt eindeutig zugeordnet. Ein Wechsel zu einem anderen Vorhaben darf weder Beschreibung, Chat, Annahmen, Manifeste noch Freigaben des vorherigen Projekts vermischen.
+4. Erst aus der gespeicherten Beschreibung wird die Anlagen- beziehungsweise Produktstruktur ermittelt. Die KI schlägt Oberbaugruppe, Unterbaugruppen, Bauteile, Schnittstellen, Abhängigkeiten, gemeinsame Nullpunkte sowie XYZ-/UCS-Platzierungen vor und fragt fehlende Angaben ab.
+5. Nach menschlicher Prüfung wird die Skeleton-Bauweise festgelegt. Erst danach werden Inventor-Übergabe, Stückliste, Fertigungs-/Einkaufsklassifizierung, Zeichnungspläne und Visualisierungsaufträge vorbereitet.
+6. Jede spätere Erweiterung der Beschreibung erzeugt eine neue versionierte Projektbeschreibung und eine nachvollziehbare Auswirkungsprüfung auf Struktur, Skeleton, Stückliste, Zeichnungen und bereits freigegebene Manifeste.
+
+Die Oberfläche muss gespeicherte Vorhaben sichtbar anbieten. Ein allgemeiner Einstieg wie „Projekt- und Konstruktionsarbeitsbereich“ ist zu verwenden; projekt- oder beispielbezogene Begriffe wie „Skeleton Industrieanlage“ dürfen keine feste Hauptnavigation bilden. Die Projektanlage und Beschreibungserweiterung erzeugen noch keine technische Endfreigabe. CAD-, Fertigungs- und Sicherheitsfreigaben bleiben getrennte menschliche Entscheidungen.
