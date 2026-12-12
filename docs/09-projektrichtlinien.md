@@ -168,8 +168,22 @@ Nummernkreise, getrennte Datei- und Zeichnungsnummernregeln, Lastfälle, Betrieb
 Damit bleibt der Dialog kurz und fachlich sinnvoll: Beschreibung und Standards werden einmal erfasst, anschließend in CAD-, Fertigungs- und Visualisierungsaufträge übernommen. Die lokale KI darf daraus Vorschläge und Rückfragen ableiten, aber keine menschliche technische oder fertigungstechnische Freigabe ersetzen.
 
 
-## 18. Handbuchverwaltung in den Einstellungen (R1.4.72)
+## 18. Handbuchverwaltung in den Einstellungen (R1.4.74)
 
 Das allgemeine Projekthandbuch wird unter **Einstellungen → Projekt- und Konstruktionsstandards** als globaler Firmenstandard eingesehen und lokal bearbeitet. Für ein aktives Projekt steht dort zusätzlich ein eigenes, projektbezogenes Handbuch zur Verfügung. Projektregeln überschreiben globale Regeln nur innerhalb dieses Projekts. Beide Inhalte werden getrennt gespeichert, versioniert und in der Projektakte nachvollziehbar geführt.
 
 Die Handbuchfelder besitzen eine sichtbare lokale Spracheingabe. Whisper verarbeitet die Aufnahme ausschließlich über die lokale Bridge; der erkannte Text wird als `[Sprachentwurf]` ergänzt. Speichern ist nicht gleich Freigabe: Neue oder geänderte Regeln bleiben prüfpflichtige Entwürfe/Kandidaten, bis ein berechtigter Mensch sie freigibt. Die lokale KI verwendet beim Konstruktionsprompt die Hierarchie Standard-Handbuch, Firmenregeln, Benutzerregeln und Projektregeln, meldet Konflikte und führt keine ungeklärten externen Transfers oder technischen Endfreigaben aus.
+
+## 19. Verbindlicher Ablauf für Projektbeschreibung und CAD-Rückfragen
+
+Die Projektbeschreibung im Projektarbeitsbereich ist die einzige führende Eingabequelle. Der Anwender soll technische Ergänzungen nicht in einem zweiten vollständigen Dialog wiederholen müssen. Nach der lokalen Strukturanalyse erscheinen die offenen CAD-Fragen rechts im selben Arbeitsbereich. Jede beantwortete Frage wird sofort projektbezogen persistiert und aus der offenen Liste entfernt; Pflichtfragen blockieren die menschliche Strukturfreigabe, bis sie beantwortet sind.
+
+Der Inventor-Dialog ist danach nur noch eine Übergabe- und Freigabestufe. Er übernimmt Projektname, Beschreibung, globale Standards, Projekt-Overrides und CAD-Antworten. Er zeigt nur Restfragen, die im Arbeitsbereich noch nicht beantwortet wurden. Einstellungen sind der verbindliche Ort für globale und projektbezogene Projektpfade, Nummernkreise, Fertigungsarten, Lastfälle, Handbuchregeln und Vorlagen.
+
+Auch bei diesem vereinfachten Ablauf bleibt die Sicherheitsgrenze unverändert: Die lokale KI schlägt vor und fragt nach, aber sie erteilt keine technische Endfreigabe. Manifest, menschliche Freigabe und native Inventor-Ausführung werden getrennt protokolliert. Erst die freigegebene native Windows-Brücke darf Dateien erzeugen; ohne Windows-Test mit echter Inventor-Installation wird keine erfolgreiche automatische CAD-Erzeugung behauptet.
+
+## 20. Ziel der nächsten Windows-Version: Inventor-Dateien erzeugen
+
+Die nächste ausgelieferte Windows-Version führt den geprüften und menschlich freigegebenen Inventor-Auftrag über die native lokale Brücke aus. Die Brücke erkennt Inventor, öffnet es und erzeugt die im Manifest vorgesehenen IPT-/IAM-Dateien im Projektordner. Status, Dateien, Inventor-Version und Fehler werden in der Projektakte protokolliert. JSON-Manifest speichern allein gilt nicht als Konstruktionserzeugung.
+
+Eine Erfolgsmeldung ist nur zulässig, wenn die native Ausführung die erzeugten Dateien bestätigt. Ohne installierte Inventor-Version oder ohne realen Windows-PC-Smoke-Test bleibt der Status offen; die Linux-Sandbox darf keine erfolgreiche Inventor-COM-Ausführung vortäuschen.

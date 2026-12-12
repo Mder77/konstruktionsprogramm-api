@@ -117,3 +117,19 @@ Der dialogische Inventor-Bereich darf Projektname und Projektbeschreibung nicht 
 Globale Standards werden unter den Projekteinstellungen als Firmen-/Benutzerstandard gepflegt. Ein aktives Projekt kann diese Werte unter seinen projektbezogenen Einstellungen überschreiben. Die Priorität lautet globaler Standard → projektbezogener Override → explizite, dokumentierte Einzelentscheidung. Änderungen werden lokal, projektgetrennt und auditierbar gespeichert. Ein Wechsel des Projekts darf keine Eingaben oder Standards eines anderen Projekts vermischen.
 
 Für einen Druckbehälterbetrieb kann beispielsweise der globale Lastfall „Innendruck“ samt relevanten Betriebsbedingungen hinterlegt werden. Ein einzelnes Projekt darf diese Vorgabe ergänzen oder überschreiben, ohne den Firmenstandard zu verändern.
+
+## 33. Einmalige Projektquelle und offene CAD-Fragen
+
+Der Anwender gibt Projektname und ausführliche Projektbeschreibung ausschließlich im Projektarbeitsbereich ein. Diese gespeicherte Beschreibung ist die führende Quelle für den Konstruktionsauftrag und wird versioniert in der Projektakte geführt. Der dialogische Inventor-Schritt darf diese Angaben nicht nochmals vollständig abfragen.
+
+Nach der Strukturanalyse zeigt der Projektarbeitsbereich offene technische CAD-Fragen sichtbar auf der rechten Seite. Dazu gehören insbesondere Hauptbaugruppe und Unterbaugruppen, Skeleton-Module sowie Hauptmaße, Abstände und Koordinaten. Ergänzende Fragen zu Werkstoffen, Zeichnungsstandard und Vorlagen werden dort ebenfalls angeboten. Jede Antwort wird projektbezogen gespeichert; beantwortete Fragen verschwinden aus der Liste. Pflichtfragen bleiben sichtbar, bis sie beantwortet sind.
+
+Die Strukturfreigabe ist erst möglich, wenn alle erforderlichen offenen Fragen beantwortet wurden. Danach übernimmt der Inventor-Dialog die Projektbeschreibung, globale Standards, Projekt-Overrides und die im Arbeitsbereich beantworteten CAD-Daten. Der Inventor-Dialog zeigt nur noch tatsächlich fehlende Restfragen. Die Stufen Manifest speichern, menschlich freigeben und native Inventor-Ausführung bleiben getrennt.
+
+Globale Werte wie Projektpfad, Datei- und Zeichnungsnummernregeln, Fertigungsarten, Lastfälle, Handbuchregeln und Vorlagen werden unter den Einstellungen gepflegt. Projektbezogene Änderungen werden ausschließlich beim jeweiligen Projekt gespeichert und überschreiben globale Werte nur für dieses Projekt. Die native Erstellung von IPT-/IAM-/IDW-Dateien darf nur über ein menschlich freigegebenes Manifest erfolgen; ein Windows-PC-Smoke-Test mit echter Inventor-Installation ist vor einer Funktionsbehauptung erforderlich.
+
+## 34. Nächste Version: ausführbare Inventor-Dateierzeugung
+
+Die nächste Windows-Version muss den freigegebenen Inventor-Auftrag nicht nur als JSON speichern, sondern ihn über die native WPF-/WebView2-Anwendung an die erkannte, lokal installierte Inventor-Version übergeben. Nach menschlicher Freigabe erzeugt der lokale CAD-Agent die im Manifest vorgesehenen Skeleton-, IPT- und IAM-Dateien, legt sie im Projektpfad ab und protokolliert Ergebnis, Pfade, Inventor-Version und Fehler in der Projektakte. Eine Ausführung ohne freigegebenes Manifest, außerhalb erlaubter Projektpfade oder über beliebige Shell-Befehle ist verboten.
+
+Die Anwendung darf die Inventor-Dateierzeugung erst als erfolgreich melden, wenn der native Windows-Agent die Dateien tatsächlich zurückmeldet. Der Sandbox-Build ist kein Ersatz für den PC-Smoke-Test mit echter Inventor-Installation und COM-Ausführung.

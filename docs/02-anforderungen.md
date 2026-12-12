@@ -26,3 +26,11 @@
 | REQ-018 | Projektbezogene Dialogpersistenz und Varianten | Inventor-Eingaben werden lokal pro Projekt gespeichert, beim erneuten Öffnen vorausgefüllt und können ausdrücklich als Vorlage für eine neue Variante übernommen werden; Projektgrenzen bleiben getrennt | Unit-Test, TypeScript-Prüfung, Produktionsbuild und UI-Smoke-Test mit Projektwechsel |
 
 Neue Anforderungen erhalten eine ID und einen Test- oder manuellen Prüfverweis, bevor sie als erledigt gelten.
+
+## REQ-019 – Einmalige Projektquelle und offene CAD-Fragen
+
+Projektname und Projektbeschreibung werden einmalig im Projektarbeitsbereich eingegeben und versioniert gespeichert. Nach der Strukturanalyse werden fehlende technische Angaben rechts als offene Fragen dargestellt. Beantwortete Fragen verschwinden, Pflichtfragen blockieren die Strukturfreigabe, und die Antworten werden projektbezogen für den Inventor-Auftrag gespeichert.
+
+## REQ-020 – Einstellungen statt Doppelerfassung
+
+Globale Standards und projektbezogene Overrides für Projektpfad, Nummernregeln, Fertigungsarten, Lastfälle, Handbuch und Vorlagen werden in den Einstellungen gepflegt. Der Inventor-Dialog übernimmt diese Werte und fragt sie nicht nochmals vollständig ab.
