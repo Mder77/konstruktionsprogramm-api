@@ -73,6 +73,7 @@ public partial class MainWindow : Window
             Frontend.CoreWebView2.NavigationStarting += OnNavigationStarting;
             Frontend.CoreWebView2.NavigationCompleted += OnNavigationCompleted;
             Frontend.CoreWebView2.NewWindowRequested += OnNewWindowRequested;
+            Frontend.CoreWebView2.PermissionRequested += OnPermissionRequested;
             // WebView2-Folder-Mapping liefert die konkrete index.html sicher;
             // der React-Router besitzt dafür eine kompatible Start-Fallback-Route.
             Frontend.Source = new Uri($"{LocalOrigin}/index.html");
@@ -145,6 +146,21 @@ public partial class MainWindow : Window
         ConnectionStatus.Text = "Neues Fenster blockiert – Freigabe erforderlich";
     }
 
+    private void OnPermissionRequested(object? sender, CoreWebView2PermissionRequestedEventArgs e)
+    {
+        // Die installierte lokale Oberfläche darf ausschließlich ihr Mikrofon
+        // für die lokale Whisper-Aufnahme verwenden. Andere Berechtigungen und
+        // fremde Ursprünge bleiben blockiert.
+        if (e.PermissionKind == CoreWebView2PermissionKind.Microphone &&
+            e.Uri.StartsWith(LocalOrigin, StringComparison.OrdinalIgnoreCase))
+        {
+            e.State = CoreWebView2PermissionState.Allow;
+            return;
+        }
+
+        e.State = CoreWebView2PermissionState.Deny;
+    }
+
     private void ExitButton_Click(object sender, RoutedEventArgs e)
     {
         Close();
@@ -154,6 +170,10 @@ public partial class MainWindow : Window
     {
         _localOllamaProxy?.Dispose();
         _localCadBridge?.Dispose();
+        if (Frontend.CoreWebView2 is not null)
+        {
+            Frontend.CoreWebView2.PermissionRequested -= OnPermissionRequested;
+        }
         Frontend.Dispose();
     }
 }
