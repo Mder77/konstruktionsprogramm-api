@@ -4,7 +4,7 @@
 **Gültigkeitsbereich:** gesamtes Repository und alle daraus erzeugten Build- und Installationsartefakte  
 **Führender Ablageort:** `docs/` im Projektordner  
 **Status:** verbindliche Arbeitsgrundlage  
-**Stand:** R1.4.69
+**Stand:** R1.4.72
 
 ## 1. Zweck
 

@@ -131,3 +131,8 @@ Die lokale Whisper-Anfrage erhält neben `language=de` einen deutschen Konstrukt
 Die Live-Segmente im Projektarbeitsbereich werden auf fünf Sekunden verlängert. Dadurch erhält Whisper mehr phonetischen Zusammenhang als bei den bisherigen 2,5 Sekunden. Der Text wird anschließend ausschließlich lokal von offensichtlichen `[Musik]`-, `[Klingel]`- und vergleichbaren Markierungen bereinigt. Inhaltliche Korrekturen bleiben editierbar und müssen vom Anwender geprüft werden.
 
 Der PC-Smoke-Test muss zusätzlich einen bayerisch gesprochenen technischen Beispielsatz prüfen, mindestens „ein Megawatt Leistung“, „Kühlmittel/Kühlkreislauf“ und „Übergabestation“. Zu dokumentieren sind Rohtranskript, bereinigtes Transkript und die verwendete lokale Runtime/Modellversion.
+
+
+## 20. R1.4.71: Fülllaute und Audioereignisse
+
+Vor der Übernahme in Projektname, Projektbeschreibung oder Inventor-Dialog bereinigt die lokale Transkriptverarbeitung erkannte Markierungen für Musik, Klingeln und Sprechen sowie eigenständige deutsche Fülllaute wie „äh“, „ähm“, „ehm“ und „hm“. Die Bereinigung erfolgt deterministisch lokal. Fachwörter, Zahlen und Einheiten werden nicht pauschal verändert. Der PC-Smoke-Test muss prüfen, dass aus „Ähm, ein Megawatt Leistung, [Musik] …“ kein Fülllaut und keine Audioereignismarkierung in den Projekttext übernommen wird.

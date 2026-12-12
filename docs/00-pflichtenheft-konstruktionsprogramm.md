@@ -106,3 +106,14 @@ Die Einstellungen enthalten getrennte Standardwerte für den globalen Firmen-/Be
 Der Inventor-Dialog erhält die gespeicherte, versionierte Projektbeschreibung des aktiven Projekts als führende Quelle. Bereits vorhandene Angaben werden nicht erneut vollständig abgefragt. Fehlende Hauptmaße, Lastfälle, Fertigungsarten oder andere Pflichtinformationen werden als graue Hinweise beziehungsweise gezielte Ergänzungsfragen im Dialog dargestellt.
 
 Die Aktion „Freigeben, Inventor öffnen und erzeugen“ darf nur bei vollständigem Manifest ausgeführt werden. Das Manifest enthält neben Projektbeschreibung, Projektpfad und Standards mindestens Skeleton-Datei und freigegebene Untermodule. Es wird mit menschlichem Status `approved` an die lokale native Brücke übergeben; die Brücke prüft Pfad und Freigabe, öffnet die erkannte Inventor-Version und protokolliert Ergebnis oder Fehler. Ein erfolgreicher Windows-/Inventor-PC-Test ist für die Erfüllung weiterhin erforderlich.
+
+
+## 32. Führende Projektbeschreibung und zentrale Konstruktionsstandards
+
+Der Anwender legt ein Projekt an oder öffnet ein gespeichertes Projekt und vergibt den Projektnamen nur dort. Die ausführliche Projektbeschreibung wird ebenfalls ausschließlich im projektbezogenen Projektarbeitsbereich erfasst, versioniert gespeichert und dem Projektnamen zugeordnet. Diese Beschreibung ist die führende Quelle für den nachfolgenden CAD-, Fertigungs- und Visualisierungsablauf.
+
+Der dialogische Inventor-Bereich darf Projektname und Projektbeschreibung nicht erneut als vollständige Pflichtabfrage verlangen. Er übernimmt beides automatisch aus dem aktiven Projekt. Ebenso übernimmt er die globalen beziehungsweise projektbezogenen Einstellungen für Dateinummernregel, Zeichnungsnummernregel, Lastfälle, Betriebsbedingungen und Fertigungsarten. Im CAD-Dialog werden nur noch tatsächlich fehlende technische Ergänzungen abgefragt, zum Beispiel Hauptmaße, Skeleton-Module, Koordinaten, Werkstoffe oder besondere Abhängigkeiten.
+
+Globale Standards werden unter den Projekteinstellungen als Firmen-/Benutzerstandard gepflegt. Ein aktives Projekt kann diese Werte unter seinen projektbezogenen Einstellungen überschreiben. Die Priorität lautet globaler Standard → projektbezogener Override → explizite, dokumentierte Einzelentscheidung. Änderungen werden lokal, projektgetrennt und auditierbar gespeichert. Ein Wechsel des Projekts darf keine Eingaben oder Standards eines anderen Projekts vermischen.
+
+Für einen Druckbehälterbetrieb kann beispielsweise der globale Lastfall „Innendruck“ samt relevanten Betriebsbedingungen hinterlegt werden. Ein einzelnes Projekt darf diese Vorgabe ergänzen oder überschreiben, ohne den Firmenstandard zu verändern.

@@ -52,3 +52,15 @@ Die Spracheingabe verwendet keinen bayerischen Sonderfall mehr, sondern einen lo
 ## 16. R1.4.69 – Projektbezogene Inventor-Persistenz
 
 `inventorDialogue.ts` speichert Inventor-Antworten unter einem projektbezogenen lokalen Schlüssel. `InventorDialogue.tsx` lädt diese Antworten beim Öffnen des aktiven Projekts und übernimmt Projektname sowie führende Projektbeschreibung aus der aktiven Projektregistry. Über „Als Varianten-Vorlage speichern“ wird zusätzlich eine lokale Vorlage für ein neu angelegtes Projekt angeboten. Es erfolgt keine externe Übertragung; Projektwerte werden nicht mit anderen Projekten vermischt.
+
+
+## 17. R1.4.70 – Projektführende Eingabe statt CAD-Doppelerfassung
+
+Die aktive Projektregistry liefert Projektname und Projektbeschreibung an `InventorDialogue.tsx`. Bei einem aktiven Projekt werden diese Felder nicht erneut als Eingabemasken dargestellt. Globale und projektspezifische Standards kommen aus `projectDefaults.ts` und werden nur in den Einstellungen gepflegt. Im Dialog bleiben nur technische Ergänzungen wie Hauptmaße, Skeleton-Module, Werkstoffe und Vorlagen sichtbar.
+
+Die Projektbeschreibung bleibt führend und wird als Grundlage für das Inventor-Manifest verwendet. Eine spätere Änderung des Projektkontexts muss weiterhin eine erneute Struktur- und Freigabeprüfung auslösen.
+
+
+## 18. R1.4.72 – Bereinigte Spracheingabe
+
+`cleanWhisperTranscript` entfernt lokale Audioereignismarkierungen und eigenständige deutsche Fülllaute vor der Anzeige. Damit bleibt die Rohantwort der lokalen Whisper-Runtime technisch nachvollziehbar, während Projekt- und CAD-Felder einen bereinigten Text erhalten. Eine fachliche Endprüfung durch den Anwender bleibt erforderlich.

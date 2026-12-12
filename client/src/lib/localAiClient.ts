@@ -24,11 +24,13 @@ export const LOCAL_WHISPER_BRIDGE_TIMEOUT_MS = 15_000;
 // whisper.cpp übergeben. Er hilft besonders bei kurzen Abschnitten und bei
 // bayerischer Aussprache, wenn technische Begriffe akustisch ähnlich klingen.
 export const DEFAULT_WHISPER_PROMPT = "Deutscher Konstruktionsdialog mit regionalen deutschen Aussprachen und Dialekten, darunter Bairisch, Österreichisch, Schwäbisch, Alemannisch, Fränkisch, Hessisch, Sächsisch, Thüringisch, Ruhrdeutsch, Plattdeutsch und Berlinerisch. Schreibe die erkannte Sprache in gut lesbares Standarddeutsch. Fachwörter: Megawatt, Leistung, Kühlmittel, Kühlkreislauf, Übergabestation, Übergabepunkt, Wärmetauscher, Kraftwerk, Industriekamin, Rohrleitung, Auslegung, Hauptmaße, Lastfall, Baugruppe, Skeleton, Inventor, Fertigungszeichnung, Werkstoff, Schweißbaugruppe. Erhalte Zahlen und Einheiten.";
+export const GENERAL_HANDBOOK_INSTRUCTIONS = "Verbindliche Quelle ist das allgemeine Projekthandbuch: lokale Daten und Knowledge-Vault beachten, keine ungeklärte externe Übertragung, zuerst Skeleton und offene Fragen planen, keine technische oder fertigungstechnische Endfreigabe ersetzen, nur freigegebene Regeln anwenden und neue Erkenntnisse nur als prüfpflichtige Kandidaten vorschlagen. Priorität: Standard-Handbuch, Firmenregeln, Benutzerregeln, Projektregeln; Konflikte sichtbar melden und nicht automatisch ausführen.";
 
 export function cleanWhisperTranscript(text: string): string {
   return text
     .replace(/\[(?:musik|musique|music|klingel(?:n)?|sie sprechen)[^\]]*\]/gi, " ")
     .replace(/\*(?:musik|musique|music|klingel(?:n)?|sie sprechen)[^*]*\*/gi, " ")
+    .replace(/(^|\s)(?:äh+|ähm+|ehm+|hm+)(?=\s|[,.!?]|$)/gi, "$1")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -202,7 +204,7 @@ export async function testOllama(settings: LocalAiSettings): Promise<ConnectionR
 
 export async function generateConstructionPlan(settings: LocalAiSettings, prompt: string, knowledge?: KnowledgeStore, projectName?: string): Promise<{ raw: string; parsed: Record<string, unknown> }> {
   const activeKnowledge = knowledge ?? loadKnowledgeStore();
-  const response = await requestLocalAi("/api/chat", "POST", { model: settings.model, stream: false, format: "json", options: { temperature: 0.15, num_ctx: 32768 }, messages: [{ role: "system", content: `Antworte ausschließlich mit validem JSON. Plane zuerst Skeletons. Verwende skeletonPolicy required_for_large_assemblies. Wende nur freigegebene Wissensregeln an. Neue Erkenntnisse darfst du als prüfpflichtige Kandidaten vorschlagen, aber nicht selbst freigeben.\n\nFreigegebenes Wissen:\n${buildKnowledgeContext(activeKnowledge, projectName)}` }, { role: "user", content: prompt }] });
+  const response = await requestLocalAi("/api/chat", "POST", { model: settings.model, stream: false, format: "json", options: { temperature: 0.15, num_ctx: 32768 }, messages: [{ role: "system", content: `Antworte ausschließlich mit validem JSON. ${GENERAL_HANDBOOK_INSTRUCTIONS} Plane zuerst Skeletons. Verwende skeletonPolicy required_for_large_assemblies. Wende nur freigegebene Wissensregeln an. Neue Erkenntnisse darfst du als prüfpflichtige Kandidaten vorschlagen, aber nicht selbst freigeben.\n\nFreigegebenes Wissen:\n${buildKnowledgeContext(activeKnowledge, projectName)}` }, { role: "user", content: prompt }] });
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
     let errorMessage: string | undefined;
@@ -238,5 +240,5 @@ export async function transcribeLocalWhisper(settings: LocalAiSettings, audio: B
 
 export function constructionPrompt(description: string, knowledge?: KnowledgeStore, projectName?: string) {
   const context = knowledge ? ` Berücksichtige zusätzlich dieses freigegebene Wissen: ${buildKnowledgeContext(knowledge, projectName)}` : "";
-  return `Erstelle einen Skeleton-Architekturplan für folgende Beschreibung: ${description}. Gib JSON mit mainAssembly, modules (name, kind, quantity, effort, skeletonUse), firstQuestions, knowledgeCandidates und skeletonPolicy zurück.${context}`;
+  return `${GENERAL_HANDBOOK_INSTRUCTIONS}\nErstelle einen Skeleton-Architekturplan für folgende Beschreibung: ${description}. Gib JSON mit mainAssembly, modules (name, kind, quantity, effort, skeletonUse), firstQuestions, knowledgeCandidates und skeletonPolicy zurück.${context}`;
 }

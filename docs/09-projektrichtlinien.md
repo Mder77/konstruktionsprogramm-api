@@ -157,3 +157,19 @@ Wurde kein solches Fertigteil recherchiert und freigegeben, wird das Modul autom
 Pflichtenheft, allgemeines Projekthandbuch, Projektrichtlinien, Entwicklungsdokumentation, Anforderungsregister, Betriebs- und Testhandbuch sowie Revisionshistorie werden verbindlich im Projektordner unter `docs/` geführt. `docs/PROJEKTHANDBUCH.md` und `docs/DOKUMENTENREGISTER.md` definieren die führende Ablage und die Zuständigkeit der einzelnen Dokumente.
 
 Der Chat ist keine dauerhafte Primärablage. Jede relevante Entscheidung, Anforderung, Einschränkung, Prüferkenntnis und Freigabe wird in der passenden Datei im Projektordner nachgeführt und versioniert. Dokumentationsänderungen mit Produktwirkung erhalten eine neue Revision. Fehlende oder noch nicht auf einem Windows-PC geprüfte Funktionen werden ausdrücklich als offen dokumentiert.
+
+
+## 17. Einmalige Projektbeschreibung und zentrale Standards
+
+Der Projektarbeitsbereich ist der einzige führende Einstieg für Projektname und Projektbeschreibung. Beim Öffnen eines gespeicherten Projekts werden Name, versionierte Beschreibung, Projektakte und bisherige Entscheidungen geladen. Der Inventor-Dialog übernimmt diese Daten automatisch und fragt sie nicht noch einmal vollständig ab.
+
+Nummernkreise, getrennte Datei- und Zeichnungsnummernregeln, Lastfälle, Betriebsbedingungen und Fertigungsarten werden zentral unter den Projekteinstellungen gepflegt. Globale Werte gelten als Standard für neue und bestehende Projekte. Ein projektbezogener Override wird ausschließlich im jeweiligen Projekt gespeichert und wirkt nur dort. Der Inventor-Dialog zeigt diese übernommenen Werte an und beschränkt seine Rückfragen auf fehlende technische Details.
+
+Damit bleibt der Dialog kurz und fachlich sinnvoll: Beschreibung und Standards werden einmal erfasst, anschließend in CAD-, Fertigungs- und Visualisierungsaufträge übernommen. Die lokale KI darf daraus Vorschläge und Rückfragen ableiten, aber keine menschliche technische oder fertigungstechnische Freigabe ersetzen.
+
+
+## 18. Handbuchverwaltung in den Einstellungen (R1.4.72)
+
+Das allgemeine Projekthandbuch wird unter **Einstellungen → Projekt- und Konstruktionsstandards** als globaler Firmenstandard eingesehen und lokal bearbeitet. Für ein aktives Projekt steht dort zusätzlich ein eigenes, projektbezogenes Handbuch zur Verfügung. Projektregeln überschreiben globale Regeln nur innerhalb dieses Projekts. Beide Inhalte werden getrennt gespeichert, versioniert und in der Projektakte nachvollziehbar geführt.
+
+Die Handbuchfelder besitzen eine sichtbare lokale Spracheingabe. Whisper verarbeitet die Aufnahme ausschließlich über die lokale Bridge; der erkannte Text wird als `[Sprachentwurf]` ergänzt. Speichern ist nicht gleich Freigabe: Neue oder geänderte Regeln bleiben prüfpflichtige Entwürfe/Kandidaten, bis ein berechtigter Mensch sie freigibt. Die lokale KI verwendet beim Konstruktionsprompt die Hierarchie Standard-Handbuch, Firmenregeln, Benutzerregeln und Projektregeln, meldet Konflikte und führt keine ungeklärten externen Transfers oder technischen Endfreigaben aus.
