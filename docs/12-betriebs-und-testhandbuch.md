@@ -98,3 +98,9 @@ Beim Anlegen erhält jedes Projekt einen eigenen Ordner unterhalb des Projektsta
 Der Pfadwechsel wird sichtbar bestätigt. Die Anwendung darf keine ungeklärte externe Übertragung auslösen; ein Firmenserverpfad ist nur zulässig, wenn er ausdrücklich als freigegebener Firmenbereich gewählt wurde. Vor einer produktiven Windows-Abnahme ist zu prüfen, dass der native Agent die Struktur am gewählten lokalen oder freigegebenen Firmenpfad anlegt, Schreibrechte erkennt und die Projektakte nicht außerhalb dieses Bereichs ablegt.
 
 Die kompakte Dropdown-Ansicht zeigt zunächst die 20 neuesten eindeutigen Projekte. Sind ältere Projekte im aktiven Projektstamm vorhanden, kann der Anwender **Ältere Projekte öffnen** wählen. Dadurch wird die vollständige eindeutige Projektliste eingeblendet. Nach der Auswahl werden Name, Beschreibung, Fassungen und Projektakte des gewählten Vorhabens geladen; mit **Nur letzte 20 anzeigen** wird wieder auf die kompakte Ansicht zurückgeschaltet.
+
+## 17. Lokale Live-Mitschrift
+
+Die Sprachaufnahme verwendet die native WebView2-Mikrofonberechtigung ausschließlich für den lokalen Programmursprung. Während die Aufnahme läuft, wird sie automatisch in kurze lokale Audioabschnitte geteilt. Jeder abgeschlossene Abschnitt wird über die typisierte Whisper-Bridge an `127.0.0.1:8178` übergeben; das Ergebnis wird unmittelbar in der sichtbaren Live-Mitschrift und im aktiven Projektname- oder Pflichtenheftfeld ergänzt. Es wird keine Browser-Spracherkennung und kein externer Upload verwendet.
+
+Beim Beenden wird noch der letzte Abschnitt verarbeitet. Die Übernahme bleibt editierbar und muss vor dem Speichern geprüft werden. Der verbindliche Windows-Smoke-Test muss Mikrofonfreigabe, sichtbare Live-Mitschrift, lokale Abschnittsverarbeitung, Übernahme in Projektname und Beschreibung sowie verständliche Fehler bei fehlender Whisper-Runtime prüfen. Eine Live-Mitschrift darf keine technische oder fertigungstechnische Freigabe auslösen.
