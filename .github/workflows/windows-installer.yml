@@ -81,6 +81,7 @@ jobs:
           path: artifacts/company/installer/Konstruktionsprogramm-Setup-${{ steps.version.outputs.version }}.exe
           if-no-files-found: error
           retention-days: 14
+          compression-level: 0
 
       - name: MSI und Prüfnachweise als eigenes Artefakt hochladen
         uses: actions/upload-artifact@v4
@@ -92,3 +93,4 @@ jobs:
             artifacts/company/installer/Konstruktionsprogramm-Setup-${{ steps.version.outputs.version }}.exe.sha256
           if-no-files-found: error
           retention-days: 14
+          compression-level: 0
