@@ -116,3 +116,9 @@ Die MediaRecorder-Aufnahme bleibt ab R1.4.62 während des gesamten Sprechens akt
 ### R1.4.63: Whisper als Installerbestandteil
 
 Der Firmeninstaller baut die offizielle whisper.cpp-Runtime für Windows x64 aus dem festgelegten MIT-lizenzierten Release-Quellstand und legt sie unter `whisper\whisper-server.exe` ab. Das mehrsprachige Modell `ggml-base.bin` wird während des Windows-Builds aus der offiziellen whisper.cpp-Modellquelle geladen, per SHA-1 gegen die offizielle Modellliste geprüft und unter `whisper\models` installiert. Die Lizenz- und Quellenhinweise werden als `THIRD-PARTY-NOTICES.txt` ausgeliefert. Nach der Installation muss die native Bridge die Runtime ohne manuelle CMD-/PowerShell-Schritte mit `-m models\ggml-base.bin --host 127.0.0.1 --port 8178` starten können.
+
+## 18. R1.4.65: Whisper-HTTP-400-Korrektur
+
+Die MediaRecorder-Segmente entstehen weiterhin lokal als WebM. Vor der Übergabe an die native Whisper-Bridge dekodiert die installierte WebView2-Anwendung jedes Segment lokal und erzeugt mono, 16-kHz-PCM-WAV. Die Bridge sendet dieses Ergebnis als Multipart-Feld `file` mit `audio/wav` und `.wav`-Dateinamen an `/transcribe` beziehungsweise kontrolliert an `/inference`.
+
+Der Windows-PC-Smoke-Test muss nach der Installation mindestens ein deutsches Segment aufnehmen und prüfen, dass kein HTTP-400 wegen eines nicht unterstützten WebM-Formats erscheint, die Live-Mitschrift sichtbar aktualisiert wird und die WAV-Umwandlung ohne externe Übertragung erfolgt. Ein Fehler bei der lokalen Dekodierung muss verständlich angezeigt werden und darf nicht als erfolgreiche Transkription gelten.

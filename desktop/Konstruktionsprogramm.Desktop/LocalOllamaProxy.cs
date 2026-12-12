@@ -135,8 +135,8 @@ public sealed class LocalOllamaProxy : IDisposable
                 : "de";
             using var form = new MultipartFormDataContent();
             using var audioContent = new ByteArrayContent(audio);
-            audioContent.Headers.ContentType = new MediaTypeHeaderValue("audio/webm");
-            form.Add(audioContent, "file", "konstruktionsauftrag.webm");
+            audioContent.Headers.ContentType = new MediaTypeHeaderValue("audio/wav");
+            form.Add(audioContent, "file", "konstruktionsauftrag.wav");
             form.Add(new StringContent(string.IsNullOrWhiteSpace(language) ? "de" : language), "language");
 
             await EnsureWhisperProcessAsync();
@@ -148,8 +148,8 @@ public sealed class LocalOllamaProxy : IDisposable
                 form.Dispose();
                 using var fallbackForm = new MultipartFormDataContent();
                 using var fallbackAudio = new ByteArrayContent(audio);
-                fallbackAudio.Headers.ContentType = new MediaTypeHeaderValue("audio/webm");
-                fallbackForm.Add(fallbackAudio, "file", "konstruktionsauftrag.webm");
+                fallbackAudio.Headers.ContentType = new MediaTypeHeaderValue("audio/wav");
+                fallbackForm.Add(fallbackAudio, "file", "konstruktionsauftrag.wav");
                 fallbackForm.Add(new StringContent(string.IsNullOrWhiteSpace(language) ? "de" : language), "language");
                 response = await SendWhisperRequestAsync("/inference", fallbackForm);
             }

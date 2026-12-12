@@ -84,11 +84,53 @@ function audioToBase64(audio: Blob): Promise<string> {
   });
 }
 
+async function audioToWhisperWav(audio: Blob): Promise<Blob> {
+  const AudioContextConstructor = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AudioContextConstructor) throw new Error("Die lokale Audioverarbeitung wird von dieser Windows-WebView2-Runtime nicht unterstützt.");
+  const sourceContext = new AudioContextConstructor();
+  try {
+    const decoded = await sourceContext.decodeAudioData(await audio.arrayBuffer());
+    const targetRate = 16_000;
+    const targetLength = Math.max(1, Math.ceil(decoded.duration * targetRate));
+    const offlineContext = new OfflineAudioContext(1, targetLength, targetRate);
+    const source = offlineContext.createBufferSource();
+    source.buffer = decoded;
+    source.connect(offlineContext.destination);
+    source.start(0);
+    const rendered = await offlineContext.startRendering();
+    const samples = rendered.getChannelData(0);
+    const wav = new ArrayBuffer(44 + samples.length * 2);
+    const view = new DataView(wav);
+    const writeAscii = (offset: number, value: string) => { for (let index = 0; index < value.length; index += 1) view.setUint8(offset + index, value.charCodeAt(index)); };
+    writeAscii(0, "RIFF");
+    view.setUint32(4, 36 + samples.length * 2, true);
+    writeAscii(8, "WAVE");
+    writeAscii(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, targetRate, true);
+    view.setUint32(28, targetRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeAscii(36, "data");
+    view.setUint32(40, samples.length * 2, true);
+    for (let index = 0; index < samples.length; index += 1) {
+      const sample = Math.max(-1, Math.min(1, samples[index]));
+      view.setInt16(44 + index * 2, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+    }
+    return new Blob([wav], { type: "audio/wav" });
+  } finally {
+    await sourceContext.close();
+  }
+}
+
 async function requestLocalWhisper(audio: Blob, language: string): Promise<Response> {
   const webView = nativeWebView();
   if (!webView) throw new Error("Die lokale Whisper-Spracheingabe ist nur in der installierten nativen Desktop-Anwendung verfügbar.");
   const id = crypto.randomUUID();
-  const audioBase64 = await audioToBase64(audio);
+  const whisperAudio = audio.type === "audio/wav" ? audio : await audioToWhisperWav(audio);
+  const audioBase64 = await audioToBase64(whisperAudio);
   return new Promise<Response>((resolve, reject) => {
     const timeout = window.setTimeout(() => { webView.removeEventListener("message", onMessage); reject(new Error(`Die native Whisper-Brücke antwortet nicht innerhalb von ${LOCAL_WHISPER_BRIDGE_TIMEOUT_MS / 1000} Sekunden. Bitte prüfen Sie die lokale Whisper-Runtime und das Modell.`)); }, LOCAL_WHISPER_BRIDGE_TIMEOUT_MS);
     const onMessage = (event: MessageEvent) => {
