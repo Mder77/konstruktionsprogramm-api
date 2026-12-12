@@ -15,6 +15,10 @@ export const DEFAULT_LOCAL_AI_SETTINGS: LocalAiSettings = {
 // Der native Host kann Ollama beim ersten Aufruf starten. Das umfasst den
 // Dienststart und bei großen lokalen Modellen zusätzlich die Modellantwort.
 export const LOCAL_AI_BRIDGE_TIMEOUT_MS = 150_000;
+// Spracheingabe darf niemals minutenlang auf eine fehlende Runtime warten.
+// Ollama darf beim ersten Start länger benötigen; Whisper-Abschnitte müssen
+// dagegen schnell mit einer konkreten Diagnose zurückkehren.
+export const LOCAL_WHISPER_BRIDGE_TIMEOUT_MS = 15_000;
 
 export function loadLocalAiSettings(): LocalAiSettings {
   try {
@@ -86,7 +90,7 @@ async function requestLocalWhisper(audio: Blob, language: string): Promise<Respo
   const id = crypto.randomUUID();
   const audioBase64 = await audioToBase64(audio);
   return new Promise<Response>((resolve, reject) => {
-    const timeout = window.setTimeout(() => { webView.removeEventListener("message", onMessage); reject(new Error(`Die native Whisper-Brücke antwortet nicht innerhalb von ${LOCAL_AI_BRIDGE_TIMEOUT_MS / 1000} Sekunden.`)); }, LOCAL_AI_BRIDGE_TIMEOUT_MS);
+    const timeout = window.setTimeout(() => { webView.removeEventListener("message", onMessage); reject(new Error(`Die native Whisper-Brücke antwortet nicht innerhalb von ${LOCAL_WHISPER_BRIDGE_TIMEOUT_MS / 1000} Sekunden. Bitte prüfen Sie die lokale Whisper-Runtime und das Modell.`)); }, LOCAL_WHISPER_BRIDGE_TIMEOUT_MS);
     const onMessage = (event: MessageEvent) => {
       let response: NativeResponse | null;
       try {

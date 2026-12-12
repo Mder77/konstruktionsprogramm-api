@@ -8,6 +8,7 @@ Jede Änderung an Quellcode, Installer, Buildquelle, produktwirksamer Dokumentat
 
 | Revision | Datum | Artefakttyp | Beschreibung |
 |---|---|---|---|
+| R1.4.61 | 2026-12-12 | Spracheingabe-Fehlerkorrektur | Die lokale Whisper-Anfrage erhält ein eigenes 12-/15-Sekunden-Zeitlimit statt des Ollama-Zeitlimits. Bei fehlender oder nicht antwortender Whisper-Runtime wird die Aufnahme automatisch beendet und eine konkrete Diagnose angezeigt. Während der Projektnamenaufnahme erscheint der Live-Status direkt unter dem betroffenen Feld. Ein neuer Windows-Installer und ein dokumentierter Smoke-Test sind vor Ausgabe erforderlich. |
 | R1.4.0 | 2026-12-10 | Windows-Testpaket | Letzter R1-Teststand mit WPF-Installer und lokaler Browseroberfläche. |
 | R1.4.1 | 2026-12-10 | Dokumentationsrevision | Fortlaufende Revisionsregel ergänzt. Buildquelle und fertiger Installer werden ausdrücklich getrennt bezeichnet. Kein neues Installationsartefakt ausgegeben. |
 | R1.4.2 | 2026-12-10 | Firmeninstaller-Buildquellenpaket | Buildquellen für den nativen WPF-/WebView2-Firmeninstaller neu ausgegeben. Das Paket enthält ausdrücklich keine fertige EXE oder MSI. |

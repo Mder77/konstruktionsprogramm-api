@@ -23,6 +23,7 @@ public sealed class LocalOllamaProxy : IDisposable
     private const string LoopbackBaseUrl = "http://127.0.0.1:11434";
     private const string WhisperLoopbackBaseUrl = "http://127.0.0.1:8178";
     private const int MaxWhisperAudioBytes = 16 * 1024 * 1024;
+    private static readonly TimeSpan WhisperRequestTimeout = TimeSpan.FromSeconds(12);
     private readonly HttpClient _httpClient = new(new SocketsHttpHandler
     {
         ConnectTimeout = TimeSpan.FromSeconds(3),
@@ -175,8 +176,9 @@ public sealed class LocalOllamaProxy : IDisposable
 
     private async Task<BridgeResult> SendWhisperRequestAsync(string endpoint, MultipartFormDataContent form)
     {
+        using var cancellation = new CancellationTokenSource(WhisperRequestTimeout);
         using var request = new HttpRequestMessage(HttpMethod.Post, $"{WhisperLoopbackBaseUrl}{endpoint}") { Content = form };
-        using var response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+        using var response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellation.Token);
         var responseBody = await response.Content.ReadAsStringAsync();
         return new BridgeResult((int)response.StatusCode, responseBody);
     }
