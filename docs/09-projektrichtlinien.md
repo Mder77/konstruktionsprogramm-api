@@ -168,7 +168,7 @@ Nummernkreise, getrennte Datei- und Zeichnungsnummernregeln, Lastfälle, Betrieb
 Damit bleibt der Dialog kurz und fachlich sinnvoll: Beschreibung und Standards werden einmal erfasst, anschließend in CAD-, Fertigungs- und Visualisierungsaufträge übernommen. Die lokale KI darf daraus Vorschläge und Rückfragen ableiten, aber keine menschliche technische oder fertigungstechnische Freigabe ersetzen.
 
 
-## 18. Handbuchverwaltung in den Einstellungen (R1.4.79)
+## 18. Handbuchverwaltung in den Einstellungen (R1.4.80)
 
 Das allgemeine Projekthandbuch wird unter **Einstellungen → Projekt- und Konstruktionsstandards** als globaler Firmenstandard eingesehen und lokal bearbeitet. Für ein aktives Projekt steht dort zusätzlich ein eigenes, projektbezogenes Handbuch zur Verfügung. Projektregeln überschreiben globale Regeln nur innerhalb dieses Projekts. Beide Inhalte werden getrennt gespeichert, versioniert und in der Projektakte nachvollziehbar geführt.
 

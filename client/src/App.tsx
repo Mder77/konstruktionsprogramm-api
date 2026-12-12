@@ -17,7 +17,6 @@ import FlexibleSizing from "@/pages/FlexibleSizing";
 import ManufacturingJournal from "@/pages/ManufacturingJournal";
 import ProjectManagement from "@/pages/ProjectManagement";
 import AudioStudio from "@/pages/AudioStudio";
-import InventorDialogue from "@/pages/InventorDialogue";
 import SemanticNaming from "@/pages/SemanticNaming";
 import DevelopmentProgress from "@/pages/DevelopmentProgress";
 import ChangeManagement from "@/pages/ChangeManagement";
@@ -58,7 +57,6 @@ function Router() {
       <Route path="/fertigungsjournal" component={ManufacturingJournal} />
       <Route path="/projektleitung" component={ProjectManagement} />
       <Route path="/audio-studio" component={AudioStudio} />
-      <Route path="/inventor-dialog" component={InventorDialogue} />
       <Route path="/dateinamen" component={SemanticNaming} />
       <Route path="/fortschritt" component={DevelopmentProgress} />
       <Route path="/aenderungsmanagement" component={ChangeManagement} />

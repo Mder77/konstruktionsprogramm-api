@@ -61,6 +61,6 @@ Die aktive Projektregistry liefert Projektname und Projektbeschreibung an `Inven
 Die Projektbeschreibung bleibt führend und wird als Grundlage für das Inventor-Manifest verwendet. Eine spätere Änderung des Projektkontexts muss weiterhin eine erneute Struktur- und Freigabeprüfung auslösen.
 
 
-## 18. R1.4.79 – Bereinigte Spracheingabe
+## 18. R1.4.80 – Bereinigte Spracheingabe
 
 `cleanWhisperTranscript` entfernt lokale Audioereignismarkierungen und eigenständige deutsche Fülllaute vor der Anzeige. Damit bleibt die Rohantwort der lokalen Whisper-Runtime technisch nachvollziehbar, während Projekt- und CAD-Felder einen bereinigten Text erhalten. Eine fachliche Endprüfung durch den Anwender bleibt erforderlich.

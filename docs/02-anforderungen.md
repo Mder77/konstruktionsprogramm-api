@@ -47,3 +47,8 @@ Die lokale Spracheingabe wird sichtbar in das große Projektbeschreibungsfeld ge
 ## REQ-023 – Quellengebundene Webrecherche als optionaler Eingang
 
 Bei ausdrücklicher Freigabe darf ein getrennter Rechercheprozess öffentliche technische Referenzen, Beispielanlagen und Bildquellen sammeln. Quellen, Annahmen, Rechte-/Lizenzstatus und übernommene Merkmale werden in der Projektakte dokumentiert. Die Recherche erzeugt nur einen prüfpflichtigen Vorschlag und keine automatische Kopie oder technische Endfreigabe.
+
+
+## REQ-024 – Einheitlicher Projektarbeitsbereich
+
+Ein separater Inventor-/CAD-Eingabedialog wird nicht als Benutzerseite angeboten. Projektbeschreibung, Pflichtfragen, Detailstufe, Manifest speichern, menschliche Strukturfreigabe und die Ausführung des freigegebenen lokalen Inventor-Auftrags werden im Projektarbeitsbereich gebündelt. Die native Inventor-Brücke bleibt eine interne, freigabepflichtige Ausführungskomponente.
