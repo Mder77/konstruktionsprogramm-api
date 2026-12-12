@@ -133,11 +133,19 @@ public sealed class LocalOllamaProxy : IDisposable
             var language = root.TryGetProperty("language", out var languageElement)
                 ? languageElement.GetString()
                 : "de";
+            var transcriptionPrompt = root.TryGetProperty("transcriptionPrompt", out var promptElement)
+                ? promptElement.GetString()
+                : null;
+            var temperature = root.TryGetProperty("temperature", out var temperatureElement) && temperatureElement.ValueKind == JsonValueKind.Number
+                ? temperatureElement.GetRawText()
+                : "0";
             using var form = new MultipartFormDataContent();
             using var audioContent = new ByteArrayContent(audio);
             audioContent.Headers.ContentType = new MediaTypeHeaderValue("audio/wav");
             form.Add(audioContent, "file", "konstruktionsauftrag.wav");
             form.Add(new StringContent(string.IsNullOrWhiteSpace(language) ? "de" : language), "language");
+            if (!string.IsNullOrWhiteSpace(transcriptionPrompt)) form.Add(new StringContent(transcriptionPrompt), "prompt");
+            form.Add(new StringContent(temperature), "temperature");
 
             await EnsureWhisperProcessAsync();
             var response = await SendWhisperRequestAsync("/transcribe", form);
@@ -151,6 +159,8 @@ public sealed class LocalOllamaProxy : IDisposable
                 fallbackAudio.Headers.ContentType = new MediaTypeHeaderValue("audio/wav");
                 fallbackForm.Add(fallbackAudio, "file", "konstruktionsauftrag.wav");
                 fallbackForm.Add(new StringContent(string.IsNullOrWhiteSpace(language) ? "de" : language), "language");
+                if (!string.IsNullOrWhiteSpace(transcriptionPrompt)) fallbackForm.Add(new StringContent(transcriptionPrompt), "prompt");
+                fallbackForm.Add(new StringContent(temperature), "temperature");
                 response = await SendWhisperRequestAsync("/inference", fallbackForm);
             }
             return response;

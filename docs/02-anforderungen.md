@@ -19,4 +19,6 @@
 
 | REQ-015 | Projektweite Konstruktionsstandards und führender Inventor-Ablauf | Einstellungen erlauben getrennte globale Standardwerte und aktive projektbezogene Überschreibungen für Projektpfad, Datei-/Zeichnungsnummern, Fertigungsarten und Lastfälle. Der Inventor-Dialog übernimmt die gespeicherte Projektbeschreibung, zeigt fehlende Angaben nur als gezielte Hinweise an und übergibt nach menschlicher Freigabe ein `approved`-Manifest mit Skeleton und Untermodulen an die native Brücke | TypeScript-Prüfung, Vitest-Suite, Produktionsbuild, Manifest-/Pfadprüfung und dokumentierter Windows-PC-Smoke-Test mit Inventor |
 
+| REQ-016 | Robuste lokale Dialektspracheingabe | Die Whisper-Bridge übergibt deutschen Fachkontext, stabile Dekodierparameter und mindestens fünfsekündige Live-Segmente; offensichtliche Musik-/Klingelmarkierungen werden lokal entfernt. Der Datenpfad bleibt ausschließlich lokal | Unit-Test, TypeScript-Prüfung, Produktionsbuild und Windows-PC-Smoke-Test mit bayerischer Sprache |
+
 Neue Anforderungen erhalten eine ID und einen Test- oder manuellen Prüfverweis, bevor sie als erledigt gelten.

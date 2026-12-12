@@ -20,6 +20,19 @@ export const LOCAL_AI_BRIDGE_TIMEOUT_MS = 150_000;
 // dagegen schnell mit einer konkreten Diagnose zurückkehren.
 export const LOCAL_WHISPER_BRIDGE_TIMEOUT_MS = 15_000;
 
+// Der Prompt verändert keine Audiodaten und wird ausschließlich lokal an
+// whisper.cpp übergeben. Er hilft besonders bei kurzen Abschnitten und bei
+// bayerischer Aussprache, wenn technische Begriffe akustisch ähnlich klingen.
+export const DEFAULT_WHISPER_PROMPT = "Deutscher Konstruktionsdialog mit bayerischer Aussprache. Fachwörter: Megawatt, Leistung, Kühlmittel, Kühlkreislauf, Übergabestation, Übergabepunkt, Wärmetauscher, Kraftwerk, Industriekamin, Rohrleitung, Auslegung, Hauptmaße, Lastfall, Baugruppe, Skeleton, Inventor, Fertigungszeichnung, Werkstoff, Schweißbaugruppe. Schreibe Hochdeutsch und erhalte Zahlen und Einheiten.";
+
+export function cleanWhisperTranscript(text: string): string {
+  return text
+    .replace(/\[(?:musik|musique|music|klingel(?:n)?|sie sprechen)[^\]]*\]/gi, " ")
+    .replace(/\*(?:musik|musique|music|klingel(?:n)?|sie sprechen)[^*]*\*/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function loadLocalAiSettings(): LocalAiSettings {
   try {
     const saved = JSON.parse(localStorage.getItem("localAiSettings") || "{}") as Partial<LocalAiSettings>;
@@ -145,7 +158,7 @@ async function requestLocalWhisper(audio: Blob, language: string): Promise<Respo
       resolve(new Response(response.body || "{}", { status: response.statusCode || 500, headers: { "Content-Type": "application/json" } }));
     };
     webView.addEventListener("message", onMessage);
-    webView.postMessage({ type: "local-whisper-request", id, body: { audioBase64, language } });
+    webView.postMessage({ type: "local-whisper-request", id, body: { audioBase64, language, transcriptionPrompt: DEFAULT_WHISPER_PROMPT, temperature: 0 } });
   });
 }
 
@@ -220,7 +233,7 @@ export async function transcribeLocalWhisper(settings: LocalAiSettings, audio: B
   }
   const payload = await response.json() as { text?: string };
   if (!payload.text) throw new Error("Whisper hat keinen Text zurückgegeben.");
-  return payload.text;
+  return cleanWhisperTranscript(payload.text);
 }
 
 export function constructionPrompt(description: string, knowledge?: KnowledgeStore, projectName?: string) {

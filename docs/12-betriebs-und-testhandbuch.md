@@ -122,3 +122,12 @@ Der Firmeninstaller baut die offizielle whisper.cpp-Runtime für Windows x64 aus
 Die MediaRecorder-Segmente entstehen weiterhin lokal als WebM. Vor der Übergabe an die native Whisper-Bridge dekodiert die installierte WebView2-Anwendung jedes Segment lokal und erzeugt mono, 16-kHz-PCM-WAV. Die Bridge sendet dieses Ergebnis als Multipart-Feld `file` mit `audio/wav` und `.wav`-Dateinamen an `/transcribe` beziehungsweise kontrolliert an `/inference`.
 
 Der Windows-PC-Smoke-Test muss nach der Installation mindestens ein deutsches Segment aufnehmen und prüfen, dass kein HTTP-400 wegen eines nicht unterstützten WebM-Formats erscheint, die Live-Mitschrift sichtbar aktualisiert wird und die WAV-Umwandlung ohne externe Übertragung erfolgt. Ein Fehler bei der lokalen Dekodierung muss verständlich angezeigt werden und darf nicht als erfolgreiche Transkription gelten.
+
+
+## 19. R1.4.67: Bayerische Dialekte und technische Fachsprache
+
+Die lokale Whisper-Anfrage erhält neben `language=de` einen deutschen Konstruktionskontext mit Fachwörtern wie Megawatt, Kühlmittel, Übergabestation, Wärmetauscher, Industriekamin, Auslegung und Lastfall. Die native Bridge übergibt diesen Kontext als `prompt` und setzt die Temperatur auf `0`, damit kurze Abschnitte nicht unnötig kreativ vervollständigt werden.
+
+Die Live-Segmente im Projektarbeitsbereich werden auf fünf Sekunden verlängert. Dadurch erhält Whisper mehr phonetischen Zusammenhang als bei den bisherigen 2,5 Sekunden. Der Text wird anschließend ausschließlich lokal von offensichtlichen `[Musik]`-, `[Klingel]`- und vergleichbaren Markierungen bereinigt. Inhaltliche Korrekturen bleiben editierbar und müssen vom Anwender geprüft werden.
+
+Der PC-Smoke-Test muss zusätzlich einen bayerisch gesprochenen technischen Beispielsatz prüfen, mindestens „ein Megawatt Leistung“, „Kühlmittel/Kühlkreislauf“ und „Übergabestation“. Zu dokumentieren sind Rohtranskript, bereinigtes Transkript und die verwendete lokale Runtime/Modellversion.

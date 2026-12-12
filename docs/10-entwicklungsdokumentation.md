@@ -33,3 +33,10 @@ Die Dokumentation wird gemeinsam mit dem Quellcode versioniert. Relevante Entsch
 `InventorDialogue.tsx` übernimmt Projektname und Projektbeschreibung des aktiven Projekts, übernimmt die wirksamen Standards und weist nur auf fehlende Angaben hin. Der direkte Freigabeschritt setzt den Manifeststatus erst nach menschlicher Aktion auf `approved`. `buildInventorDialogueManifest` erzeugt zusätzlich einen stabilen Skeleton-Dateinamen und strukturierte Modulobjekte, damit `LocalCadBridge` nicht auf fehlende Manifestfelder trifft.
 
 Die Änderung ist lokal, nutzt keine externe Übertragung und ersetzt keine technische Endfreigabe. TypeScript, Unit-Tests und Produktionsbuild sind Pflichtgates; die COM-Erzeugung von IPT/IAM bleibt bis zum Windows-PC-Smoke-Test mit installierter Inventor-Version ein offener Nachweis.
+
+
+## 14. R1.4.67 – Dialektrobustheit der lokalen Spracheingabe
+
+Der Whisper-Aufruf in `localAiClient.ts` übergibt einen lokalen deutschen Fachwortkontext und setzt deterministische Temperaturparameter. `LocalOllamaProxy.cs` reicht `prompt` und `temperature` an `/transcribe` beziehungsweise `/inference` weiter. Der Projektarbeitsbereich verarbeitet nun fünfsekündige Live-Segmente statt sehr kurzer 2,5-Sekunden-Fragmente. Offensichtliche Audioereignis-Markierungen werden vor der sichtbaren Übernahme lokal entfernt.
+
+Das verbessert die Wahrscheinlichkeit für bayerische technische Sprache, ersetzt aber keinen größeren oder fein abgestimmten Whisper-Modelltest. Die tatsächliche Qualität hängt weiterhin von Mikrofon, Raumgeräuschen, Musik, Modellgröße und Windows-Runtime ab.

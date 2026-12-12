@@ -276,7 +276,7 @@ export default function ConstructionWorkbench() {
     setVoiceMessage(liveTranscriptRef.current ? "Live-Mitschrift läuft – weiter sprechen …" : "Aufnahme läuft – Live-Mitschrift wird nach dem ersten Abschnitt sichtbar …");
     liveTimer.current = window.setTimeout(() => {
       if (mediaRecorder.state === "recording") mediaRecorder.stop();
-    }, 2500);
+    }, 5000);
   }
 
   function finishRecording() {

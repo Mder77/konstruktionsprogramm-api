@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_LOCAL_AI_SETTINGS, LOCAL_AI_BRIDGE_TIMEOUT_MS, constructionPrompt } from "./localAiClient";
+import { cleanWhisperTranscript, DEFAULT_LOCAL_AI_SETTINGS, DEFAULT_WHISPER_PROMPT, LOCAL_AI_BRIDGE_TIMEOUT_MS, constructionPrompt } from "./localAiClient";
 
 describe("local AI browser client", () => {
   it("uses local-only defaults", () => {
@@ -16,5 +16,11 @@ describe("local AI browser client", () => {
   it("allows native Ollama startup and local model generation to finish", () => {
     expect(LOCAL_AI_BRIDGE_TIMEOUT_MS).toBe(150_000);
     expect(LOCAL_AI_BRIDGE_TIMEOUT_MS).toBeGreaterThan(120_000);
+  });
+
+  it("provides German technical context for dialect transcription and removes noise markers", () => {
+    expect(DEFAULT_WHISPER_PROMPT).toContain("bayerischer Aussprache");
+    expect(DEFAULT_WHISPER_PROMPT).toContain("Megawatt");
+    expect(cleanWhisperTranscript("[Musik]  Megawatt  *Klingel* Leistung")).toBe("Megawatt Leistung");
   });
 });
