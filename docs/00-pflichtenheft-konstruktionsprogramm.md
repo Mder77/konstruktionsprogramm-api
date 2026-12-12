@@ -77,3 +77,11 @@ Der zentrale Arbeitsablauf ist projektbezogen und in einer festen, nachvollziehb
 6. Jede spätere Erweiterung der Beschreibung erzeugt eine neue versionierte Projektbeschreibung und eine nachvollziehbare Auswirkungsprüfung auf Struktur, Skeleton, Stückliste, Zeichnungen und bereits freigegebene Manifeste.
 
 Die Oberfläche muss gespeicherte Vorhaben sichtbar anbieten. Ein allgemeiner Einstieg wie „Projekt- und Konstruktionsarbeitsbereich“ ist zu verwenden; projekt- oder beispielbezogene Begriffe wie „Skeleton Industrieanlage“ dürfen keine feste Hauptnavigation bilden. Die Projektanlage und Beschreibungserweiterung erzeugen noch keine technische Endfreigabe. CAD-, Fertigungs- und Sicherheitsfreigaben bleiben getrennte menschliche Entscheidungen.
+
+## 29. Projektstamm, Projektsuche und Projektakte
+
+Im Schritt „Projekt anlegen oder gespeichertes Projekt öffnen“ muss ein oberster Projektstamm sichtbar hinterlegt und direkt dort änderbar sein. Beim ersten Start wird ein lokaler Standardpfad vorgeschlagen. Gespeicherte Projekte werden unter diesem Stamm gesucht und als Dropdown mit den 20 zuletzt angelegten eindeutigen Projekten angeboten. Ein Projektwechsel darf nur den aktiven Projektkontext wechseln und keine Daten anderer Projekte vermischen.
+
+Beim Anlegen legt das Programm für jedes Projekt eine logisch und physisch nachvollziehbare Ordnerstruktur unterhalb des Projektstamms vor. Sie umfasst mindestens den Projektordner mit `Projektakte/Pflichtenheft`, `Projektakte/Projekthandbuch`, `CAD`, `_automation`, `Visualisierung` und `Fertigung`. Projektbeschreibung und Pflichtenheft werden dort versioniert abgelegt; Manifeste, Skripte, Ein-/Ausgaben, Protokolle, Annahmen, Entscheidungen und Freigaben werden derselben Projektakte zugeordnet. Die Anwendung zeigt den gewählten Stamm und die vorgesehene Ablagestruktur verständlich an.
+
+Der Standard bleibt lokal. Eine Ablage auf einem Firmenserver ist nur nach ausdrücklicher Auswahl eines freigegebenen Firmenbereichs zulässig. Der Knowledge-Vault muss den Zielbereich sichtbar ausweisen und ungeklärte externe Transfers blockieren. Eine Pfadänderung benötigt eine sichtbare Bestätigung, eine Schreib-/Erreichbarkeitsprüfung im nativen Installer- beziehungsweise Agentenpfad und einen Audit-Eintrag.

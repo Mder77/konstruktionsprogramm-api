@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { getActiveProject, loadProjectRegistry, setActiveProject, upsertProject } from "./projectRegistry";
+import { getActiveProject, getProjectRoot, loadProjectRegistry, setActiveProject, setProjectRoot, upsertProject } from "./projectRegistry";
 
 describe("project registry", () => {
   const values = new Map<string, string>();
@@ -20,5 +20,14 @@ describe("project registry", () => {
     setActiveProject("industry");
     expect(getActiveProject()?.id).toBe("industry");
     expect(localStorageMock.getItem("constructionActiveProjectId")).toBe("industry");
+  });
+
+  it("stores a project under the selected root with an auditable folder layout", () => {
+    setProjectRoot("D:/Firma/Projekte");
+    const project = upsertProject({ id: "container", name: "Bürocontainer", description: "", createdAt: "2026-12-12T00:00:00Z", manifestPaths: [] });
+    expect(getProjectRoot()).toBe("D:/Firma/Projekte");
+    expect(project.projectFolder).toBe("D:/Firma/Projekte/Bürocontainer");
+    expect(project.artifactFolders.pflichtenheft).toContain("Projektakte/Pflichtenheft");
+    expect(project.artifactFolders.projekthandbuch).toContain("Projektakte/Projekthandbuch");
   });
 });
