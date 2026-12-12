@@ -112,3 +112,7 @@ Ab R1.4.61 verwendet Whisper ein eigenes Zeitlimit. Der Ollama-Timeout von 150 S
 ### R1.4.62: kontinuierliche Aufnahme
 
 Die MediaRecorder-Aufnahme bleibt ab R1.4.62 während des gesamten Sprechens aktiv. Vollständige, jeweils etwa 2,5 Sekunden lange WebM-Abschnitte werden intern ohne sichtbaren Bedienabbruch nacheinander aufgenommen und lokal an Whisper übergeben. Der Sprechen-Button darf deshalb nicht nach dem ersten Abschnitt automatisch in den Ruhezustand wechseln. Beim manuellen Stoppen wird zuerst der letzte vollständige Abschnitt verarbeitet und danach der erkannte Projektname beziehungsweise die Beschreibung übernommen.
+
+### R1.4.63: Whisper als Installerbestandteil
+
+Der Firmeninstaller baut die offizielle whisper.cpp-Runtime für Windows x64 aus dem festgelegten MIT-lizenzierten Release-Quellstand und legt sie unter `whisper\whisper-server.exe` ab. Das mehrsprachige Modell `ggml-base.bin` wird während des Windows-Builds aus der offiziellen whisper.cpp-Modellquelle geladen, per SHA-1 gegen die offizielle Modellliste geprüft und unter `whisper\models` installiert. Die Lizenz- und Quellenhinweise werden als `THIRD-PARTY-NOTICES.txt` ausgeliefert. Nach der Installation muss die native Bridge die Runtime ohne manuelle CMD-/PowerShell-Schritte mit `-m models\ggml-base.bin --host 127.0.0.1 --port 8178` starten können.

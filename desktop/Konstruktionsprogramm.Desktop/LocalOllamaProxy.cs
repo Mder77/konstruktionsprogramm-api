@@ -213,7 +213,7 @@ public sealed class LocalOllamaProxy : IDisposable
                 startInfo.ArgumentList.Add("8178");
                 if (model is not null)
                 {
-                    startInfo.ArgumentList.Add("--model");
+                    startInfo.ArgumentList.Add("-m");
                     startInfo.ArgumentList.Add(model);
                 }
                 _whisperProcess = Process.Start(startInfo);
@@ -283,7 +283,7 @@ public sealed class LocalOllamaProxy : IDisposable
     private static string? FindWhisperModel(string executable)
     {
         var root = Path.GetDirectoryName(executable) ?? AppContext.BaseDirectory;
-        foreach (var name in new[] { "ggml-medium.bin", "ggml-small.bin", "medium.bin" })
+        foreach (var name in new[] { "ggml-base.bin", "ggml-medium.bin", "ggml-small.bin", "base.bin", "medium.bin" })
         {
             var candidate = Path.Combine(root, "models", name);
             if (File.Exists(candidate)) return candidate;

@@ -25,6 +25,7 @@ Require-Command "dotnet"
 Require-Command "wix"
 Require-Command "node"
 Require-Command "pnpm"
+Require-Command "cmake"
 
 New-Item -ItemType Directory -Force -Path $publishDir, $installerDir | Out-Null
 Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $publishDir\*, $installerDir\*
@@ -50,6 +51,43 @@ finally {
 if ($LASTEXITCODE -ne 0) { throw "dotnet restore fehlgeschlagen." }
 & dotnet publish $desktopProject -c $Configuration -r $Runtime --self-contained true -p:PublishSingleFile=false -p:Version=$Version -o $publishDir
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish fehlgeschlagen." }
+
+# Die Spracheingabe ist Bestandteil des Firmeninstallers. Die Runtime wird
+# reproduzierbar aus dem offiziellen MIT-lizenzierten whisper.cpp-Quellstand
+# gebaut; das mehrsprachige Modell wird mit SHA-256 geprüft und lokal neben der
+# Anwendung abgelegt. Der Anwender muss keine Shell und keinen Modell-Downloader
+# bedienen.
+$whisperVersion = "v1.9.6"
+$whisperWork = Join-Path $env:RUNNER_TEMP "konstruktionsprogramm-whisper-$whisperVersion"
+$whisperZip = Join-Path $env:RUNNER_TEMP "whisper.cpp-$whisperVersion.zip"
+$whisperSource = Join-Path $whisperWork "whisper.cpp-$($whisperVersion.TrimStart('v'))"
+$whisperBuild = Join-Path $whisperWork "build"
+$whisperInstall = Join-Path $publishDir "whisper"
+$whisperModelDir = Join-Path $whisperInstall "models"
+Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $whisperWork, $whisperZip, $whisperInstall
+New-Item -ItemType Directory -Force -Path $whisperWork, $whisperInstall, $whisperModelDir | Out-Null
+Invoke-WebRequest -Uri "https://github.com/ggml-org/whisper.cpp/archive/refs/tags/$whisperVersion.zip" -OutFile $whisperZip -UseBasicParsing
+Expand-Archive -LiteralPath $whisperZip -DestinationPath $whisperWork -Force
+if (-not (Test-Path (Join-Path $whisperSource "CMakeLists.txt"))) { throw "whisper.cpp-Quellstand wurde nicht korrekt entpackt." }
+& cmake -S $whisperSource -B $whisperBuild -A x64 -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=ON -DWHISPER_BUILD_SERVER=ON -DGGML_NATIVE=OFF
+if ($LASTEXITCODE -ne 0) { throw "whisper.cpp-Konfiguration fehlgeschlagen." }
+& cmake --build $whisperBuild --config Release --target whisper-server --parallel
+if ($LASTEXITCODE -ne 0) { throw "whisper.cpp-Windows-Runtime konnte nicht gebaut werden." }
+$whisperExecutable = Get-ChildItem -LiteralPath $whisperBuild -Filter "whisper-server.exe" -File -Recurse | Select-Object -First 1
+if (-not $whisperExecutable) { throw "whisper-server.exe wurde im whisper.cpp-Build nicht gefunden." }
+Copy-Item -LiteralPath $whisperExecutable.FullName -Destination (Join-Path $whisperInstall "whisper-server.exe") -Force
+Get-ChildItem -LiteralPath $whisperExecutable.DirectoryName -Filter "*.dll" -File | Copy-Item -Destination $whisperInstall -Force
+$whisperModel = Join-Path $whisperModelDir "ggml-base.bin"
+Invoke-WebRequest -Uri "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin?download=true" -OutFile $whisperModel -UseBasicParsing
+$modelHash = (Get-FileHash $whisperModel -Algorithm SHA1).Hash.ToLowerInvariant()
+if ($modelHash -ne "465707469ff3a37a2b9b8d8f89f2f99de7299dac") { throw "Prüfsumme des lokalen Whisper-Modells stimmt nicht mit der offiziellen Modellliste überein." }
+Set-Content -LiteralPath (Join-Path $whisperInstall "THIRD-PARTY-NOTICES.txt") -Encoding UTF8 -Value @(
+  "whisper.cpp $whisperVersion - MIT License",
+  "Quelle: https://github.com/ggml-org/whisper.cpp/releases/tag/$whisperVersion",
+  "Modell: ggml-base.bin, Quelle: https://huggingface.co/ggerganov/whisper.cpp",
+  "Modell-SHA1: $modelHash",
+  "OpenAI Whisper model card and license: https://github.com/openai/whisper"
+)
 
 function XmlEscape([string]$Value) {
   return [System.Security.SecurityElement]::Escape($Value)
