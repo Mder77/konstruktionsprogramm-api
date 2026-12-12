@@ -18,3 +18,9 @@ Der Compliance-Meilenstein ergänzt eine deterministische lokale Vorprüfung in 
 Die Anwendung erzeugt einen internen Auditbericht und ein minimiertes `konstruktionsprogramm.claude-audit-payload.v1`. Das Claude-Paket enthält keine Kundendaten, CAD-Geometrie oder Geheimnisse. Fehlende Nachweise werden als `unknown` behandelt. Der Claude-Output ist ein Vorprüfbericht und benötigt eine menschliche IT-, Datenschutz- oder Sicherheitsfreigabe.
 
 Die UI `/compliance-audit` ermöglicht Einsicht und Export. Eine externe Übertragung bleibt durch die bestehende Vault-/Netzwerkpolicy blockiert, bis Ziel, Zweck, Umfang und Freigabe dokumentiert sind. Ein produktiver externer Modellaufruf wird nicht ohne explizit freigegebene Datenübertragung aktiviert.
+
+## 12. Führende Dokumentation im Projektordner
+
+Ab R1.4.64 werden Pflichtenheft, allgemeines Projekthandbuch, Projektrichtlinien, Entwicklungsdokumentation, Anforderungsregister, Betriebs-/Testhandbuch und Revisionshistorie ausdrücklich als führende Dateien unter `docs/` geführt. `docs/PROJEKTHANDBUCH.md` beschreibt den verbindlichen Änderungsprozess; `docs/DOKUMENTENREGISTER.md` ordnet jedes Dokument seinem Zweck zu.
+
+Die Dokumentation wird gemeinsam mit dem Quellcode versioniert. Relevante Entscheidungen aus dem Chat werden in den passenden Projektdateien nachgetragen. Eine Funktion bleibt offen, bis ihr Prüfnachweis dokumentiert ist; insbesondere ersetzt Quellcodeprüfung keinen Windows-PC-Test mit tatsächlich installierten Autodesk-Produkten.

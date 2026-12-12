@@ -151,3 +151,9 @@ Jede Änderung an Quellcode, Installer, Buildquelle, Dokumentation mit Produktwi
 Ein Modul darf nur dann als Fertigteil eingesetzt werden, wenn eine konkrete Quelle recherchiert, frei verfügbar beziehungsweise rechtlich nutzbar und im Projektmanifest dokumentiert ist. Die Quelle, Lizenz- oder Nutzungsgrundlage, Recherchezeit, Übernahmeentscheidung und gegebenenfalls die technische Spezifikation werden in der Projektakte abgelegt.
 
 Wurde kein solches Fertigteil recherchiert und freigegeben, wird das Modul automatisch als Eigenkonstruktion beziehungsweise Skeleton-Konstruktion geplant. Die KI darf kein Fertigteil allein aufgrund einer allgemeinen Vermutung, eines Namens oder eines Internetbildes einsetzen. Bilder und Recherchetreffer sind zunächst nur Referenzen und ersetzen keine freigegebene Fertigteilquelle.
+
+## 16. Führende Projektdokumentation
+
+Pflichtenheft, allgemeines Projekthandbuch, Projektrichtlinien, Entwicklungsdokumentation, Anforderungsregister, Betriebs- und Testhandbuch sowie Revisionshistorie werden verbindlich im Projektordner unter `docs/` geführt. `docs/PROJEKTHANDBUCH.md` und `docs/DOKUMENTENREGISTER.md` definieren die führende Ablage und die Zuständigkeit der einzelnen Dokumente.
+
+Der Chat ist keine dauerhafte Primärablage. Jede relevante Entscheidung, Anforderung, Einschränkung, Prüferkenntnis und Freigabe wird in der passenden Datei im Projektordner nachgeführt und versioniert. Dokumentationsänderungen mit Produktwirkung erhalten eine neue Revision. Fehlende oder noch nicht auf einem Windows-PC geprüfte Funktionen werden ausdrücklich als offen dokumentiert.
