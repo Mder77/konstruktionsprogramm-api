@@ -59,6 +59,7 @@ export default function ConstructionWorkbench() {
   const liveTranscriptRef = useRef("");
   const liveBaseText = useRef("");
   const liveTarget = useRef<RecordingTarget>("brief");
+  const liveQueue = useRef(Promise.resolve());
 
   const hasPlan = plan !== null;
   const projectsInRoot = useMemo(() => {
@@ -202,6 +203,7 @@ export default function ConstructionWorkbench() {
       liveTarget.current = target;
       liveStopRequested.current = false;
       liveTranscriptRef.current = "";
+      liveQueue.current = Promise.resolve();
       liveBaseText.current = target === "brief" ? brief.trim() : "";
       setLiveTranscript("");
       recordLiveChunk(stream);
@@ -213,14 +215,29 @@ export default function ConstructionWorkbench() {
 
   function recordLiveChunk(stream: MediaStream) {
     const mediaRecorder = new MediaRecorder(stream);
-    chunks.current = [];
-    mediaRecorder.ondataavailable = event => { if (event.data.size) chunks.current.push(event.data); };
-    mediaRecorder.onstop = async () => {
+    const segmentChunks: Blob[] = [];
+
+    mediaRecorder.ondataavailable = event => {
+      if (event.data.size) segmentChunks.push(event.data);
+    };
+    mediaRecorder.onstop = () => {
       if (liveTimer.current !== null) window.clearTimeout(liveTimer.current);
       liveTimer.current = null;
-      const isFinalChunk = liveStopRequested.current;
-      try {
-        const chunkTranscript = await transcribeLocalWhisper(DEFAULT_LOCAL_AI_SETTINGS, new Blob(chunks.current, { type: "audio/webm" }));
+      const segment = new Blob(segmentChunks, { type: "audio/webm" });
+      const isFinalSegment = liveStopRequested.current;
+
+      // Der nächste vollständige Recorder-Abschnitt startet sofort. Dadurch
+      // bleibt die Benutzeraufnahme kontinuierlich, während der vorige
+      // vollständige WebM-Abschnitt lokal durch Whisper verarbeitet wird.
+      if (!isFinalSegment && liveStream.current) recordLiveChunk(stream);
+      if (!segment.size) {
+        if (isFinalSegment) finishRecording();
+        return;
+      }
+
+      liveQueue.current = liveQueue.current.then(async () => {
+        setVoiceMessage("Live-Mitschrift läuft – lokaler Whisper-Abschnitt wird verarbeitet …");
+        const chunkTranscript = await transcribeLocalWhisper(DEFAULT_LOCAL_AI_SETTINGS, segment);
         liveTranscriptRef.current = `${liveTranscriptRef.current} ${chunkTranscript}`.trim();
         setLiveTranscript(liveTranscriptRef.current);
         if (liveTarget.current === "projectName") {
@@ -231,31 +248,32 @@ export default function ConstructionWorkbench() {
           setDescriptionSaved(false);
           setStructureApproved(false);
         }
-        if (!isFinalChunk) {
-          setVoiceMessage("Live-Mitschrift läuft – lokale Whisper-Abschnitte werden fortlaufend ergänzt …");
-          recordLiveChunk(stream);
-          return;
-        }
-        const finalText = liveTranscriptRef.current;
-        if (liveTarget.current === "projectName") {
-          const name = spokenProjectName(finalText);
-          setProjectName(name);
-          setVoiceMessage(`Projektname „${name}“ erkannt und in Schritt 1 eingetragen. Bitte jetzt das Projekt anlegen.`);
-        } else {
-          setVoiceMessage("Konstruktionsbeschreibung wurde lokal fortlaufend mitgeschrieben. Bitte prüfen und anschließend speichern.");
-        }
-      } catch (e) {
+        setVoiceMessage("Live-Mitschrift läuft – weiter sprechen oder Aufnahme stoppen.");
+      }).catch(e => {
         setError(e instanceof Error ? e.message : "Whisper konnte den lokalen Aufnahmeabschnitt nicht verarbeiten.");
         setVoiceMessage("Lokale Live-Mitschrift wurde beendet. Bitte Whisper-Runtime und lokales Modell prüfen.");
+        liveStopRequested.current = true;
         finishRecording();
-      } finally {
-        if (isFinalChunk) finishRecording();
+      });
+
+      if (isFinalSegment) {
+        liveQueue.current = liveQueue.current.then(() => {
+          const finalText = liveTranscriptRef.current;
+          if (liveTarget.current === "projectName" && finalText) {
+            const name = spokenProjectName(finalText);
+            setProjectName(name);
+            setVoiceMessage(`Projektname „${name}“ erkannt und in Schritt 1 eingetragen. Bitte jetzt das Projekt anlegen.`);
+          } else if (liveTarget.current === "brief" && finalText) {
+            setVoiceMessage("Konstruktionsbeschreibung wurde lokal fortlaufend mitgeschrieben. Bitte prüfen und anschließend speichern.");
+          }
+          finishRecording();
+        });
       }
     };
     recorder.current = mediaRecorder;
     mediaRecorder.start();
     setVoiceState("recording");
-    setVoiceMessage(liveTranscriptRef.current ? "Live-Mitschrift läuft – lokaler Whisper-Abschnitt wird verarbeitet …" : "Aufnahme läuft – lokale Live-Mitschrift wird vorbereitet …");
+    setVoiceMessage(liveTranscriptRef.current ? "Live-Mitschrift läuft – weiter sprechen …" : "Aufnahme läuft – Live-Mitschrift wird nach dem ersten Abschnitt sichtbar …");
     liveTimer.current = window.setTimeout(() => {
       if (mediaRecorder.state === "recording") mediaRecorder.stop();
     }, 2500);

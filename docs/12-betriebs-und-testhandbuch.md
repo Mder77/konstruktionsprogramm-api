@@ -108,3 +108,7 @@ Beim Beenden wird noch der letzte Abschnitt verarbeitet. Die Übernahme bleibt e
 ### R1.4.61: deterministischer Whisper-Fehlerabschluss
 
 Ab R1.4.61 verwendet Whisper ein eigenes Zeitlimit. Der Ollama-Timeout von 150 Sekunden darf nicht für Audioabschnitte wiederverwendet werden. Eine einzelne Whisper-Anfrage erhält höchstens 12 Sekunden native HTTP-Zeit und höchstens 15 Sekunden WebView2-Wartezeit. Bei Überschreitung beendet die Anwendung die Aufnahme automatisch, zeigt die Diagnose direkt am betroffenen Feld und verlangt keinen manuellen CMD-/PowerShell-Schritt. Der Test gilt als nicht bestanden, wenn die Anzeige länger als 15 Sekunden ohne Statuswechsel bei „Verarbeitung“ bleibt.
+
+### R1.4.62: kontinuierliche Aufnahme
+
+Die MediaRecorder-Aufnahme bleibt ab R1.4.62 während des gesamten Sprechens aktiv. Vollständige, jeweils etwa 2,5 Sekunden lange WebM-Abschnitte werden intern ohne sichtbaren Bedienabbruch nacheinander aufgenommen und lokal an Whisper übergeben. Der Sprechen-Button darf deshalb nicht nach dem ersten Abschnitt automatisch in den Ruhezustand wechseln. Beim manuellen Stoppen wird zuerst der letzte vollständige Abschnitt verarbeitet und danach der erkannte Projektname beziehungsweise die Beschreibung übernommen.
