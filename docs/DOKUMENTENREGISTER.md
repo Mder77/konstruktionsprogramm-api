@@ -1,7 +1,7 @@
 # Dokumentenregister – Konstruktionsprogramm API
 
 **Führender Ablageort:** `/home/ubuntu/konstruktionsprogramm-api/docs/`  
-**Aktueller Dokumentationsstand:** R1.4.80
+**Aktueller Dokumentationsstand:** R1.4.82
 **Pflege:** Jede produktwirksame Änderung aktualisiert dieses Register, das Projekthandbuch und die Revisionshistorie.
 
 | Dokument | Zweck | Führender Inhalt |

@@ -52,3 +52,13 @@ Bei ausdrücklicher Freigabe darf ein getrennter Rechercheprozess öffentliche t
 ## REQ-024 – Einheitlicher Projektarbeitsbereich
 
 Ein separater Inventor-/CAD-Eingabedialog wird nicht als Benutzerseite angeboten. Projektbeschreibung, Pflichtfragen, Detailstufe, Manifest speichern, menschliche Strukturfreigabe und die Ausführung des freigegebenen lokalen Inventor-Auftrags werden im Projektarbeitsbereich gebündelt. Die native Inventor-Brücke bleibt eine interne, freigabepflichtige Ausführungskomponente.
+
+
+## REQ-025 – Iterativer Konstruktions- und Annäherungsprozess
+
+Nach jeder lokalen Strukturerzeugung kann der Anwender den Vorschlag sichten, Abweichungen und Änderungswünsche beschreiben und diese als neue versionierte Fassung in den Projektkontext übernehmen. Die Struktur wird anschließend erneut aus der vollständigen aktualisierten Beschreibung abgeleitet. Keine Iterationsrunde erteilt automatisch eine technische oder fertigungstechnische Endfreigabe.
+
+
+## REQ-026 – Änderung der aktuellen Variante
+
+Der Anwender kann bei einer Iterationsrunde wählen, ob die aktuelle Variante geändert oder eine neue Variante aus dem aktuellen Stand abgeleitet werden soll. Der gewählte Änderungsmodus wird im Projektkontext, Manifest und Ausführungsprotokoll gespeichert. Eine native Änderung bestehender Inventor-Dateien darf erst nach Windows-COM-Implementierung und dokumentiertem PC-Smoke-Test als ausführbar gelten.
