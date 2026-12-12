@@ -21,4 +21,8 @@
 
 | REQ-016 | Robuste lokale Dialektspracheingabe | Die Whisper-Bridge übergibt deutschen Fachkontext, stabile Dekodierparameter und mindestens fünfsekündige Live-Segmente; offensichtliche Musik-/Klingelmarkierungen werden lokal entfernt. Der Datenpfad bleibt ausschließlich lokal | Unit-Test, TypeScript-Prüfung, Produktionsbuild und Windows-PC-Smoke-Test mit bayerischer Sprache |
 
+| REQ-017 | Sichtbarer CAD-Freigabe- und Ausführungsablauf | Der Inventor-Dialog trennt Manifest speichern, menschliche Freigabe und „Inventor öffnen und Auftrag ausführen“. Der Ausführungsbutton bleibt bis zur Freigabe deaktiviert und zeigt die native Rückmeldung oder den konkreten Grund für einen Abbruch | UI-Test, TypeScript-Prüfung, Produktionsbuild und Windows-PC-Smoke-Test mit Inventor |
+
+| REQ-018 | Projektbezogene Dialogpersistenz und Varianten | Inventor-Eingaben werden lokal pro Projekt gespeichert, beim erneuten Öffnen vorausgefüllt und können ausdrücklich als Vorlage für eine neue Variante übernommen werden; Projektgrenzen bleiben getrennt | Unit-Test, TypeScript-Prüfung, Produktionsbuild und UI-Smoke-Test mit Projektwechsel |
+
 Neue Anforderungen erhalten eine ID und einen Test- oder manuellen Prüfverweis, bevor sie als erledigt gelten.

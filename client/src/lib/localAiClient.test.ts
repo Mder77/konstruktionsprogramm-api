@@ -19,7 +19,7 @@ describe("local AI browser client", () => {
   });
 
   it("provides German technical context for dialect transcription and removes noise markers", () => {
-    expect(DEFAULT_WHISPER_PROMPT).toContain("bayerischer Aussprache");
+    expect(DEFAULT_WHISPER_PROMPT).toContain("regionalen deutschen Aussprachen");
     expect(DEFAULT_WHISPER_PROMPT).toContain("Megawatt");
     expect(cleanWhisperTranscript("[Musik]  Megawatt  *Klingel* Leistung")).toBe("Megawatt Leistung");
   });

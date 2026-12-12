@@ -2,6 +2,21 @@ export type InventorField = "projectName" | "applicationCase" | "mainAssembly" |
 export type InventorAnswers = Partial<Record<InventorField, string>>;
 export type InventorQuestion = { field: InventorField; question: string; why: string; required: boolean; suggestions: string[] };
 export type InventorDialogueResult = { normalizedAnswers: InventorAnswers; questions: InventorQuestion[]; completeness: number; readyForManifest: boolean; summary: string[] };
+const dialogueKey = (projectId: string) => `konstruktionsprogramm.inventorDialogue.${projectId}`;
+const templateKey = "konstruktionsprogramm.inventorDialogue.template";
+export function loadInventorDialogue(projectId?: string): InventorAnswers {
+  if (typeof localStorage === "undefined") return {};
+  try {
+    const key = projectId ? dialogueKey(projectId) : templateKey;
+    return JSON.parse(localStorage.getItem(key) || "{}") as InventorAnswers;
+  } catch { return {}; }
+}
+export function saveInventorDialogue(answers: InventorAnswers, projectId?: string, saveAsTemplate = false): void {
+  if (typeof localStorage === "undefined") return;
+  const serialized = JSON.stringify(answers);
+  if (projectId) localStorage.setItem(dialogueKey(projectId), serialized);
+  if (saveAsTemplate || !projectId) localStorage.setItem(templateKey, serialized);
+}
 const questionBank: InventorQuestion[] = [
  { field: "projectName", question: "Wie soll das Inventor-Projekt heißen?", why: "Der Name wird für Projektdatei und Projektordner verwendet.", required: true, suggestions: ["Fahrzeug_Vorauslegung", "Container_Produktvision"] },
  { field: "applicationCase", question: "Was soll konstruiert werden und wofür wird es eingesetzt?", why: "Der Zweck beeinflusst Lastfälle, Werkstoffe und Fertigungsweg.", required: true, suggestions: ["Landwirtschaftliches Fahrzeug mit Vierradlenkung", "20-Fuß-Container mit Technikraum"] },

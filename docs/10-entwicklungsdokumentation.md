@@ -40,3 +40,15 @@ Die Änderung ist lokal, nutzt keine externe Übertragung und ersetzt keine tech
 Der Whisper-Aufruf in `localAiClient.ts` übergibt einen lokalen deutschen Fachwortkontext und setzt deterministische Temperaturparameter. `LocalOllamaProxy.cs` reicht `prompt` und `temperature` an `/transcribe` beziehungsweise `/inference` weiter. Der Projektarbeitsbereich verarbeitet nun fünfsekündige Live-Segmente statt sehr kurzer 2,5-Sekunden-Fragmente. Offensichtliche Audioereignis-Markierungen werden vor der sichtbaren Übernahme lokal entfernt.
 
 Das verbessert die Wahrscheinlichkeit für bayerische technische Sprache, ersetzt aber keinen größeren oder fein abgestimmten Whisper-Modelltest. Die tatsächliche Qualität hängt weiterhin von Mikrofon, Raumgeräuschen, Musik, Modellgröße und Windows-Runtime ab.
+
+
+## 15. R1.4.68 – Sichtbarer Inventor-Freigabe- und Ausführungsablauf
+
+Der dialogische Inventor-Bereich unterscheidet nun explizit drei Zustände: `review_required` nach dem Erzeugen des Manifests, `approved` nach der sichtbaren menschlichen Freigabe und die tatsächliche Ausführung über `launchInventorExecutionManifest`. „Nur Manifest speichern“ schreibt ausschließlich die Prüfdatei. „Manifest menschlich freigeben“ aktiviert erst den Ausführungsbutton. Eine Änderung an Antworten setzt die Freigabe zurück.
+
+Die Spracheingabe verwendet keinen bayerischen Sonderfall mehr, sondern einen lokalen Kontext für regionale deutsche Aussprachen und die Ausgabe in Standarddeutsch. Der reale Inventor-PC-Smoke-Test bleibt erforderlich, weil die Linux-Sandbox keine Windows-COM-Schnittstelle und keine Inventor-Installation besitzt.
+
+
+## 16. R1.4.69 – Projektbezogene Inventor-Persistenz
+
+`inventorDialogue.ts` speichert Inventor-Antworten unter einem projektbezogenen lokalen Schlüssel. `InventorDialogue.tsx` lädt diese Antworten beim Öffnen des aktiven Projekts und übernimmt Projektname sowie führende Projektbeschreibung aus der aktiven Projektregistry. Über „Als Varianten-Vorlage speichern“ wird zusätzlich eine lokale Vorlage für ein neu angelegtes Projekt angeboten. Es erfolgt keine externe Übertragung; Projektwerte werden nicht mit anderen Projekten vermischt.

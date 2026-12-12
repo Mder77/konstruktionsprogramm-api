@@ -23,7 +23,7 @@ export const LOCAL_WHISPER_BRIDGE_TIMEOUT_MS = 15_000;
 // Der Prompt verändert keine Audiodaten und wird ausschließlich lokal an
 // whisper.cpp übergeben. Er hilft besonders bei kurzen Abschnitten und bei
 // bayerischer Aussprache, wenn technische Begriffe akustisch ähnlich klingen.
-export const DEFAULT_WHISPER_PROMPT = "Deutscher Konstruktionsdialog mit bayerischer Aussprache. Fachwörter: Megawatt, Leistung, Kühlmittel, Kühlkreislauf, Übergabestation, Übergabepunkt, Wärmetauscher, Kraftwerk, Industriekamin, Rohrleitung, Auslegung, Hauptmaße, Lastfall, Baugruppe, Skeleton, Inventor, Fertigungszeichnung, Werkstoff, Schweißbaugruppe. Schreibe Hochdeutsch und erhalte Zahlen und Einheiten.";
+export const DEFAULT_WHISPER_PROMPT = "Deutscher Konstruktionsdialog mit regionalen deutschen Aussprachen und Dialekten, darunter Bairisch, Österreichisch, Schwäbisch, Alemannisch, Fränkisch, Hessisch, Sächsisch, Thüringisch, Ruhrdeutsch, Plattdeutsch und Berlinerisch. Schreibe die erkannte Sprache in gut lesbares Standarddeutsch. Fachwörter: Megawatt, Leistung, Kühlmittel, Kühlkreislauf, Übergabestation, Übergabepunkt, Wärmetauscher, Kraftwerk, Industriekamin, Rohrleitung, Auslegung, Hauptmaße, Lastfall, Baugruppe, Skeleton, Inventor, Fertigungszeichnung, Werkstoff, Schweißbaugruppe. Erhalte Zahlen und Einheiten.";
 
 export function cleanWhisperTranscript(text: string): string {
   return text
