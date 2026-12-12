@@ -34,3 +34,16 @@ Projektname und Projektbeschreibung werden einmalig im Projektarbeitsbereich ein
 ## REQ-020 – Einstellungen statt Doppelerfassung
 
 Globale Standards und projektbezogene Overrides für Projektpfad, Nummernregeln, Fertigungsarten, Lastfälle, Handbuch und Vorlagen werden in den Einstellungen gepflegt. Der Inventor-Dialog übernimmt diese Werte und fragt sie nicht nochmals vollständig ab.
+
+
+## REQ-021 – Direkte Beschreibungskonstruktion und Detailstufe
+
+Die Konstruktionsbeschreibung ist die zentrale, projektunabhängig flexible Quelle. Die lokale KI darf kein projektspezifisch fest verdrahtetes Generatormodul voraussetzen, sondern leitet Plan, Komponenten, Mengen, Geometriehinweise und Abhängigkeiten aus der Beschreibung ab. Der Anwender wählt zwischen visueller Darstellung mit plausiblen Abmessungen, Konzept/CAD und fertigungsnaher Ausarbeitung. Die gewählte Detailstufe wird in Plan und Manifest gespeichert.
+
+## REQ-022 – Cursor-basierte Live-Mitschrift
+
+Die lokale Spracheingabe wird sichtbar in das große Projektbeschreibungsfeld geschrieben. Bei Beginn der Aufnahme wird die Cursorposition übernommen; jeder erkannte Abschnitt wird an dieser Position eingefügt, sodass vorhandener Text erhalten bleibt und der Anwender danach an jeder Stelle weiterarbeiten kann.
+
+## REQ-023 – Quellengebundene Webrecherche als optionaler Eingang
+
+Bei ausdrücklicher Freigabe darf ein getrennter Rechercheprozess öffentliche technische Referenzen, Beispielanlagen und Bildquellen sammeln. Quellen, Annahmen, Rechte-/Lizenzstatus und übernommene Merkmale werden in der Projektakte dokumentiert. Die Recherche erzeugt nur einen prüfpflichtigen Vorschlag und keine automatische Kopie oder technische Endfreigabe.

@@ -240,5 +240,5 @@ export async function transcribeLocalWhisper(settings: LocalAiSettings, audio: B
 
 export function constructionPrompt(description: string, knowledge?: KnowledgeStore, projectName?: string) {
   const context = knowledge ? ` Berücksichtige zusätzlich dieses freigegebene Wissen: ${buildKnowledgeContext(knowledge, projectName)}` : "";
-  return `${GENERAL_HANDBOOK_INSTRUCTIONS}\nErstelle einen Skeleton-Architekturplan für folgende Beschreibung: ${description}. Gib JSON mit mainAssembly, modules (name, kind, quantity, effort, skeletonUse), firstQuestions, knowledgeCandidates und skeletonPolicy zurück.${context}`;
+  return `${GENERAL_HANDBOOK_INSTRUCTIONS}\nErstelle einen direkt aus der Beschreibung abgeleiteten Skeleton-Architekturplan. Verwende kein projektspezifisch vorprogrammiertes Generatormodul; leite Komponenten, Mengen, Geometriehinweise und Abhängigkeiten aus dem Text ab. Berücksichtige die angegebene Detailstufe (Visualisierung, Konzept/CAD oder fertigungnah) und trenne visuelle Plausibilität von technischen Zusagen. Beschreibung: ${description}. Gib JSON mit mainAssembly, modules (name, kind, quantity, effort, skeletonUse), firstQuestions, knowledgeCandidates und skeletonPolicy zurück.${context}`;
 }
