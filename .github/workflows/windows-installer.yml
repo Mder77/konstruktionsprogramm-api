@@ -12,7 +12,7 @@ on:
       - "v*"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-windows-installer:
@@ -94,3 +94,15 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
+
+      - name: GitHub Release-Assets veröffentlichen
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: Konstruktionsprogramm R${{ steps.version.outputs.version }}
+          generate_release_notes: false
+          files: |
+            artifacts/company/installer/Konstruktionsprogramm-Setup-${{ steps.version.outputs.version }}.exe
+            artifacts/company/installer/Konstruktionsprogramm-${{ steps.version.outputs.version }}.msi
+            artifacts/company/installer/release-manifest-R${{ steps.version.outputs.version }}.json
+            artifacts/company/installer/Konstruktionsprogramm-Setup-${{ steps.version.outputs.version }}.exe.sha256
