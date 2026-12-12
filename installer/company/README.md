@@ -16,10 +16,12 @@ Für eine Firmenfreigabe müssen das erzeugte EXE und die MSI-Datei signiert wer
 
 Der Firmeninstaller startet die native WPF-Anwendung. Firefox und eine externe Browser-Registerkarte gehören nicht zum Zielpfad. Die vorhandene React-/TypeScript-Oberfläche wird innerhalb der WPF-Anwendung über WebView2 geladen.
 
-Nach erfolgreicher Installation legt der Firmeninstaller keine Desktop- oder Startmenü-Verknüpfung an. Die Anwendung liegt ausschließlich im Installationsordner:
+Nach erfolgreicher Installation ist die Anwendung ohne Shell- oder PowerShell-Kenntnisse erreichbar:
 
-`C:\Program Files\Konstruktionsprogramm\Konstruktionsprogramm.exe`
+- Startmenü: **Konstruktionsprogramm** → **Konstruktionsprogramm**
+- Desktop: Verknüpfung **Konstruktionsprogramm**
+- Installationsordner: `C:\Program Files\Konstruktionsprogramm\Konstruktionsprogramm.exe`
 
-Damit werden in der noch nicht produktiv verwendeten Testinstallation keine Verknüpfungen oder zusätzlichen Startobjekte angelegt. Der Windows-PC-Smoke-Test startet die EXE direkt aus diesem Installationsordner. Eine spätere, ausdrücklich gewünschte Verknüpfung ist eine separate Installationsentscheidung und nicht Bestandteil dieses Pakets.
+Die beiden Verknüpfungen werden durch die MSI-Komponente `ApplicationShortcuts` angelegt und bei der Deinstallation entfernt. Damit ist die Installation direkt auffindbar und per Doppelklick startbar.
 
 Der Bootstrapper prüft vor der MSI-Installation die Microsoft Edge WebView2 Evergreen Runtime. Fehlt sie, wird der offizielle Microsoft-Bootstrapper im sichtbaren Installationsablauf automatisch ausgeführt. Die native Anwendung prüft beim Start zusätzlich Runtime und `wwwroot/index.html`; bei einem fehlenden Pfad erscheint eine konkrete Reparaturmeldung statt eines unverständlichen Abbruchs.
