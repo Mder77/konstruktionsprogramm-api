@@ -97,3 +97,12 @@ Für 3ds Max umfasst der Ablauf mindestens: freigegebene Inventor-Ausgaben bezie
 Jeder externe Programmlauf benötigt ein versioniertes prüfpflichtiges Manifest, eine sichtbare menschliche Freigabe und ein Ausführungsprotokoll. Die lokale KI darf Pläne und Skripte vorbereiten und ein Vier-Augen-Modell darf vorprüfen; die technische, fertigungstechnische, sicherheitsrelevante und kundenbezogene Endfreigabe bleibt beim Menschen. Unklare Pfade, fehlende Programme, nicht unterstützte Versionen, fehlende Vorlagen oder fehlerhafte Referenzen müssen den Lauf vor der Ausführung blockieren und verständlich anzeigen.
 
 Der Abnahmetest erfolgt auf einem Windows-PC mit tatsächlich installierten Autodesk-Produkten: Erkennung, Öffnen, Dateierzeugung, Skript-/Manifestübergabe, Szeneaufbau, Rendering beziehungsweise Videoexport und Protokollprüfung. Ein Quellcode- oder Linux-Test gilt nicht als Nachweis einer funktionierenden Inventor-/3ds-Max-Ausführung. Der aktuelle Implementierungsstand darf diese Anforderung erst nach bestandenem PC-Smoke-Test als erfüllt kennzeichnen.
+
+
+## 31. Projektstandards und vereinfachter Inventor-Ablauf (R1.4.66)
+
+Die Einstellungen enthalten getrennte Standardwerte für den globalen Firmen-/Benutzerbereich und für das aktive Projekt. Unterstützt werden Projektstamm, Dateinummernregel, Zeichnungsnummernregel, Fertigungsarten und Lastfälle. Der effektive Projektwert wird nachvollziehbar aus globalem Standard und projektbezogenem Override gebildet; ein Projekt-Override darf den globalen Standard nur für dieses Projekt überschreiben.
+
+Der Inventor-Dialog erhält die gespeicherte, versionierte Projektbeschreibung des aktiven Projekts als führende Quelle. Bereits vorhandene Angaben werden nicht erneut vollständig abgefragt. Fehlende Hauptmaße, Lastfälle, Fertigungsarten oder andere Pflichtinformationen werden als graue Hinweise beziehungsweise gezielte Ergänzungsfragen im Dialog dargestellt.
+
+Die Aktion „Freigeben, Inventor öffnen und erzeugen“ darf nur bei vollständigem Manifest ausgeführt werden. Das Manifest enthält neben Projektbeschreibung, Projektpfad und Standards mindestens Skeleton-Datei und freigegebene Untermodule. Es wird mit menschlichem Status `approved` an die lokale native Brücke übergeben; die Brücke prüft Pfad und Freigabe, öffnet die erkannte Inventor-Version und protokolliert Ergebnis oder Fehler. Ein erfolgreicher Windows-/Inventor-PC-Test ist für die Erfüllung weiterhin erforderlich.

@@ -53,7 +53,7 @@ public sealed class LocalCadBridge : IDisposable
             }
 
             var safeName = SanitizeFileName(projectName ?? "Konstruktionsprojekt");
-            var projectRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Konstruktionsprogramm Projekte", safeName);
+            var projectRoot = ResolveProjectRoot(manifest, safeName);
             var applicationFolder = inventor ? "inventor" : "3dsmax";
             var automationRoot = Path.Combine(projectRoot, "_automation", applicationFolder);
             Directory.CreateDirectory(automationRoot);
@@ -136,6 +136,16 @@ public sealed class LocalCadBridge : IDisposable
             File.WriteAllText(logPath, $"UTC={DateTime.UtcNow:O}\nstatus=failed\nerror={exception}\n");
             return new ExecutionResult(false, $"Inventor wurde geöffnet, die Bauteilerzeugung ist aber fehlgeschlagen. Details liegen im lokalen Ausführungsprotokoll: {logPath}");
         }
+    }
+
+    private static string ResolveProjectRoot(JsonElement manifest, string safeName)
+    {
+        var fallback = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Konstruktionsprogramm Projekte", safeName);
+        if (!manifest.TryGetProperty("projectFolder", out var folderElement)) return fallback;
+        var configured = folderElement.GetString();
+        if (string.IsNullOrWhiteSpace(configured) || !Path.IsPathRooted(configured)) return fallback;
+        var full = Path.GetFullPath(configured);
+        return full.Contains("..", StringComparison.Ordinal) ? fallback : full;
     }
 
     private static void CreatePartDocument(dynamic inventor, string path, double width, double height, double depth)

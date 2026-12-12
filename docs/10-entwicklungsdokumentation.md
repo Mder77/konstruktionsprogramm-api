@@ -24,3 +24,12 @@ Die UI `/compliance-audit` ermöglicht Einsicht und Export. Eine externe Übertr
 Ab R1.4.64 werden Pflichtenheft, allgemeines Projekthandbuch, Projektrichtlinien, Entwicklungsdokumentation, Anforderungsregister, Betriebs-/Testhandbuch und Revisionshistorie ausdrücklich als führende Dateien unter `docs/` geführt. `docs/PROJEKTHANDBUCH.md` beschreibt den verbindlichen Änderungsprozess; `docs/DOKUMENTENREGISTER.md` ordnet jedes Dokument seinem Zweck zu.
 
 Die Dokumentation wird gemeinsam mit dem Quellcode versioniert. Relevante Entscheidungen aus dem Chat werden in den passenden Projektdateien nachgetragen. Eine Funktion bleibt offen, bis ihr Prüfnachweis dokumentiert ist; insbesondere ersetzt Quellcodeprüfung keinen Windows-PC-Test mit tatsächlich installierten Autodesk-Produkten.
+
+
+## 13. R1.4.66 – Projektstandards und führender Inventor-Dialog
+
+`client/src/lib/projectDefaults.ts` kapselt globale und projektbezogene Standards. `ProjectSettings.tsx` speichert diese lokal, zeigt die wirksamen Werte an und ist unter `/einstellungen/projekt` erreichbar; der zentrale Projektarbeitsbereich verlinkt die Seite.
+
+`InventorDialogue.tsx` übernimmt Projektname und Projektbeschreibung des aktiven Projekts, übernimmt die wirksamen Standards und weist nur auf fehlende Angaben hin. Der direkte Freigabeschritt setzt den Manifeststatus erst nach menschlicher Aktion auf `approved`. `buildInventorDialogueManifest` erzeugt zusätzlich einen stabilen Skeleton-Dateinamen und strukturierte Modulobjekte, damit `LocalCadBridge` nicht auf fehlende Manifestfelder trifft.
+
+Die Änderung ist lokal, nutzt keine externe Übertragung und ersetzt keine technische Endfreigabe. TypeScript, Unit-Tests und Produktionsbuild sind Pflichtgates; die COM-Erzeugung von IPT/IAM bleibt bis zum Windows-PC-Smoke-Test mit installierter Inventor-Version ein offener Nachweis.

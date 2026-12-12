@@ -13,7 +13,14 @@ describe("inventor dialogue", () => {
     const answers = { projectName: "Demo", applicationCase: "Fahrzeug", mainAssembly: "Hauptbaugruppe", skeletonModules: "Rahmen, Lenkung", dimensions: "2000 x 1000 x 650 mm", materials: "S355", loadCases: "statisch, Bremsen", manufacturing: "Laser, Drehen, Schweißen", drawingStandard: "Kundenvorlage", fileNumberRule: "AP-0537", drawingNumberRule: "Z-00001" };
     const result = buildInventorDialogueManifest(answers);
     expect(result.status).toBe("ready");
-    if (result.status === "ready") expect(result.manifest.status).toBe("review_required");
+    if (result.status === "ready") {
+      expect(result.manifest.status).toBe("review_required");
+      expect(result.manifest.mainSkeleton).toBe("Demo_Skeleton.ipt");
+      expect(result.manifest.modules).toEqual([
+        { name: "Rahmen", suggestedFileName: "Rahmen.ipt" },
+        { name: "Lenkung", suggestedFileName: "Lenkung.ipt" },
+      ]);
+    }
   });
   it("stores confirmed semantic names in the review manifest", () => {
     const answers = { projectName: "Demo", applicationCase: "Fahrzeug", mainAssembly: "Hauptbaugruppe", skeletonModules: "Rahmen", dimensions: "2000 mm", loadCases: "statisch", manufacturing: "Schweißen", fileNumberRule: "AP-0537", drawingNumberRule: "Z-00001" };
